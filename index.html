@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<meta name="theme-color" content="#f7f8fa"><meta name="mahjong-build" content="20261201-003500-v240-excel"><title>麻雀対局記録サイト v2.40</title>
+<meta name="theme-color" content="#f7f8fa"><meta name="mahjong-build" content="20261201-005000-v240-excel-style"><title>麻雀対局記録サイト v2.40</title>
 <style>
 :root{--bg:#f5f6f8;--card:#fff;--ink:#18212f;--muted:#6b7280;--line:#e5e7eb;--accent:#2563eb;--accent2:#eaf1ff;--green:#16834a;--red:#c24141;--shadow:0 5px 20px rgba(25,35,55,.06)}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Noto Sans JP",sans-serif;font-size:15px}button,input,select{font:inherit}input:not([type=checkbox]):not([type=radio]):not([type=hidden]),select,textarea{font-size:16px}button{cursor:pointer}.app{max-width:1080px;margin:auto;padding-bottom:88px}.top{padding:20px 18px 12px;display:flex;align-items:center;justify-content:space-between}.brand{font-size:20px;font-weight:800;letter-spacing:.02em}.sub{font-size:12px;color:var(--muted);margin-top:3px}.status{font-size:11px;color:var(--green);background:#e8f6ed;padding:6px 9px;border-radius:99px}.content{padding:8px 14px 24px}.page{display:none}.page.active{display:block}.h1{font-size:23px;font-weight:800;margin:10px 4px 5px}.lead{color:var(--muted);font-size:13px;margin:0 4px 18px}.card{background:var(--card);border:1px solid var(--line);border-radius:17px;padding:16px;margin-bottom:13px;box-shadow:var(--shadow)}.card h2{font-size:16px;margin:0 0 13px}.row{display:flex;gap:10px;align-items:center}.between{justify-content:space-between}.muted{color:var(--muted)}.small{font-size:12px}.btn{border:0;border-radius:12px;padding:13px 16px;font-weight:700;background:var(--accent);color:#fff;min-height:46px}.btn.secondary{background:var(--accent2);color:var(--accent)}.btn.ghost{background:#f1f3f6;color:#374151}.btn.danger{background:#fff0f0;color:var(--red)}.btn.full{width:100%}.btn:active,.nav button:active{transform:scale(.98)}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}.stat{background:#f7f8fa;border-radius:12px;padding:12px}.stat strong{display:block;font-size:20px}.stat span{font-size:11px;color:var(--muted)}.players{display:grid;grid-template-columns:repeat(2,1fr);gap:9px}.player{border:1px solid var(--line);border-radius:13px;padding:12px}.seat{font-size:11px;color:var(--muted);font-weight:700}.pname{font-weight:750;margin:4px 0}.points{font-size:21px;font-weight:800;font-variant-numeric:tabular-nums}.field{margin:12px 0}.field label{display:block;font-size:12px;color:var(--muted);font-weight:700;margin-bottom:6px}.field input,.field select{width:100%;height:46px;border:1px solid #d9dee7;border-radius:11px;background:#fff;padding:0 12px;color:var(--ink)}.field input:focus,.field select:focus{outline:2px solid #c9d9ff;border-color:var(--accent)}.seat-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:9px}.handhead{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}.round{font-size:21px;font-weight:850}.chip{background:#eef2f7;border-radius:99px;padding:5px 9px;font-size:11px;color:#475569}.choice{display:flex;gap:8px;flex-wrap:wrap}.choice label{flex:1;min-width:85px}.choice input{position:absolute;opacity:0}.choice span{display:block;text-align:center;padding:12px 8px;border:1px solid var(--line);border-radius:11px;background:#fff;font-weight:700}.choice input:checked+span{border-color:var(--accent);background:var(--accent2);color:var(--accent)}.checklist{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}.check{display:flex;align-items:center;gap:9px;padding:11px;border:1px solid var(--line);border-radius:11px;background:#fff}.check input{width:19px;height:19px;accent-color:var(--accent)}.divider{height:1px;background:var(--line);margin:14px 0}.logitem{padding:12px 0;border-bottom:1px solid var(--line)}.logitem:last-child{border:0}.logtitle{font-weight:700}.positive{color:var(--green)}.negative{color:var(--red)}.empty{text-align:center;padding:25px;color:var(--muted);font-size:13px}.nav{position:fixed;bottom:0;left:0;right:0;background:rgba(255,255,255,.96);backdrop-filter:blur(12px);border-top:1px solid var(--line);display:flex;justify-content:center;z-index:5;padding:7px max(8px,env(safe-area-inset-right)) calc(7px + env(safe-area-inset-bottom))}.navin{display:flex;max-width:600px;width:100%;justify-content:space-around}.nav button{border:0;background:transparent;color:#7b8492;font-size:10px;padding:6px 12px;display:flex;flex-direction:column;align-items:center;gap:3px;border-radius:10px}.nav button b{font-size:19px;font-weight:500}.nav-icon{width:21px;height:21px;display:block;flex-shrink:0}.match-activity{margin:12px 0 14px;padding:11px 10px;border:1px solid var(--line);border-radius:12px;background:#fafbfd}
 .match-activity-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
@@ -499,7 +499,7 @@ html,body{width:100%;max-width:100%;overflow-x:hidden;overscroll-behavior-x:none
 </main></div>
 <nav class="nav"><div class="navin"><button class="active" data-page="home" onclick="showPage('home')"><b>⌂</b>ホーム</button><button data-page="record" onclick="showPage('record')"><b>＋</b>記録</button><button data-page="history" onclick="showPage('history')"><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 2.64-6.36L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l3 2"/></svg>履歴</button><button data-page="stats" onclick="showPage('stats')"><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V12h4v8"/><path d="M10 20V4h4v16"/><path d="M16 20v-9h4v9"/><path d="M3 20h18"/></svg>成績</button><button data-page="settings" onclick="showPage('settings')"><b>⚙</b>設定</button></div></nav>
 <script>
-const APP_BUILD='20261201-003500-v240-excel';
+const APP_BUILD='20261201-005000-v240-excel-style';
 const APP_VERSION='2.40';
 let updateCheckBusy=false,lastUpdateCheckAt=0;
 function updateStatus(message){
@@ -2221,8 +2221,9 @@ function xlsStyle(ws,row,count,gray=false,left=false){
   if(gray)c.fill={type:'pattern',pattern:'solid',fgColor:{argb:'FFE7E6E6'}};
  }
 }
-const XLS_SIGN1='[Blue]+0.0;[Red]-0.0;0.0',XLS_SIGN2='[Blue]+0.00;[Red]-0.00;0.00',XLS_SIGN0='[Blue]+#,##0;[Red]-#,##0;0';
-function xlsFormula(cell,formula,result,format){cell.value={formula,result};if(format)cell.numFmt=format}
+const XLS_SIGN1='+0.0;-0.0;0.0',XLS_SIGN2='+0.00;-0.00;0.00',XLS_SIGN0='+#,##0;-#,##0;0';
+function xlsFormula(cell,formula,result,format){cell.value={formula,result};if(format)cell.numFmt=format;if([XLS_SIGN1,XLS_SIGN2,XLS_SIGN0].includes(format)&&typeof result==='number'){cell.font={...cell.font,color:{argb:result>0?'FF0000CC':result<0?'FFCC0000':'FF000000'}}}}
+function xlsSignedCF(ws,ref){ws.addConditionalFormatting({ref,rules:[{type:'cellIs',operator:'greaterThan',formulae:['0'],style:{font:{color:{argb:'FF0000CC'}}}},{type:'cellIs',operator:'lessThan',formulae:['0'],style:{font:{color:{argb:'FFCC0000'}}}},{type:'cellIs',operator:'equal',formulae:['0'],style:{font:{color:{argb:'FF000000'}}}}]})}
 function xlsBuild(wb,rows,oldRows){
  const oldNames=new Set(oldRows.map(a=>a[6])),newNames=new Set(rows.map(a=>a[6]));
  const managed=new Set([XLS_DATA,XLS_STATS,...oldNames]);
@@ -2235,7 +2236,7 @@ function xlsBuild(wb,rows,oldRows){
  for(const w of [...wb.worksheets])if(managed.has(w.name))wb.removeWorksheet(w.id);
  const data=wb.addWorksheet(XLS_DATA),stats=wb.addWorksheet(XLS_STATS);
  data.addRow(XLS_HEAD);rows.forEach(a=>data.addRow(a));data.views=[{state:'frozen',ySplit:1}];data.getRow(1).font={name:'游ゴシック',size:11,bold:true};data.columns.forEach((c,i)=>c.width=i===0?25:i===1?22:i===4?25:15);
- data.getColumn(XLS_HEAD.length).hidden=true;
+ data.getColumn(XLS_HEAD.length).hidden=true;data.state='hidden';data.properties.tabColor={argb:'FFC24141'};data.getCell(1,5).note='内部集計用のデータです。通常は閲覧・編集不要です。変更すると成績や収支の集計に影響します。';
  const last=rows.length+1,idx=k=>8+XLS_KEYS.indexOf(k),rg=k=>xlsRange(idx(k),last);
  const people=[...new Map(rows.map(a=>[a[4],a[5]])).entries()].sort((a,b)=>a[1].localeCompare(b[1],'ja')||a[0].localeCompare(b[0]));
  const counts=new Map();for(const [,n] of people)counts.set(n,(counts.get(n)||0)+1);
@@ -2244,7 +2245,9 @@ function xlsBuild(wb,rows,oldRows){
  const metrics=[
  ['半荘数','count'],['総pt','score',XLS_SIGN1],['平均獲得pt','score/count',XLS_SIGN2],['平均順位','rank/count','0.00'],['平均最終持ち点','points/count','#,##0'],['素点収支','raw',XLS_SIGN0],['1局あたりの素点収支','raw/handsCount',XLS_SIGN0],
  ...[1,2,3,4].map(n=>[n+'位率','rank'+n+'/count','0.0%']),['連対率','top2/count','0.0%'],['ラス回避率','avoid/count','0.0%'],['飛び率','bust/count','0.0%'],['総局数','handsCount','0'],['和了率','wins/handsCount','0.0%'],['放銃率','dealin/handsCount','0.0%'],['立直率','riichi/handsCount','0.0%'],['聴牌率','tenpai/handsCount','0.0%'],['流局時聴牌率','drawTenpai/drawCount','0.0%'],['平均和了打点','winningPoints/scoredWins','#,##0'],['平均放銃打点','dealinPoints/scoredDealin','#,##0'],['立直時和了率','riichiWins/riichiKnown','0.0%'],['立直時放銃率','riichiDealin/riichiKnown','0.0%'],['親番和了率','dealerWins/dealerHands','0.0%'],['子番和了率','childWins/childHands','0.0%'],['平均順位 95%CI','ciRank'],['平均獲得pt 95%CI','ciScore']];
- metrics.forEach(([label],i)=>{stats.getCell(i+2,1).value=label;xlsStyle(stats,i+2,headers.length,false,true)});
+ const shadedStats=new Set(['半荘数','平均順位','1位率','総局数','和了率','立直時和了率','平均順位 95%CI']);
+ metrics.forEach(([label],i)=>{stats.getCell(i+2,1).value=label;xlsStyle(stats,i+2,headers.length,false,true);if(shadedStats.has(label)){for(let j=1;j<=headers.length;j++){const c=stats.getCell(i+2,j);c.fill={type:'pattern',pattern:'solid',fgColor:{argb:'FFF1F3F5'}};c.font={...c.font,bold:true}}}});
+ if(people.length){metrics.forEach((m,i)=>{if([XLS_SIGN1,XLS_SIGN2,XLS_SIGN0].includes(m[2]))xlsSignedCF(stats,'B'+(i+2)+':'+xlsCol(headers.length)+(i+2))});}
  people.forEach(([id],j)=>{
   const a=rows.filter(r=>r[4]===id),n=a.length,crit=xlsQuote(id),idrg=xlsRange(5,last);
   const sum=k=>'SUMIF('+idrg+','+crit+','+rg(k)+')',rankCount=k=>'COUNTIFS('+idrg+','+crit+','+rg('rank')+','+k+')';
@@ -2278,7 +2281,7 @@ function xlsBuild(wb,rows,oldRows){
   const check=(r,values)=>{const c=ws.getCell(r,width);xlsFormula(c,'ROUND(SUM(B'+r+':'+end+r+'),1)',Math.round(values.reduce((s,v)=>s+(v||0),0)*10)/10,'0.0');};
   for(const [day,gs] of days){
    if(daily.length)ws.addRow([]);
-   const head=ws.addRow([day.replace(/-/g,'/')]);xlsStyle(ws,head.number,1,true);
+   const head=ws.addRow([day.replace(/-/g,'/'),'（'+gs.length+'半荘）']);xlsStyle(ws,head.number,1,true);head.getCell(2).font={name:'游ゴシック',size:11,color:{argb:'FF000000'}};head.getCell(2).alignment={horizontal:'left',vertical:'middle'};
    const first=ws.rowCount+1,dayValues=participants.map(()=>0),daySeen=participants.map(()=>false);
    for(const g of gs){
     const rr=ws.addRow([g[0][1]]);rr.outlineLevel=1;rr.hidden=true;xlsStyle(ws,rr.number,width);
@@ -2287,17 +2290,17 @@ function xlsBuild(wb,rows,oldRows){
      const val=a[idx('score')-1];dayValues[j]+=val;daySeen[j]=true;sums[j]+=val;seen[j]=true;
      const c=rr.getCell(j+2),mrg=xlsRange(1,last),prg=xlsRange(5,last),mi=xlsQuote(g[0][0]),pi=xlsQuote(id);
      xlsFormula(c,'IF(COUNTIFS('+mrg+','+mi+','+prg+','+pi+')=0,"",SUMIFS('+rg('score')+','+mrg+','+mi+','+prg+','+pi+'))',val,XLS_SIGN1);return val;
-    });check(rr.number,vals);
+    });check(rr.number,vals);xlsSignedCF(ws,'B'+rr.number+':'+end+rr.number);
    }
    const stop=ws.rowCount,dr=ws.addRow(['日別合計']);xlsStyle(ws,dr.number,width,true);daily.push(dr.number);
    participants.forEach((_,j)=>{const c=xlsCol(j+2),range=c+first+':'+c+stop;xlsFormula(dr.getCell(j+2),'IF(COUNT('+range+')=0,"",SUM('+range+'))',daySeen[j]?dayValues[j]:'',XLS_SIGN1)});
-   check(dr.number,dayValues);
+   check(dr.number,dayValues);xlsSignedCF(ws,'B'+dr.number+':'+end+dr.number);
   }
   participants.forEach((_,j)=>{const c=xlsCol(j+2),refs=daily.map(r=>c+r).join(',');xlsFormula(total.getCell(j+2),'IF(COUNT('+refs+')=0,"",SUM('+refs+'))',seen[j]?sums[j]:'',XLS_SIGN1)});
-  check(2,sums);
+  check(2,sums);xlsSignedCF(ws,'B2:'+end+'2');
   ws.addConditionalFormatting({ref:xlsCol(width)+'2:'+xlsCol(width)+ws.rowCount,rules:[{type:'cellIs',operator:'notEqual',formulae:['0'],style:{font:{color:{argb:'FFFF0000'}}}}]});
  }
- wb.calcProperties.fullCalcOnLoad=true;
+ wb.views=[{activeTab:wb.worksheets.indexOf(stats),firstSheet:wb.worksheets.indexOf(stats)}];wb.calcProperties.fullCalcOnLoad=true;
 }
 async function exportExcel(){
  if(xlsBusy)return;

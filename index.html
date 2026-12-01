@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<meta name="theme-color" content="#f7f8fa"><meta name="mahjong-build" content="20261201-011000-v240-file-clear"><title>麻雀対局記録サイト v2.40</title>
+<meta name="theme-color" content="#f7f8fa"><meta name="mahjong-build" content="20261202-030500-v241-quick-riichi-payment-period"><title>麻雀対局記録サイト v2.41</title>
 <style>
 :root{--bg:#f5f6f8;--card:#fff;--ink:#18212f;--muted:#6b7280;--line:#e5e7eb;--accent:#2563eb;--accent2:#eaf1ff;--green:#16834a;--red:#c24141;--shadow:0 5px 20px rgba(25,35,55,.06)}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Noto Sans JP",sans-serif;font-size:15px}button,input,select{font:inherit}input:not([type=checkbox]):not([type=radio]):not([type=hidden]),select,textarea{font-size:16px}button{cursor:pointer}.app{max-width:1080px;margin:auto;padding-bottom:88px}.top{padding:20px 18px 12px;display:flex;align-items:center;justify-content:space-between}.brand{font-size:20px;font-weight:800;letter-spacing:.02em}.sub{font-size:12px;color:var(--muted);margin-top:3px}.status{font-size:11px;color:var(--green);background:#e8f6ed;padding:6px 9px;border-radius:99px}.content{padding:8px 14px 24px}.page{display:none}.page.active{display:block}.h1{font-size:23px;font-weight:800;margin:10px 4px 5px}.lead{color:var(--muted);font-size:13px;margin:0 4px 18px}.card{background:var(--card);border:1px solid var(--line);border-radius:17px;padding:16px;margin-bottom:13px;box-shadow:var(--shadow)}.card h2{font-size:16px;margin:0 0 13px}.row{display:flex;gap:10px;align-items:center}.between{justify-content:space-between}.muted{color:var(--muted)}.small{font-size:12px}.btn{border:0;border-radius:12px;padding:13px 16px;font-weight:700;background:var(--accent);color:#fff;min-height:46px}.btn.secondary{background:var(--accent2);color:var(--accent)}.btn.ghost{background:#f1f3f6;color:#374151}.btn.danger{background:#fff0f0;color:var(--red)}.btn.full{width:100%}.btn:active,.nav button:active{transform:scale(.98)}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}.stat{background:#f7f8fa;border-radius:12px;padding:12px}.stat strong{display:block;font-size:20px}.stat span{font-size:11px;color:var(--muted)}.players{display:grid;grid-template-columns:repeat(2,1fr);gap:9px}.player{border:1px solid var(--line);border-radius:13px;padding:12px}.seat{font-size:11px;color:var(--muted);font-weight:700}.pname{font-weight:750;margin:4px 0}.points{font-size:21px;font-weight:800;font-variant-numeric:tabular-nums}.field{margin:12px 0}.field label{display:block;font-size:12px;color:var(--muted);font-weight:700;margin-bottom:6px}.field input,.field select{width:100%;height:46px;border:1px solid #d9dee7;border-radius:11px;background:#fff;padding:0 12px;color:var(--ink)}.field input:focus,.field select:focus{outline:2px solid #c9d9ff;border-color:var(--accent)}.seat-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:9px}.handhead{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}.round{font-size:21px;font-weight:850}.chip{background:#eef2f7;border-radius:99px;padding:5px 9px;font-size:11px;color:#475569}.choice{display:flex;gap:8px;flex-wrap:wrap}.choice label{flex:1;min-width:85px}.choice input{position:absolute;opacity:0}.choice span{display:block;text-align:center;padding:12px 8px;border:1px solid var(--line);border-radius:11px;background:#fff;font-weight:700}.choice input:checked+span{border-color:var(--accent);background:var(--accent2);color:var(--accent)}.checklist{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}.check{display:flex;align-items:center;gap:9px;padding:11px;border:1px solid var(--line);border-radius:11px;background:#fff}.check input{width:19px;height:19px;accent-color:var(--accent)}.divider{height:1px;background:var(--line);margin:14px 0}.logitem{padding:12px 0;border-bottom:1px solid var(--line)}.logitem:last-child{border:0}.logtitle{font-weight:700}.positive{color:var(--green)}.negative{color:var(--red)}.empty{text-align:center;padding:25px;color:var(--muted);font-size:13px}.nav{position:fixed;bottom:0;left:0;right:0;background:rgba(255,255,255,.96);backdrop-filter:blur(12px);border-top:1px solid var(--line);display:flex;justify-content:center;z-index:5;padding:7px max(8px,env(safe-area-inset-right)) calc(7px + env(safe-area-inset-bottom))}.navin{display:flex;max-width:600px;width:100%;justify-content:space-around}.nav button{border:0;background:transparent;color:#7b8492;font-size:10px;padding:6px 12px;display:flex;flex-direction:column;align-items:center;gap:3px;border-radius:10px}.nav button b{font-size:19px;font-weight:500}.nav-icon{width:21px;height:21px;display:block;flex-shrink:0}.match-activity{margin:12px 0 14px;padding:11px 10px;border:1px solid var(--line);border-radius:12px;background:#fafbfd}
 .match-activity-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
@@ -365,9 +365,16 @@ html,body{width:100%;max-width:100%;overflow-x:hidden;overscroll-behavior-x:none
 .xls-file-row{display:flex;align-items:center;gap:8px;min-height:46px;padding:5px 10px;border:1px solid #d9dee7;border-radius:11px;background:#fff;min-width:0}.xls-file-row .btn{flex:0 0 auto;min-height:32px;padding:5px 10px;font-size:13px;line-height:1.3}.xls-file-row #xlsFileName{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:15px;line-height:1.4;color:var(--ink)}
 .xls-file-row #xlsFileClear{flex:0 0 auto;padding:5px 8px;color:var(--muted);min-height:32px}
 .xls-file-row #xlsFileClear.hidden{display:none!important}
+#scorePlayers .score-player-wrap{position:relative;min-width:0;display:flex;flex-direction:column;border:1px solid var(--line);border-radius:13px;background:#fff;overflow:hidden}
+#scorePlayers .score-player-wrap .score-player{border:0;border-radius:0;flex:1;padding:10px 10px 5px}
+#scorePlayers .score-player-wrap:has(.score-reference){border-color:var(--accent)}
+#scorePlayers .quick-riichi{margin:4px 9px 8px;padding:5px 4px;min-height:32px;border:1px solid #d9dee7;border-radius:7px;background:#f5f6f8;color:var(--ink);font-weight:700;font-size:13px;touch-action:manipulation}
+#scorePlayers .quick-riichi.is-riichi{background:#b91c1c;border-color:#b91c1c;color:white}
+.score-preview .pay-line{font-weight:700;color:#a32f2f}
+#xlsPeriodDates input{min-width:0;max-width:100%}
 </style></head>
 <body><div class="app">
-<header class="top"><div><div class="brand">麻雀対局記録サイト <span id="siteVersion" style="font-size:11px;font-weight:500;color:var(--muted)">v2.40</span></div></div><div class="status" id="saveStatus">● この端末に保存</div></header>
+<header class="top"><div><div class="brand">麻雀対局記録サイト <span id="siteVersion" style="font-size:11px;font-weight:500;color:var(--muted)">v2.41</span></div></div><div class="status" id="saveStatus">● この端末に保存</div></header>
 <main class="content">
 <section class="page active" id="home"><div class="h1">ホーム</div><p class="lead">対局の開始・続きの記録</p><div class="card"><div class="row between"><div><div class="small muted">現在の対局</div><div style="font-size:19px;font-weight:800;margin-top:3px" id="homeCurrent">対局はありません</div></div><span class="tag" id="homeTag">待機中</span></div><div class="divider"></div><div class="actions"><button class="btn full" onclick="showStartForm()">＋ 新しい半荘を始める</button><button class="btn secondary full hidden" id="resumeBtn" onclick="showPage('record')">対局を再開する</button></div>
 <div id="startForm" class="hidden" style="margin-top:14px">
@@ -453,8 +460,9 @@ html,body{width:100%;max-width:100%;overflow-x:hidden;overscroll-behavior-x:none
 <p class="small muted">開始点数・返し点とオカの整合性、およびウマの合計が0になることを確認します。対局形式・終了条件・切り上げ満貫は「その他の設定」で変更できます。</p>
 </div></details>
 <details class="card settings-accordion" id="settingsData"><summary class="settings-accordion-summary"><span>データ管理</span><span class="settings-chevron" aria-hidden="true"></span></summary><div class="settings-accordion-body"><p class="small muted">この端末に記録を保存します。Safariの「共有」→「ホーム画面に追加」から開く方法を推奨します。ホーム画面版はSafariと保存領域が別になる場合があるため、移行前にSafari側でバックアップを保存し、ホーム画面版で読み込んでください。</p><p class="small muted">バックアップはiCloud Driveなどブラウザ外に保存し、保存先を確認してください。</p><div class="field backup-name-field"><label for="backupFileName">バックアップのファイル名</label><div class="backup-name-row"><input id="backupFileName" type="text" maxlength="120" autocomplete="off" placeholder="未入力の場合は日付付きの名前"><span class="small muted">.json</span></div></div><div class="actions compact-stack"><button class="btn secondary" onclick="exportData('settings')">バックアップを書き出す</button><button class="btn ghost" onclick="document.getElementById('importFile').click()">バックアップを上書き復元</button><input type="file" id="importFile" accept="application/json" class="hidden" onchange="importData(event)"><button class="btn secondary" onclick="document.getElementById('mergeFile').click()">バックアップを統合する</button><input type="file" id="mergeFile" accept="application/json" class="hidden" onchange="readMergeBackup(event)"></div><div id="mergePanel" class="hidden"></div><div class="divider"></div><button class="btn danger full" onclick="clearData()">すべての試作データを削除</button></div></details>
-<details class="card settings-accordion" id="settingsExcel"><summary class="settings-accordion-summary"><span>Excel出力</span><span class="settings-chevron" aria-hidden="true"></span></summary><div class="settings-accordion-body"><div class="field"><label for="xlsFile">既存Excel（任意）</label><input type="file" id="xlsFile" accept=".xlsx" class="hidden" onchange="syncXlsFileSelection()"><div class="xls-file-row"><button type="button" class="btn secondary" onclick="document.getElementById('xlsFile').click()">ファイルを選択</button><span id="xlsFileName" aria-live="polite">ファイル未選択</span><button type="button" class="btn ghost hidden" id="xlsFileClear" onclick="clearXlsFileSelection()" aria-label="選択したExcelファイルを解除">解除</button></div><p class="small muted">未選択なら新規作成。既存ファイルは変更せずコピーを保存します。</p></div><div class="field"><label for="xlsMode">ポイント記録の分類</label><select id="xlsMode" onchange="document.getElementById('xlsCustomField').classList.toggle('hidden',this.value!=='custom')"><option value="month">月別</option><option value="day">日付別</option><option value="year">年別</option><option value="custom">任意のシート名</option></select></div><div class="field hidden" id="xlsCustomField"><label for="xlsCustom">シート名</label><input id="xlsCustom" maxlength="31"></div><div class="field"><label for="xlsName">出力ファイル名（任意）</label><input id="xlsName" placeholder="未入力の場合は自動命名"></div><button class="btn secondary full" id="xlsExport" onclick="exportExcel()">Excelを書き出す</button><p class="small muted" id="xlsStatus">完了済みの有効な対局を全期間で集計します。</p></div></details><details class="card settings-accordion" id="settingsOther"><summary class="settings-accordion-summary"><span>その他</span><span class="settings-chevron" aria-hidden="true"></span></summary><div class="settings-accordion-body"><label class="row" style="gap:12px;align-items:center"><input type="checkbox" id="preventZoomSetting" style="width:21px;height:21px;flex-shrink:0" onchange="setPreventZoom(this.checked)"><span>ピンチ拡大を抑制する</span></label><p class="small muted">通常はオンです。文字が小さいなど、拡大が必要な場合はオフにしてください。ブラウザやアクセシビリティ機能によっては拡大できることがあります。</p></div></details>
-<details class="card settings-accordion" id="settingsUpdate"><summary class="settings-accordion-summary"><span>アプリの更新</span><span class="settings-chevron" aria-hidden="true"></span></summary><div class="settings-accordion-body"><p class="small muted">ホーム画面版で変更が反映されない場合は、ここから最新版を確認できます。対局の入力途中は、更新前に局を保存してください。</p><p id="appUpdateStatus" class="small muted" role="status">更新状態を確認できます。</p><div class="actions"><button class="btn secondary" id="checkAppUpdateButton" onclick="checkAppUpdate(true)">最新版を確認する</button><button class="btn ghost" onclick="reloadFreshApp()">最新版を読み込む</button></div><div class="settings-update-history"><div class="card patch-card"><details><summary><span>更新履歴 <span class="patch-version">v2.40</span></span><span class="patch-expand" aria-hidden="true">＋</span></summary><div class="patch-entries">
+<details class="card settings-accordion" id="settingsExcel"><summary class="settings-accordion-summary"><span>Excel出力</span><span class="settings-chevron" aria-hidden="true"></span></summary><div class="settings-accordion-body"><div class="field"><label for="xlsFile">既存Excel（任意）</label><input type="file" id="xlsFile" accept=".xlsx" class="hidden" onchange="syncXlsFileSelection()"><div class="xls-file-row"><button type="button" class="btn secondary" onclick="document.getElementById('xlsFile').click()">ファイルを選択</button><span id="xlsFileName" aria-live="polite">ファイル未選択</span><button type="button" class="btn ghost hidden" id="xlsFileClear" onclick="clearXlsFileSelection()" aria-label="選択したExcelファイルを解除">解除</button></div><p class="small muted">未選択なら新規作成。既存ファイルは変更せずコピーを保存します。</p></div><div class="field"><label for="xlsPeriod">出力対象期間</label><select id="xlsPeriod" onchange="refreshXlsPeriod()"><option value="all">全期間</option><option value="month">月指定</option><option value="year">年指定</option><option value="custom">期間指定</option></select></div><div id="xlsPeriodYM" class="stats-filter-row hidden"><div class="field"><label for="xlsYear">年</label><select id="xlsYear"></select></div><div class="field" id="xlsMonthField"><label for="xlsMonth">月</label><select id="xlsMonth"></select></div></div><div id="xlsPeriodDates" class="stats-filter-row hidden"><div class="field"><label for="xlsFrom">開始日（任意）</label><input type="date" id="xlsFrom"></div><div class="field"><label for="xlsTo">終了日（任意）</label><input type="date" id="xlsTo"></div></div><div class="field"><label for="xlsMode">ポイント記録の分類</label><select id="xlsMode" onchange="document.getElementById('xlsCustomField').classList.toggle('hidden',this.value!=='custom')"><option value="month">月別</option><option value="day">日付別</option><option value="year">年別</option><option value="custom">任意のシート名</option></select></div><div class="field hidden" id="xlsCustomField"><label for="xlsCustom">シート名</label><input id="xlsCustom" maxlength="31"></div><div class="field"><label for="xlsName">出力ファイル名（任意）</label><input id="xlsName" placeholder="未入力の場合は自動命名"></div><button class="btn secondary full" id="xlsExport" onclick="exportExcel()">Excelを書き出す</button><p class="small muted" id="xlsStatus">指定期間の完了済み対局を出力します。追記時は期間外の既存記録も保持して集計します。</p></div></details><details class="card settings-accordion" id="settingsOther"><summary class="settings-accordion-summary"><span>その他</span><span class="settings-chevron" aria-hidden="true"></span></summary><div class="settings-accordion-body"><label class="row" style="gap:12px;align-items:center"><input type="checkbox" id="preventZoomSetting" style="width:21px;height:21px;flex-shrink:0" onchange="setPreventZoom(this.checked)"><span>ピンチ拡大を抑制する</span></label><p class="small muted">通常はオンです。文字が小さいなど、拡大が必要な場合はオフにしてください。ブラウザやアクセシビリティ機能によっては拡大できることがあります。</p></div></details>
+<details class="card settings-accordion" id="settingsUpdate"><summary class="settings-accordion-summary"><span>アプリの更新</span><span class="settings-chevron" aria-hidden="true"></span></summary><div class="settings-accordion-body"><p class="small muted">ホーム画面版で変更が反映されない場合は、ここから最新版を確認できます。対局の入力途中は、更新前に局を保存してください。</p><p id="appUpdateStatus" class="small muted" role="status">更新状態を確認できます。</p><div class="actions"><button class="btn secondary" id="checkAppUpdateButton" onclick="checkAppUpdate(true)">最新版を確認する</button><button class="btn ghost" onclick="reloadFreshApp()">最新版を読み込む</button></div><div class="settings-update-history"><div class="card patch-card"><details><summary><span>更新履歴 <span class="patch-version">v2.41</span></span><span class="patch-expand" aria-hidden="true">＋</span></summary><div class="patch-entries">
+<section><h3>v2.41</h3><p>持ち点欄から立直を入力・解除。和了点入力時に他家の支払いを表示。Excel出力に月・年・任意期間の指定を追加。</p></section>
 <section><h3>v2.40</h3><p>Excel出力・既存Excelへの追記を追加。月別等のポイント記録、日別折りたたみ、成績集計、対局ID照合・削除確認に対応。</p></section>
 <section><h3>v2.39</h3><p>バックアップの統合を追加。プレイヤー・対局IDを照合し、競合を確認してから既存記録に追加。</p></section>
 <section><h3>v2.38</h3><p>成績に対局形式（東風戦・半荘戦）と同卓プレイヤー（最大4人）の絞り込みを追加。指定条件内で直近N対局を抽出。</p></section>
@@ -502,8 +510,8 @@ html,body{width:100%;max-width:100%;overflow-x:hidden;overscroll-behavior-x:none
 </main></div>
 <nav class="nav"><div class="navin"><button class="active" data-page="home" onclick="showPage('home')"><b>⌂</b>ホーム</button><button data-page="record" onclick="showPage('record')"><b>＋</b>記録</button><button data-page="history" onclick="showPage('history')"><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 2.64-6.36L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l3 2"/></svg>履歴</button><button data-page="stats" onclick="showPage('stats')"><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V12h4v8"/><path d="M10 20V4h4v16"/><path d="M16 20v-9h4v9"/><path d="M3 20h18"/></svg>成績</button><button data-page="settings" onclick="showPage('settings')"><b>⚙</b>設定</button></div></nav>
 <script>
-const APP_BUILD='20261201-011000-v240-file-clear';
-const APP_VERSION='2.40';
+const APP_BUILD='20261202-030500-v241-quick-riichi-payment-period';
+const APP_VERSION='2.41';
 let updateCheckBusy=false,lastUpdateCheckAt=0;
 function updateStatus(message){
  const el=document.getElementById('appUpdateStatus');if(el)el.textContent=message;
@@ -709,7 +717,7 @@ function showStorageNotice(){
  if(storageReadError)alert(storageReadError+' このページで新しい記録を行わず、元のブラウザや保存データを確認してください。');
  else if(storageRecoveryUsed)alert('保存データの予備コピーから記録を復元して表示しました。念のため「設定」から外部バックアップを保存してください。');
 }
-function showPage(p){document.querySelectorAll('.page').forEach(x=>x.classList.toggle('active',x.id===p));document.querySelectorAll('.nav button').forEach(x=>x.classList.toggle('active',x.dataset.page===p));if(p==='home')renderHome();if(p==='record')renderRecord();if(p==='history')renderHistory();if(p==='stats')renderStats();if(p==='settings'){renderPlayers();renderRuleSettings();refreshStorageDiagnostics();checkAppUpdate(false);document.getElementById('preventZoomSetting').checked=preventZoom;}window.scrollTo(0,0)}
+function showPage(p){document.querySelectorAll('.page').forEach(x=>x.classList.toggle('active',x.id===p));document.querySelectorAll('.nav button').forEach(x=>x.classList.toggle('active',x.dataset.page===p));if(p==='home')renderHome();if(p==='record')renderRecord();if(p==='history')renderHistory();if(p==='stats')renderStats();if(p==='settings'){renderPlayers();renderRuleSettings();refreshXlsPeriod();refreshStorageDiagnostics();checkAppUpdate(false);document.getElementById('preventZoomSetting').checked=preventZoom;}window.scrollTo(0,0)}
 // Date-based default titles: YYYYMMDD_01, YYYYMMDD_02, ... .
 // Titles can always be edited, and the next available suffix is determined from saved records.
 let startTitleCustomized=false;
@@ -810,7 +818,7 @@ function syncDrawTenpai(){
    x.closest('label')?.classList.toggle('locked-tenpai',x.disabled);
  });
 }
-function onRiichiChanged(){syncDrawTenpai();updateWinningHandConstraints();clearHandError()}
+function onRiichiChanged(){syncDrawTenpai();updateWinningHandConstraints();clearHandError();syncQuickRiichi()}
 function clearHandError(){const el=document.getElementById('handError');if(el){el.textContent='';el.classList.add('hidden')}}
 function showHandError(message){
  const el=document.getElementById('handError');
@@ -902,7 +910,7 @@ function restoreRecordDraft(a){
  toggleResult();
  restoreRecordScores(d?.scores);
  updateWinningHandConstraints();
- syncWinLoser();
+ syncWinLoser();syncQuickRiichi();
 }
 let scoreReference=null;
 let scoreReferenceMatch=null;
@@ -914,6 +922,15 @@ function toggleScoreReference(i){
  renderScorePlayers(a);
  const button=document.querySelector('#scorePlayers [data-score-seat="'+i+'"]');
  if(button)button.focus({preventScroll:true});
+}
+function syncQuickRiichi(){
+ const chosen=new Set([...document.querySelectorAll('#riichiList input.riichi:checked')].map(x=>x.value));
+ document.querySelectorAll('#scorePlayers [data-quick-riichi]').forEach(b=>{const on=chosen.has(b.dataset.quickRiichi);b.classList.toggle('is-riichi',on);b.setAttribute('aria-pressed',String(on));b.textContent=on?'立直中 ✓':'立直';});
+}
+function toggleQuickRiichi(i){
+ if(!db.active||renderedRecordKey!==recordDraftKey(db.active))return;
+ const x=document.querySelector('#riichiList input.riichi[value="'+i+'"]');
+ if(!x)return;x.checked=!x.checked;x.dispatchEvent(new Event('change',{bubbles:true}));
 }
 function renderScorePlayers(a){
  if(scoreReferenceMatch!==a.id){scoreReference=null;scoreReferenceMatch=a.id;}
@@ -927,8 +944,8 @@ function renderScorePlayers(a){
   const comparing=scoreReference!==null&&!selected;
   const scoreText=comparing?(diff>=0?'+':'')+diff.toLocaleString():a.points[i].toLocaleString();
   const scoreColor=comparing?(diff<0?' score-gap-minus':' score-gap-plus'):'';
-  return `<button type="button" class="player score-player ${selected?'score-reference':''}" data-score-seat="${i}" aria-pressed="${selected}" onclick="toggleScoreReference(${i})"><span class="seat">${seatName(a,i)}家${i===a.dealer?' ・ 親':''}</span><span class="pname">${esc(n)}</span><span class="points${scoreColor}">${scoreText}<small style="font-size:11px">点</small></span><span class="small muted">${rank+1}位${gap===null?'':' ・ ひとつ上まで'+gap.toLocaleString()+'点差'}</span></button>`;
- }).join('');
+  return `<div class="score-player-wrap"><button type="button" class="player score-player ${selected?'score-reference':''}" data-score-seat="${i}" aria-pressed="${selected}" onclick="toggleScoreReference(${i})"><span class="seat">${seatName(a,i)}家${i===a.dealer?' ・ 親':''}</span><span class="pname">${esc(n)}</span><span class="points${scoreColor}">${scoreText}<small style="font-size:11px">点</small></span><span class="small muted">${rank+1}位${gap===null?'':' ・ ひとつ上まで'+gap.toLocaleString()+'点差'}</span></button><button type="button" class="quick-riichi" data-quick-riichi="${i}" aria-label="${esc(n)}の立直" aria-pressed="false" onclick="toggleQuickRiichi(${i})">立直</button></div>`;
+ }).join('');syncQuickRiichi();
 }
 function renderHandLogEntry(m,h,index,source){
  const type=h.type??h.input?.type, winners=h.winners??h.input?.winners??[], riichi=h.riichi??h.input?.riichi??[],tenpai=h.tenpai??h.input?.tenpai??[],loser=h.loser??h.input?.loser;
@@ -1010,6 +1027,11 @@ function updateWinningHandConstraints(){
 
 // Live preview: match v2.9 calcHand's winner gross receipt, including honba,
 // existing deposits and current-hand riichi deposits. Separate own riichi cost.
+function winPaymentPreview(a,type,w,base,loser,recipient){
+ const hb=Number(a.honba||0);
+ if(type==='ron')return {ron:ceil100(base*(w===a.dealer?6:4))+(recipient?hb*300:0),pending:loser===null};
+ return {child:ceil100(base*(w===a.dealer?2:1))+hb*100,parent:ceil100(base*2)+hb*100};
+}
 function updateWinScorePreview(){
  const a=db.active;
  if(!a)return;
@@ -1041,7 +1063,10 @@ function updateWinScorePreview(){
   const ownRiichi=riichi.includes(w)?1000:0;
   const format=n=>n.toLocaleString('ja-JP');
   const isPending=type==='ron'&&loser===null;
-  el.innerHTML='<div>純粋な和了打点：<strong>'+format(baseWin)+'点</strong></div>'+
+  const pay=winPaymentPreview(a,type,w,base,loser,recipient);
+  const payText=type==='ron'?(isPending?'放銃者の支払い：'+format(pay.ron)+'点（本場未確定）':esc(a.names[loser])+'の支払い：'+format(pay.ron)+'点'):
+   w===a.dealer?'他家の支払い：'+format(pay.child)+'点オール':'他家の支払い：子 '+format(pay.child)+'点 / 親 '+format(pay.parent)+'点';
+  el.innerHTML='<div class="pay-line">'+payText+'</div>'+'<div>純粋な和了打点：<strong>'+format(baseWin)+'点</strong></div>'+
    (isPending?'<div class="muted">放銃者を選択すると、本場・供託の受取先が確定します。</div>':
    '<div>本場：+'+format(honbaBonus)+'点 / 供託：+'+format(existingSticks)+'点</div>'+
    '<div>今回のリーチ棒：+'+format(newRiichiSticks)+'点</div>'+
@@ -2189,11 +2214,35 @@ function xlsReadRows(wb){
  return rows;
 }
 function xlsGroup(rows){const m=new Map();for(const a of rows){if(!m.has(a[0]))m.set(a[0],[]);m.get(a[0]).push(a)}return m}
-function xlsMerge(old,valid,known,mode,custom,ask){
- const groups=xlsGroup(old),validIds=new Set(valid.map(m=>String(m.id))),knownMap=new Map(known.map(m=>[String(m.id),m]));
+function xlsPeriodBounds(mode,year,month,from,to){
+ if(mode==='month'||mode==='year'){
+  const y=Number(year),m=Number(month);
+  if(!Number.isInteger(y)||y<1000||y>9999||(mode==='month'&&(!Number.isInteger(m)||m<1||m>12)))throw Error('年・月を指定してください。');
+  if(mode==='year')return {from:year+'-01-01',to:year+'-12-31'};
+  const prefix=year+'-'+String(m).padStart(2,'0');
+  return {from:prefix+'-01',to:prefix+'-'+new Date(y,m,0).getDate()};
+ }
+ if(mode==='all')return {from:'',to:''};
+ if(mode!=='custom'||(from&&to&&from>to))throw Error('開始日と終了日を確認してください。');
+ return {from:from||'',to:to||''};
+}
+function xlsInPeriod(day,bounds){return !!day&&(!bounds.from||day>=bounds.from)&&(!bounds.to||day<=bounds.to)}
+function refreshXlsPeriod(){
+ const y=document.getElementById('xlsYear'),m=document.getElementById('xlsMonth'),now=new Date();
+ const years=[...new Set([now.getFullYear(),...allStoredMatches(db).map(a=>Number(statsLocalDay(a.date).slice(0,4))).filter(n=>n>=1000&&n<=9999)])].sort((a,b)=>b-a);
+ const old=y.value;y.innerHTML=years.map(n=>'<option value="'+n+'">'+n+'年</option>').join('');y.value=years.includes(Number(old))?old:String(now.getFullYear());
+ if(!m.options.length){m.innerHTML=Array.from({length:12},(_,i)=>'<option value="'+(i+1)+'">'+(i+1)+'月</option>').join('');m.value=String(now.getMonth()+1)}
+ const mode=document.getElementById('xlsPeriod').value;
+ document.getElementById('xlsPeriodYM').classList.toggle('hidden',mode!=='month'&&mode!=='year');
+ document.getElementById('xlsMonthField').classList.toggle('hidden',mode!=='month');
+ document.getElementById('xlsPeriodDates').classList.toggle('hidden',mode!=='custom');
+}
+function xlsMerge(old,valid,known,mode,custom,ask,bounds={from:'',to:''},allValid=valid){
+ const groups=xlsGroup(old),validIds=new Set(allValid.map(m=>String(m.id))),knownMap=new Map(known.map(m=>[String(m.id),m]));
  let added=0,updated=0,removed=0,kept=0;
  for(const [id,g] of [...groups]){
   if(validIds.has(id))continue;
+  if(!xlsInPeriod(g[0][2],bounds))continue;
   const m=knownMap.get(id);
   if(ask(g[0][1],g[0][2],m?'無効・再開中など':'この端末に存在しない')){groups.delete(id);removed++}else kept++;
  }
@@ -2322,14 +2371,15 @@ async function exportExcel(){
  xlsBusy=true;btn.disabled=true;
  try{
   const mode=document.getElementById('xlsMode').value,custom=document.getElementById('xlsCustom').value,file=document.getElementById('xlsFile').files[0];
+  const bounds=xlsPeriodBounds(document.getElementById('xlsPeriod').value,document.getElementById('xlsYear').value,document.getElementById('xlsMonth').value,document.getElementById('xlsFrom').value,document.getElementById('xlsTo').value);
   xlsSheetName('2000-01-01',mode,custom);
   if(file&&!confirm('元のExcelは変更せず、更新したコピーを保存します。アプリ管理シートは再生成されます。複雑なグラフ等は保持できない場合があります。続行しますか？'))return;
   status.textContent='Excel機能を読み込み中…';
   const lib=await xlsLoad(),wb=new lib.Workbook();
   if(file)await wb.xlsx.load(await file.arrayBuffer());
-  const old=xlsReadRows(wb),valid=statsValidRecords();
+  const old=xlsReadRows(wb),allValid=statsValidRecords(),valid=allValid.filter(m=>xlsInPeriod(statsLocalDay(m.date),bounds));
   if(!old.length&&!valid.length)throw Error('出力できる完了済み対局がありません。');
-  const plan=xlsMerge(old,valid,allStoredMatches(db),mode,custom,(title,day,reason)=>confirm(day+' '+title+'\nサイト側：'+reason+'\nこの対局をExcelから削除しますか？\nキャンセルすると保持します。'));
+  const plan=xlsMerge(old,valid,allStoredMatches(db),mode,custom,(title,day,reason)=>confirm(day+' '+title+'\nサイト側：'+reason+'\nこの対局をExcelから削除しますか？\nキャンセルすると保持します。'),bounds,allValid);
   if(!confirm('新規 '+plan.added+'件 / 更新・照合 '+plan.updated+'件 / 削除 '+plan.removed+'件 / 保持 '+plan.kept+'件\n出力しますか？'))return;
   status.textContent='Excelを作成中…';xlsBuild(wb,plan.rows,old);
   const buffer=await wb.xlsx.writeBuffer(),url=URL.createObjectURL(new Blob([buffer],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}));

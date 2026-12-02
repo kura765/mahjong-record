@@ -291,6 +291,29 @@ test('Cloud-wins recovery still rejects metadata mismatch',()=>{
  const base=record('active','m1'),local=record('active','m1',1),server=record('active','m1',2);
  rejects(()=>comparePullData(checked([local]),checkpoint(base),{...meta,players:['wrong']},[snapshot(server,2)],true),/設定/);
 });
+test('Lost upload response recovers identical new server record without reupload',()=>{
+ const original=record('active','m1',1),fresh=record('suspended','m2',1);
+ const result=comparePullData(checked([original,fresh]),checkpoint(original),meta,
+  [snapshot(original),snapshot(fresh,1)]);
+ assert.equal(result.pulled,0);
+ assert.equal(result.rebased,true);
+ assert.equal(result.merged.suspendedMatches.length,1);
+ assert.equal(result.checkpoint.items['suspended:m2'].version,1);
+ const guided=planGuidedSync(checked([original,fresh]),checkpoint(original),meta,
+  [snapshot(original),snapshot(fresh,1)],'room1');
+ assert.equal(guided.status,'receive');
+ assert.equal(guided.outgoing.length,1);
+});
+test('Lost upload recovery still refuses same ID with altered payload',()=>{
+ const original=record('active','m1',1),local=record('suspended','m2',1),remote=record('suspended','m2',2);
+ rejects(()=>comparePullData(checked([original,local]),checkpoint(original),meta,
+  [snapshot(original),snapshot(remote)],false),/未追跡/);
+});
+test('Lost upload recovery rejects same ID under a different lifecycle',()=>{
+ const original=record('active','m1',1),local=record('suspended','m2',1),remote=record('completed','m2',1);
+ rejects(()=>comparePullData(checked([original,local]),checkpoint(original),meta,
+  [snapshot(original),snapshot(remote)],false),/未追跡/);
+});
 test('Cloud-wins recovery refuses a new untracked duplicate',()=>{
  const original=record('active','m1'),local=record('completed','m2',1),remote=record('suspended','m2',2);
  rejects(()=>comparePullData(checked([original,local]),checkpoint(original),meta,[snapshot(original),snapshot(remote)],true),/未追跡/);

@@ -917,13 +917,48 @@ $("inspectFile").onclick=async()=>{
  }catch(e){preparedImport=null;$("importReview").classList.add("hidden");err(e);}
 };
 $("backup").addEventListener("change",()=>{preparedImport=null;$("importReview").classList.add("hidden");});
+function reviewImportDestination(plan,remoteMeta,remoteRecords,source){
+ const current=new Map(),incoming=new Map(plan.items.map(item=>[item.key,item]));
+ let identical=0,additional=0;
+ if(remoteMeta!==null&&remoteMeta!==undefined&&stableJson(remoteMeta)!==stableJson(plan.meta))
+  throw Error("移行先ルームのプレイヤー・ルール設定が異なります。別の新しいルームを使用してください。");
+ for(const record of remoteRecords){
+  if(current.has(record.match_key))throw Error("クラウドの半荘キーが重複しています。");
+  current.set(record.match_key,record);
+  const sameId=originalMatchId(record.match_key);
+  if([...incoming.keys()].some(key=>originalMatchId(key)===sameId&&key!==record.match_key))
+   throw Error("移行先に同じ半荘IDの別状態があります。別のルームを使用してください。");
+ }
+ for(const item of plan.items){
+  const existing=current.get(item.key);
+  if(!existing){
+   additional++;
+   continue;
+  }
+  if(stableJson(existing.payload)!==stableJson(item.payload))
+   throw Error("移行先に内容の異なる同名半荘があります。既存記録を上書きしません: "+item.key);
+  identical++;
+ }
+ const isLegacy=source==="このブラウザの通常保存データ"||source==="予備コピー（通常データなし）"||source.startsWith("JSONファイル：");
+ if(isLegacy&&current.size>0&&additional>0)
+  throw Error("v2.22からの移行は、既存の半荘がない新しい共有ルームで実施してください。現在のルームには"+current.size+"半荘あります。既存の試験記録と混在させません。");
+ return {existing:current.size,identical,additional};
+}
 $("upload").onclick=async()=>{
  try{
   if(autoSyncEnabled)throw Error("自動反映を停止してから取り込んでください。");
   if(!preparedImport||!currentRoom||preparedImport.roomId!==currentRoom.id||currentRoom.owner_id!==me?.id)
    throw Error("取り込み内容をもう一度確認してください。");
-  const plan=preparedImport.checked;
-  if(!confirm("ルーム「"+currentRoom.title+"」に半荘"+plan.items.length+"件と設定情報を保存します。アップロードを実行しますか？"))return;
+  const plan=preparedImport.checked,source=preparedImport.source,roomId=currentRoom.id;
+  const [existingRows,existingSettings]=await Promise.all([
+   sb.from("mahjong_v3_room_matches").select("match_key,payload").eq("room_id",roomId),
+   sb.from("mahjong_v3_room_backup_meta").select("payload").eq("room_id",roomId).maybeSingle()
+  ]);
+  if(existingRows.error)throw existingRows.error;
+  if(existingSettings.error)throw existingSettings.error;
+  if(currentRoom?.id!==roomId||preparedImport?.checked!==plan)throw Error("照合中にルームまたは取り込み候補が変わりました。もう一度確認してください。");
+  const review=reviewImportDestination(plan,existingSettings.data?.payload,existingRows.data||[],source);
+  if(!confirm("ルーム「"+currentRoom.title+"」への取り込み内容を照合しました。\\n既存半荘："+review.existing+"件\\n今回追加："+review.additional+"件\\n内容一致で省略："+review.identical+"件\\n設定情報：一致または未登録\\n\\n元のv2.22の記録は変更しません。取り込みを実行しますか？"))return;
   $("upload").disabled=true;
   const syncRoomId=currentRoom.id;
   const preparedSource=preparedImport.source;

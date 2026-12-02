@@ -669,6 +669,49 @@ async function compareCloudPull(preferCloudConflicts=false){
 }
 $("comparePull").onclick=()=>compareCloudPull(false);
 $("comparePullCloudWins").onclick=()=>compareCloudPull(true);
+function commitCloudPull(storage,roomId,oldRaw,merged,checkpoint){
+ const dataKey="mahjongV3Trial",cpKey=checkpointKey(roomId),recoveryKey="mahjongV3Trial_recovery";
+ const cpBefore=storage.getItem(cpKey);
+ const newCp=JSON.stringify(checkpoint),newData=JSON.stringify(merged);
+ const needsData=oldRaw!==newData,needsCp=cpBefore!==newCp;
+ if(!needsData&&!needsCp)return {wroteData:false,wroteCheckpoint:false};
+ // Keep the original v3 trial record until both writes have been verified.
+ // A saved backup remains available if the browser is killed between two writes.
+ if(needsData&&oldRaw!==null){
+  storage.setItem(recoveryKey,oldRaw);
+  if(storage.getItem(recoveryKey)!==oldRaw)throw Error("予備コピーを確認できません。取り込みを中止します。");
+ }
+ let dataAttempted=false,cpAttempted=false;
+ try{
+  if(needsData){
+   dataAttempted=true;
+   storage.setItem(dataKey,newData);
+   if(storage.getItem(dataKey)!==newData)throw Error("対局データの保存を確認できません。");
+  }
+  if(needsCp){
+   cpAttempted=true;
+   storage.setItem(cpKey,newCp);
+   if(storage.getItem(cpKey)!==newCp)throw Error("同期基準の保存を確認できません。");
+  }
+ }catch(originalError){
+  // localStorage has no multi-key transaction. Restore both keys on an
+  // ordinary write failure; never silently claim that the pull completed.
+  let rollbackError=null;
+  try{
+   if(cpAttempted){
+    if(cpBefore===null)storage.removeItem(cpKey);else storage.setItem(cpKey,cpBefore);
+    if(storage.getItem(cpKey)!==cpBefore)throw Error("同期基準を元に戻せませんでした。");
+   }
+   if(dataAttempted){
+    if(oldRaw===null)storage.removeItem(dataKey);else storage.setItem(dataKey,oldRaw);
+    if(storage.getItem(dataKey)!==oldRaw)throw Error("対局データを元に戻せませんでした。");
+   }
+  }catch(e){rollbackError=e;}
+  if(rollbackError)throw Error("取り込みに失敗し、自動復旧も完了しませんでした。試験入力を編集せず、保存済みJSONと予備コピーを確認してください。詳細："+(rollbackError?.message||String(rollbackError)));
+  throw Error("取り込みに失敗したため、端末の元データに戻しました。クラウド側は変更していません。詳細："+(originalError?.message||String(originalError)));
+ }
+ return {wroteData:needsData,wroteCheckpoint:needsCp};
+}
 $("applyPull").onclick=async()=>{
  try{
   const plan=pullPlan;
@@ -687,14 +730,12 @@ $("applyPull").onclick=async()=>{
   if(!confirm(prompt))return;
   if(!currentRoom||currentRoom.id!==plan.roomId||autoSyncEnabled||localStorage.getItem("mahjongV3Trial")!==plan.localRaw)
    throw Error("確認中に記録か対象ルームが変わりました。最初から比較してください。");
-  // Stage recovery first; never overwrite original v2.22 keys.
-  const next=JSON.stringify(plan.merged);
-  if(plan.localRaw!==null)localStorage.setItem("mahjongV3Trial_recovery",plan.localRaw);
-  localStorage.setItem("mahjongV3Trial",next);
-  if(localStorage.getItem("mahjongV3Trial")!==next)throw Error("ローカル書き込みの検証に失敗しました。");
-  localStorage.setItem(checkpointKey(plan.roomId),JSON.stringify(plan.checkpoint));
+  // Keep local data and its sync baseline aligned if a storage write fails.
+  const committed=commitCloudPull(localStorage,plan.roomId,plan.localRaw,plan.merged,plan.checkpoint);
   invalidatePull();
-  notice("クラウドの変更 "+plan.pulled+"件を取り込みました。試験入力ページを再読込して確認してください。","ok");
+  notice(committed.wroteData
+   ?"クラウドの変更 "+plan.pulled+"件を取り込みました。試験入力ページを再読込して確認してください。"
+   :"対局データを上書きせず、同期基準を更新しました。","ok");
  }catch(e){invalidatePull();err(e);}
 };
 function originalMatchId(key){return String(key).slice(String(key).indexOf(":")+1);}

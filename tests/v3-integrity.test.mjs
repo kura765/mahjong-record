@@ -61,6 +61,36 @@ function checked(items){
 function rejects(f,regexp){
  assert.throws(f,e=>regexp.test(String(e.message||e)));
 }
+const importReviewCode=extract('function reviewImportDestination(', '$("upload").onclick=');
+const reviewImportDestination=vm.runInNewContext(stableCode+candidateCode+importReviewCode+
+ '\nreviewImportDestination',mocks,{timeout:1000});
+test('Migration preflight counts new and identical records in empty or matching destination',()=>{
+ const a=record('completed','m1',1),b=record('suspended','m2',1);
+ const empty=reviewImportDestination(checked([a,b]),null,[],'JSONファイル：backup.json');
+ assert.equal(empty.existing,0);
+ assert.equal(empty.additional,2);
+ const same=reviewImportDestination(checked([a,b]),meta,[snapshot(a),snapshot(b)],'JSONファイル：backup.json');
+ assert.equal(same.identical,2);
+ assert.equal(same.additional,0);
+});
+test('Migration preflight refuses mixing legacy records with an existing trial room',()=>{
+ const a=record('completed','m1'),b=record('suspended','m2');
+ rejects(()=>reviewImportDestination(checked([a,b]),meta,[snapshot(a)],'このブラウザの通常保存データ'),/新しい共有ルーム/);
+ rejects(()=>reviewImportDestination(checked([a,b]),meta,[snapshot(a)],'JSONファイル：export.json'),/新しい共有ルーム/);
+});
+test('Migration preflight rejects altered content, lifecycle clashes and incompatible settings',()=>{
+ const a=record('active','m1',1);
+ rejects(()=>reviewImportDestination(checked([a]),meta,[snapshot(record('active','m1',2))],'v3.0試験入力（このブラウザ）'),/異なる同名半荘/);
+ rejects(()=>reviewImportDestination(checked([a]),meta,[snapshot(record('completed','m1',1))],'v3.0試験入力（このブラウザ）'),/別状態/);
+ rejects(()=>reviewImportDestination(checked([a]),{...meta,players:['X']},[],'v3.0試験入力（このブラウザ）'),/設定/);
+});
+test('Migration upload requires destination preflight before RPC and does not change v2.22 keys',()=>{
+ const upload=extract('$("upload").onclick=async()=>{','pending();');
+ assert.match(upload,/reviewImportDestination\(plan/);
+ assert.ok(upload.indexOf('reviewImportDestination(plan')<upload.indexOf('mahjong_v3_import_matches'));
+ assert.match(script,/const primary=localStorage.getItem\(MAIN_KEY\)/);
+ assert.doesNotMatch(upload,/localStorage\.setItem\(MAIN_KEY/);
+});
 test('Whole cloud module parses as JavaScript (without its ESM import)',()=>{
  const body=script.replace(/^import\s+\{[^}]+\}\s+from\s+["'][^"']+["'];\s*/m,'');
  assert.doesNotThrow(()=>new vm.Script(body));

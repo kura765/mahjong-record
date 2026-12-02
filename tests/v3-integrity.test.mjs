@@ -91,6 +91,18 @@ test('Migration upload requires destination preflight before RPC and does not ch
  assert.match(script,/const primary=localStorage.getItem\(MAIN_KEY\)/);
  assert.doesNotMatch(upload,/localStorage\.setItem\(MAIN_KEY/);
 });
+test('Cloud viewer score formatting hides floating-point tails without mutating records',()=>{
+ const code=extract('function formatMahjongScore(', 'function viewerStatsData(');
+ const format=vm.runInNewContext(code+'\nformatMahjongScore',mocks,{timeout:1000});
+ assert.equal(format(-5.800000000000001),'-5.8');
+ assert.equal(format(1.7000000000000002),'+1.7');
+ assert.equal(format(64.4),'+64.4');
+ assert.equal(format(-0.000000000000001),'0.0');
+ assert.equal(format(0),'0.0');
+ assert.equal(format(NaN),'—');
+ assert.match(script,/ranking\.textContent=.*formatMahjongScore\(final\.score\)/);
+ assert.match(script,/formatMahjongScore\(item\.score\)/);
+});
 test('Whole cloud module parses as JavaScript (without its ESM import)',()=>{
  const body=script.replace(/^import\s+\{[^}]+\}\s+from\s+["'][^"']+["'];\s*/m,'');
  assert.doesNotThrow(()=>new vm.Script(body));

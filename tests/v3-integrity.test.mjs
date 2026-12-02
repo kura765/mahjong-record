@@ -114,6 +114,49 @@ test('Cloud viewer score formatting hides floating-point tails without mutating 
  assert.match(script,/ranking\.textContent=.*formatMahjongScore\(final\.score\)/);
  assert.match(script,/formatMahjongScore\(item\.score\)/);
 });
+test('v2.41 legacy reader repairs missing historical player registry IDs only in copied data',()=>{
+ const code=extract('function normalizeLegacyBackup(', 'function checkedBackup(');
+ const normalize=vm.runInNewContext(code+'\nnormalizeLegacyBackup',mocks,{timeout:1000});
+ const old=fixture({completed:[freshMatch('m1')]});
+ old.matches[0].playerIds=['missing-a','missing-b','c','d'];
+ old.matches[0].names=['old-a','old-b','C','D'];
+ const original=JSON.stringify(old);
+ const result=normalize(old);
+ assert.equal(result.restored.length,2);
+ assert.deepEqual(Array.from(result.restored),['old-a','old-b']);
+ assert.equal(result.data.playerRegistry.length,6);
+ assert.equal(result.data.playerRegistry[4].deleted,true);
+ assert.equal(result.data.playerRegistry[5].deleted,true);
+ assert.equal(JSON.stringify(old),original);
+ const checked=checkedBackup(result.data);
+ assert.equal(checked.counts.completed,1);
+ assert.equal(checked.counts.players,6);
+ const again=normalize(result.data);
+ assert.equal(again.restored.length,0);
+});
+test('v2.41 legacy reader refuses ambiguous historical identities',()=>{
+ const code=extract('function normalizeLegacyBackup(', 'function checkedBackup(');
+ const normalize=vm.runInNewContext(code+'\nnormalizeLegacyBackup',mocks,{timeout:1000});
+ const base=fixture({completed:[freshMatch('m1'),freshMatch('m2')]});
+ base.matches[0].playerIds[0]='missing-a';base.matches[0].names[0]='old-a';
+ base.matches[1].playerIds[0]='missing-a';base.matches[1].names[0]='old-other';
+ rejects(()=>normalize(base),/異なる名前/);
+ const collision=fixture({completed:[freshMatch('m1')]});
+ collision.matches[0].playerIds[0]='missing-a';
+ rejects(()=>normalize(collision),/重複/);
+ const invalid=fixture({completed:[freshMatch('m1')]});
+ invalid.matches[0].names[0]='different';
+ rejects(()=>normalize(invalid),/一致しません/);
+});
+test('v2.41 import preview validates normalized data, upload stays explicitly confirmed',()=>{
+ const prepare=extract('function prepareImport(', '$("scanLocal").onclick=');
+ assert.match(prepare,/normalizeLegacyBackup\(data\)/);
+ assert.match(prepare,/checkedBackup\(normalized\.data\)/);
+ assert.match(prepare,/過去プレイヤーの登録情報を補完/);
+ const upload=extract('$("upload").onclick=async()=>{','pending();');
+ assert.match(upload,/if\(!confirm\(/);
+ assert.match(upload,/reviewImportDestination\(plan/);
+});
 test('Whole cloud module parses as JavaScript (without its ESM import)',()=>{
  const body=script.replace(/^import\s+\{[^}]+\}\s+from\s+["'][^"']+["'];\s*/m,'');
  assert.doesNotThrow(()=>new vm.Script(body));

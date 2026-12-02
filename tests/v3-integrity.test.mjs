@@ -210,6 +210,45 @@ test('Cloud viewer stats include only completed matches with valid player result
  assert.equal(result[0].score,37);
  assert.deepEqual(Array.from(result[0].ranks),[1,0,0,0]);
 });
+test('Cloud pull storage helper rolls back partial writes after checkpoint failure',()=>{
+ const code=extract('function commitCloudPull(', '$("applyPull").onclick=');
+ const helper=vm.runInNewContext(stableCode+code+'\ncommitCloudPull',mocks,{timeout:1000});
+ const old=JSON.stringify({matches:[],suspendedMatches:[],active:null}),newData={matches:[{id:'m1'}],suspendedMatches:[],active:null};
+ const cpKey='mahjongV3TrialCloudCheckpoint:room1',oldCp=JSON.stringify({schema:1,roomId:'room1',items:{}});
+ const data=new Map([['mahjongV3Trial',old],[cpKey,oldCp]]);
+ const storage={getItem:k=>data.has(k)?data.get(k):null,
+  setItem(k,v){if(k===cpKey&&v!==oldCp)throw Error('QuotaExceededError');data.set(k,v)},
+  removeItem:k=>data.delete(k)};
+ rejects(()=>helper(storage,'room1',old,newData,{schema:1,roomId:'room1',items:{x:1}}),/元データに戻しました/);
+ assert.equal(data.get('mahjongV3Trial'),old);
+ assert.equal(data.get(cpKey),oldCp);
+ assert.equal(data.get('mahjongV3Trial_recovery'),old);
+});
+test('Cloud pull storage helper does not write main data when only checkpoint is stale',()=>{
+ const code=extract('function commitCloudPull(', '$("applyPull").onclick=');
+ const helper=vm.runInNewContext(stableCode+code+'\ncommitCloudPull',mocks,{timeout:1000});
+ const old=JSON.stringify({matches:[{id:'a'}],suspendedMatches:[],active:null});
+ const cpKey='mahjongV3TrialCloudCheckpoint:room1';
+ const data=new Map([['mahjongV3Trial',old],[cpKey,'old']]);const writes=[];
+ const storage={getItem:k=>data.has(k)?data.get(k):null,
+  setItem(k,v){writes.push(k);data.set(k,v)},removeItem:k=>data.delete(k)};
+ const result=helper(storage,'room1',old,{active:null,suspendedMatches:[],matches:[{id:'a'}]},{schema:1,roomId:'room1',items:{}});
+ assert.equal(result.wroteData,false);
+ assert.equal(result.wroteCheckpoint,true);
+ assert.deepEqual(Array.from(writes),[cpKey]);
+ assert.equal(data.get('mahjongV3Trial'),old);
+});
+test('Cloud pull does not replace records if recovery backup cannot be stored',()=>{
+ const code=extract('function commitCloudPull(', '$("applyPull").onclick=');
+ const helper=vm.runInNewContext(stableCode+code+'\ncommitCloudPull',mocks,{timeout:1000});
+ const old=JSON.stringify({matches:[],suspendedMatches:[],active:null});
+ const data=new Map([['mahjongV3Trial',old]]);
+ const storage={getItem:k=>data.has(k)?data.get(k):null,
+  setItem(k,v){if(k==='mahjongV3Trial_recovery')throw Error('QuotaExceededError');data.set(k,v)},removeItem:k=>data.delete(k)};
+ rejects(()=>helper(storage,'room1',old,{matches:[1],suspendedMatches:[],active:null},{schema:1,roomId:'room1',items:{}}),/QuotaExceededError/);
+ assert.equal(data.get('mahjongV3Trial'),old);
+ assert.equal(data.has('mahjongV3TrialCloudCheckpoint:room1'),false);
+});
 test('Complete backup validates without modifying source',()=>{
  const data=fixture({completed:[freshMatch('m1')]});
  const saved=JSON.stringify(data),x=checkedBackup(data);

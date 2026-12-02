@@ -165,6 +165,13 @@ function viewerMatchInfo(record){
   date:typeof m.date==="string"?m.date.slice(0,10):""
  };
 }
+function formatMahjongScore(value){
+ if(!Number.isFinite(value))return "—";
+ // Mahjong scores use tenths of a point. Normalize IEEE 754 artifacts for display only.
+ const rounded=Math.round((value+Number.EPSILON)*10)/10;
+ const normalized=Object.is(rounded,-0)?0:rounded;
+ return (normalized>0?"+":"")+normalized.toFixed(1);
+}
 function viewerStatsData(records){
  const result=new Map();
  for(const record of records){
@@ -211,7 +218,7 @@ function renderRoomViewer(){
    const points=document.createElement("td");points.className="num";points.textContent=Number.isFinite(m.scores[i])?m.scores[i].toLocaleString("ja-JP"):"—";
    const final=m.finished.find(x=>x.player===i);
    const ranking=document.createElement("td");ranking.className="num";
-   ranking.textContent=m.kind==="completed"&&final?final.rank+"位 ／ "+(final.score>=0?"+":"")+final.score:"—";
+   ranking.textContent=m.kind==="completed"&&final?final.rank+"位 ／ "+formatMahjongScore(final.score):"—";
    tr.append(name,points,ranking);table.append(tr);
   }
   body.append(table);
@@ -237,7 +244,7 @@ function renderRoomViewer(){
  table.append(head);
  for(const item of rows){
   const tr=document.createElement("tr"),ranks=item.ranks.reduce((n,count,i)=>n+count*(i+1),0);
-  for(const [i,value] of [item.name,String(item.matches),(ranks/item.matches).toFixed(2),(item.score>=0?"+":"")+item.score.toFixed(1)].entries()){
+  for(const [i,value] of [item.name,String(item.matches),(ranks/item.matches).toFixed(2),formatMahjongScore(item.score)].entries()){
    const td=document.createElement("td");td.textContent=value;if(i)td.className="num";tr.append(td);
   }
   table.append(tr);

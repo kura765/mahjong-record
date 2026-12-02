@@ -783,7 +783,15 @@ $("applyUpdate").onclick=async()=>{
   const newVersion=await syncOneCandidate(candidate);
   await selectRoom(candidate.roomId);
   notice(candidate.item.key+" をクラウドへ反映しました（v"+newVersion+"）。","ok");
- }catch(e){$("applyUpdate").disabled=false;err(e);}
+ }catch(e){
+  // A lost RPC reply does not prove that the cloud write failed.
+  // Discard the stale candidate and require a fresh comparison before retrying.
+  updateCandidates=[];
+  $("updateReview").classList.add("hidden");
+  $("updateTarget").replaceChildren();
+  $("applyUpdate").disabled=true;
+  notice("保存結果を確認できませんでした。通信が途切れた場合、クラウドには保存済みの可能性があります。「同期する（変更を確認）」で再比較してください。詳細："+(e?.message||String(e)),"error");
+ }
 };
 const MAIN_KEY="mahjongPrototypeV1";
 const RECOVERY_KEY="mahjongPrototypeV1_recovery";

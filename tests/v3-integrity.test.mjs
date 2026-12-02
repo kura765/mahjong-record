@@ -291,6 +291,14 @@ test('Cloud-wins recovery still rejects metadata mismatch',()=>{
  const base=record('active','m1'),local=record('active','m1',1),server=record('active','m1',2);
  rejects(()=>comparePullData(checked([local]),checkpoint(base),{...meta,players:['wrong']},[snapshot(server,2)],true),/設定/);
 });
+test('Unknown upload result clears stale candidates and asks user to rescan',()=>{
+ const handler=extract('$("applyUpdate").onclick=async()=>{','const MAIN_KEY=');
+ assert.match(handler,/updateCandidates=\[\]/);
+ assert.match(handler,/\$\("updateReview"\)\.classList\.add\("hidden"\)/);
+ assert.match(handler,/\$\("updateTarget"\)\.replaceChildren\(\)/);
+ assert.match(handler,/通信が途切れた場合、クラウドには保存済みの可能性があります/);
+ assert.match(handler,/「同期する（変更を確認）」で再比較してください/);
+});
 test('Lost upload response recovers identical new server record without reupload',()=>{
  const original=record('active','m1',1),fresh=record('suspended','m2',1);
  const result=comparePullData(checked([original,fresh]),checkpoint(original),meta,

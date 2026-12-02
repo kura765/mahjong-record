@@ -858,6 +858,52 @@ $("applyUpdate").onclick=async()=>{
 };
 const MAIN_KEY="mahjongPrototypeV1";
 const RECOVERY_KEY="mahjongPrototypeV1_recovery";
+function normalizeLegacyBackup(data){
+ // v2.41 may retain historical match participant IDs after deleting players
+ // from the registry. Reconstruct tombstones only when their identity is clear.
+ if(!data||typeof data!=="object"||Array.isArray(data)||
+    !Array.isArray(data.playerRegistry)||!Array.isArray(data.matches)||
+    !Array.isArray(data.suspendedMatches||[])||
+    (data.active!=null&&(typeof data.active!=="object"||Array.isArray(data.active))))
+  return {data,restored:[]};
+ const known=new Map();
+ for(const entry of data.playerRegistry){
+  if(!entry||typeof entry.id!=="string"||!entry.id||typeof entry.name!=="string")return {data,restored:[]};
+  if(known.has(entry.id))return {data,restored:[]}; // strict validation will reject duplicates
+  known.set(entry.id,entry.name);
+ }
+ const missing=new Map(),all=[...data.matches,...(data.suspendedMatches||[]),...(data.active?[data.active]:[])];
+ for(const match of all){
+  if(!match||!Array.isArray(match.names)||match.names.length!==4||
+     !Array.isArray(match.playerIds)||match.playerIds.length!==4)
+   return {data,restored:[]}; // Let the main validator diagnose malformed records.
+  for(let i=0;i<4;i++){
+   const id=match.playerIds[i],name=match.names[i];
+   if(typeof id!=="string"||!id||typeof name!=="string"||!name.trim())
+    return {data,restored:[]};
+   if(known.has(id)){
+    if(known.get(id)!==name)throw Error("プレイヤーIDと名前が対局記録で一致しません: "+name);
+    continue;
+   }
+   if(missing.has(id)&&missing.get(id)!==name)
+    throw Error("同じ過去プレイヤーIDに異なる名前があります: "+id);
+   missing.set(id,name);
+  }
+ }
+ if(!missing.size)return {data,restored:[]};
+ const registeredNames=new Set(data.playerRegistry.map(x=>x.name));
+ const restoredNames=new Set();
+ for(const name of missing.values()){
+  if(registeredNames.has(name)||restoredNames.has(name))
+   throw Error("過去プレイヤーの名前が重複し、IDを安全に補完できません: "+name);
+  restoredNames.add(name);
+ }
+ const normalized={...data,playerRegistry:[
+  ...data.playerRegistry,
+  ...[...missing].map(([id,name])=>({id,name,deleted:true}))
+ ]};
+ return {data:normalized,restored:[...missing.values()]};
+}
 function checkedBackup(data){
  if(!data||typeof data!=="object"||Array.isArray(data)||!Array.isArray(data.players)||!data.players.every(p=>typeof p==="string")||!Array.isArray(data.playerRegistry)||!Array.isArray(data.matches)||!Array.isArray(data.suspendedMatches||[])||(data.active!==undefined&&data.active!==null&&(typeof data.active!=="object"||Array.isArray(data.active))))
   throw Error("v2.22の完全バックアップ形式ではありません。元サイトからJSONを再出力してください。");
@@ -892,7 +938,7 @@ function checkedBackup(data){
  return {items,meta,counts:{completed:data.matches.length,suspended:(data.suspendedMatches||[]).length,active:data.active?1:0,players:data.playerRegistry.length}};
 }
 function prepareImport(data,source){
- const checked=checkedBackup(data);
+ const normalized=normalizeLegacyBackup(data),checked=checkedBackup(normalized.data);
  if(!currentRoom||currentRoom.owner_id!==me?.id)throw Error("作成者のみ実行できます。");
  preparedImport={roomId:currentRoom.id,source,checked};
  $("importReview").classList.remove("hidden");
@@ -900,7 +946,7 @@ function prepareImport(data,source){
  const c=checked.counts;
  $("importDetails").replaceChildren(...[
  "完了半荘："+c.completed+"件","中断半荘："+c.suspended+"件","進行中："+c.active+"件",
- "登録プレイヤー："+c.players+"人","ルール・統計設定：含む","クラウドへの送信：未実施"
+ "登録プレイヤー："+c.players+"人","ルール・統計設定：含む",...(normalized.restored.length?["過去プレイヤーの登録情報を補完（削除済み扱い）："+normalized.restored.join("・")]:[]),"クラウドへの送信：未実施"
  ].map(t=>{const li=document.createElement("li");li.textContent=t;return li;}));
  $("upload").disabled=false;
  notice("読み取りと形式の検査が完了しました。内容を確認してください。","ok");
@@ -912,10 +958,10 @@ $("scanLocal").onclick=()=>{
   if(primary===null&&secondary===null)throw Error("このサイトの保存領域にv2.22の記録がありません。Netlifyなど異なるドメインや別端末の場合はJSONバックアップを使用してください。");
   let selected=null,source="";
   if(primary!==null){
-   try{const d=JSON.parse(primary);checkedBackup(d);selected=d;source="このブラウザの通常保存データ";}
+   try{const d=JSON.parse(primary);checkedBackup(normalizeLegacyBackup(d).data);selected=d;source="このブラウザの通常保存データ";}
    catch(e){throw Error("通常保存データの検査に失敗しました。自動で予備コピーへ切り替えず、v2.22のバックアップ機能で状態を確認してください。詳細："+e.message);}
   }else{
-   const d=JSON.parse(secondary);checkedBackup(d);selected=d;source="予備コピー（通常データなし）";
+   const d=JSON.parse(secondary);checkedBackup(normalizeLegacyBackup(d).data);selected=d;source="予備コピー（通常データなし）";
   }
   prepareImport(selected,source);
   $("localStatus").textContent="ローカル保存データを読み取りました。元データに変更はありません。";

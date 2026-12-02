@@ -596,8 +596,16 @@ function comparePullData(local,checkpoint,remoteMeta,cloudRecords,preferCloudCon
  for(const [key,server] of remoteMap){
   const id=idOf(key);
   if(baselineIds.has(id))continue;
-  if(allIds.has(id))throw Error("未追跡の同じ半荘IDがローカル・クラウド双方にあります: "+id);
   if(!Number.isSafeInteger(server.version)||server.version<1)throw Error("クラウド版番号が不正: "+id);
+  if(allIds.has(id)){
+   // An upload may have committed even if the device lost its RPC response.
+   // Reconcile only a byte-equivalent logical record; never accept conflicting data.
+   const localKey=allIds.get(id),localItem=localMap.get(localKey);
+   if(localKey!==key||stableJson(localItem.payload)!==stableJson(server.payload))
+    throw Error("未追跡の同じ半荘IDがローカル・クラウド双方にあります: "+id);
+   newCheckpoint.items[key]={version:server.version,payload:server.payload};
+   continue;
+  }
   planned.set(key,{key,payload:server.payload});
   newCheckpoint.items[key]={version:server.version,payload:server.payload};
   pulled++;

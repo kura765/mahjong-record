@@ -673,7 +673,7 @@ function commitCloudPull(storage,roomId,oldRaw,merged,checkpoint){
  const dataKey="mahjongV3Trial",cpKey=checkpointKey(roomId),recoveryKey="mahjongV3Trial_recovery";
  const cpBefore=storage.getItem(cpKey);
  const newCp=JSON.stringify(checkpoint),newData=JSON.stringify(merged);
- const needsData=oldRaw!==newData,needsCp=cpBefore!==newCp;
+ const needsData=oldRaw===null||stableJson(JSON.parse(oldRaw))!==stableJson(merged),needsCp=cpBefore!==newCp;
  if(!needsData&&!needsCp)return {wroteData:false,wroteCheckpoint:false};
  // Keep the original v3 trial record until both writes have been verified.
  // A saved backup remains available if the browser is killed between two writes.
@@ -698,11 +698,11 @@ function commitCloudPull(storage,roomId,oldRaw,merged,checkpoint){
   // ordinary write failure; never silently claim that the pull completed.
   let rollbackError=null;
   try{
-   if(cpAttempted){
+   if(cpAttempted&&storage.getItem(cpKey)!==cpBefore){
     if(cpBefore===null)storage.removeItem(cpKey);else storage.setItem(cpKey,cpBefore);
     if(storage.getItem(cpKey)!==cpBefore)throw Error("同期基準を元に戻せませんでした。");
    }
-   if(dataAttempted){
+   if(dataAttempted&&storage.getItem(dataKey)!==oldRaw){
     if(oldRaw===null)storage.removeItem(dataKey);else storage.setItem(dataKey,oldRaw);
     if(storage.getItem(dataKey)!==oldRaw)throw Error("対局データを元に戻せませんでした。");
    }

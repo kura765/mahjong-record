@@ -91,6 +91,17 @@ test('Migration upload requires destination preflight before RPC and does not ch
  assert.match(script,/const primary=localStorage.getItem\(MAIN_KEY\)/);
  assert.doesNotMatch(upload,/localStorage\.setItem\(MAIN_KEY/);
 });
+test('Mobile cloud match viewer stacks player score details without changing stats tables',()=>{
+ assert.match(html,/className="viewer-data viewer-score-table"/);
+ assert.match(html,/className="viewer-name"/);
+ assert.match(html,/className="num viewer-points"/);
+ assert.match(html,/className="num viewer-rank"/);
+ assert.match(html,/@media\(max-width:600px\)/);
+ assert.match(html,/\.viewer-score-table \.viewer-rank\{grid-column:1\/-1/);
+ assert.match(html,/\.viewer-score-table \.viewer-points::before/);
+ assert.match(html,/\.viewer-score-table \.viewer-rank::before/);
+ assert.match(html,/const table=document\.createElement\("table"\);table\.className="viewer-data";/);
+});
 test('Cloud viewer score formatting hides floating-point tails without mutating records',()=>{
  const code=extract('function formatMahjongScore(', 'function viewerStatsData(');
  const format=vm.runInNewContext(code+'\nformatMahjongScore',mocks,{timeout:1000});

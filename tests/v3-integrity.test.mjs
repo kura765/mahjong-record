@@ -776,6 +776,34 @@ test('Stale preview and concurrent changes are rejected before any simulated clo
  assert.throws(()=>buildUpdateCandidates(checked([edited]),cp,new Map([[start.key,snapshot(cloudNew,5)]]),'room1'),/変更/);
  assert.throws(()=>comparePullData(checked([edited]),cp,meta,[snapshot(cloudNew,5)]),/両方で変更/);
 });
+test('Two-device concurrent edits cannot silently overwrite a shared match or local work',()=>{
+ const starting=record('active','two-device-conflict',1);
+ const baseline=checkpoint(starting,7);
+ const pcLocal=record('active','two-device-conflict',2);
+ const phoneLocal=record('active','two-device-conflict',3);
+ // Same baseline on both devices: both local edits are valid before either upload.
+ const remote=new Map([[starting.key,snapshot(starting,7)]]);
+ const pcCandidates=buildUpdateCandidates(checked([pcLocal]),baseline,remote,'room1');
+ const phoneCandidates=buildUpdateCandidates(checked([phoneLocal]),baseline,remote,'room1');
+ assert.equal(pcCandidates.length,1);
+ assert.equal(phoneCandidates.length,1);
+ assert.equal(pcCandidates[0].expected,7);
+ assert.equal(phoneCandidates[0].expected,7);
+ // PC writes first; version increments and the phone's preview becomes stale.
+ remote.set(starting.key,snapshot(pcLocal,8));
+ assert.equal(remote.get(starting.key).payload.match.hands.length,2);
+ rejects(()=>buildUpdateCandidates(checked([phoneLocal]),baseline,remote,'room1'),/変更/);
+ rejects(()=>comparePullData(checked([phoneLocal]),baseline,meta,[...remote.values()]),/両方で変更/);
+ assert.equal(phoneLocal.payload.match.hands.length,3);
+ assert.equal(remote.get(starting.key).payload.match.hands.length,2);
+ assert.equal(baseline.items[starting.key].version,7);
+ // Even opting for explicit cloud precedence must not mutate the original local candidate.
+ const resolved=comparePullData(checked([phoneLocal]),baseline,meta,[...remote.values()],true);
+ assert.equal(resolved.conflictsResolved,1);
+ assert.equal(resolved.merged.active.hands.length,2);
+ assert.equal(phoneLocal.payload.match.hands.length,3);
+ assert.equal(remote.get(starting.key).version,8);
+});
 test('Cloud revision conflict blocks an upload',()=>{
  const original=record('active','m1'),changed=record('active','m1',1);
  rejects(()=>buildUpdateCandidates(checked([changed]),checkpoint(original),new Map([[original.key,snapshot(original,2)]]),'room1'),/変更/);

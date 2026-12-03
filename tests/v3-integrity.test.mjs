@@ -92,6 +92,53 @@ test('Migration upload requires destination preflight before RPC and does not ch
  assert.match(script,/const primary=localStorage.getItem\(MAIN_KEY\)/);
  assert.doesNotMatch(upload,/localStorage\.setItem\(MAIN_KEY/);
 });
+test('Parity preview preserves v2.41 calculation, settlement, rule and Excel implementations',()=>{
+ const segment=(source,start,end)=>{
+  const a=source.indexOf(start),b=source.indexOf(end,a+start.length);
+  assert.ok(a>=0&&b>a,'missing segment '+start);
+  return source.slice(a,b);
+ };
+ for(const [start,end] of [
+  ['const MATCH_RULES=','function rankIndices('],
+  ['function calcHand(a,input){','function replayMatch('],
+  ['function statsReadFilters(){','function applyStatsFilters('],
+  ['function xlsLoad(){','function xlsSheetName('],
+  ['function xlsPeriodBounds(','function refreshXlsPeriod(']
+ ]){
+  assert.equal(segment(parityPreview,start,end),segment(production,start,end),start+' changed');
+ }
+ assert.match(parityPreview,/async function exportExcel\(\)/);
+ assert.match(production,/async function exportExcel\(\)/);
+});
+test('Parity preview reconstructs unambiguous deleted-player IDs without editing v2.41',()=>{
+ const start=parityPreview.indexOf('function normalizeMatchStorage(data){');
+ const end=parityPreview.indexOf('const CLOUD_PULL_JOURNAL=',start);
+ assert.ok(start>=0&&end>start);
+ const code=parityPreview.slice(start,end);
+ const sandbox={
+  migratedPausedMatch:false,
+  allStoredMatches:data=>[...(data.matches||[]),...(data.suspendedMatches||[]),...(data.active?[data.active]:[])],
+  playerIdentityId:()=> 'generated'
+ };
+ const normalize=vm.runInNewContext(code+'\nnormalizeMatchStorage',sandbox,{timeout:1000});
+ const base={
+  players:['A','B','C','D'],
+  playerRegistry:['a','b','c','d'].map((id,i)=>({id,name:'ABCD'[i],deleted:false})),
+  matches:[{names:['historical','B','C','D'],playerIds:['h','b','c','d']}],
+  suspendedMatches:[],active:null
+ };
+ const original=JSON.stringify(base);
+ const result=normalize(JSON.parse(original));
+ assert.equal(result.playerRegistry.length,5);
+ assert.equal(result.playerRegistry[4].deleted,true);
+ assert.equal(result.playerRegistry[4].id,'h');
+ assert.equal(result.playerRegistry[4].name,'historical');
+ assert.equal(JSON.stringify(base),original);
+ assert.equal(normalize(result).playerRegistry.length,5);
+ const invalid=JSON.parse(original);
+ invalid.matches.push({names:['other','B','C','D'],playerIds:['h','b','c','d']});
+ rejects(()=>normalize(invalid),/異なる名前/);
+});
 test('v2.41 feature-parity preview includes latest recording, rules, Excel and isolated v3 cloud storage',()=>{
  assert.match(parityPreview,/id="xlsFile"/);
  assert.match(parityPreview,/id="xlsPeriod"/);

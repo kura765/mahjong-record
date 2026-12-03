@@ -635,7 +635,7 @@ function validStoredData(x){
 const CLOUD_PULL_JOURNAL='mahjongV3TrialCloudPullJournal';
 let migratedPausedMatch=false;
 let db=load();diagInitialize();let undoStack=[];
-const ZOOM_PREF_KEY='mahjongPreventZoom';
+const ZOOM_PREF_KEY='mahjongV3TrialPreventZoom';
 let preventZoom=localStorage.getItem(ZOOM_PREF_KEY)!=='off';
 function setPreventZoom(enabled){
  preventZoom=Boolean(enabled);
@@ -2075,14 +2075,14 @@ function exportData(context){
   document.body.appendChild(a);a.click();a.remove();
   setTimeout(()=>URL.revokeObjectURL(url),60000);
   // This records an export *attempt*, not proof that a file was stored.
-  try{localStorage.setItem('mahjongLastBackupAttempt',new Date().toISOString())}catch(e){}
+  try{localStorage.setItem('mahjongV3TrialLastBackupAttempt',new Date().toISOString())}catch(e){}
   updateBackupReminder();
  }catch(e){alert('バックアップを開始できませんでした。保存先を確認してください。')}
 }
 function updateBackupReminder(){
  const el=document.getElementById('lastBackupLabel');if(!el)return;
  let stamp=null;
- try{stamp=localStorage.getItem('mahjongLastBackupAttempt')}catch(e){}
+ try{stamp=localStorage.getItem('mahjongV3TrialLastBackupAttempt')}catch(e){}
  const date=stamp?new Date(stamp):null;
  const valid=date&&Number.isFinite(date.getTime());
  el.textContent=valid?'最後の書き出し操作：'+date.toLocaleString('ja-JP')+'（ファイルに保存されたか確認してください）':'バックアップ操作：記録がありません。';

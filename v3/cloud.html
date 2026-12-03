@@ -23,9 +23,9 @@
 <label for="key">Publishable / anon key</label><input id="key" placeholder="sb_publishable_... または anon JWT" autocomplete="off">
 <button id="connect">接続</button><button class="secondary" id="forget">接続設定を消去</button>
 </section>
-<section class="card hidden" id="auth"><h2>2. メールでログイン</h2><p class="small">メールに届くログインリンクを開いてください。同じブラウザで戻るとログインできます。</p><label for="email">メールアドレス</label><input type="email" id="email" autocomplete="email"><button id="login">ログインリンクを送信</button></section>
+<section class="card hidden" id="auth"><h2>2. ログイン</h2><p class="small">初めての場合はメールのログインリンクを使用してください。ログイン後にパスワードを設定すると、次回からメールとパスワードでログインできます。</p><label for="email">メールアドレス</label><input type="email" id="email" autocomplete="email"><label for="loginPassword">パスワード（設定済みの場合）</label><input type="password" id="loginPassword" autocomplete="current-password" minlength="8"><button id="passwordLogin" type="button">パスワードでログイン</button><button id="login" class="secondary" type="button">メールでログインリンクを送信</button></section>
 <section class="card hidden" id="dashboard"><h2>3. 共有ルーム</h2>
-<p id="who" class="small"></p><button class="secondary" id="logout">ログアウト</button>
+<p id="who" class="small"></p><button class="secondary" id="logout">ログアウト</button><details class="cloud-details" id="passwordSettings"><summary>ログイン用パスワードを設定・変更</summary><div class="cloud-details-body"><p class="small">ログイン中のアカウントにパスワードを登録します。12文字以上を推奨します。パスワードはブラウザのローカル保存領域には記録しません。再認証が必要な場合は画面の案内に従ってください。</p><label for="newPassword">新しいパスワード</label><input type="password" id="newPassword" autocomplete="new-password" minlength="12"><label for="confirmPassword">新しいパスワード（確認）</label><input type="password" id="confirmPassword" autocomplete="new-password" minlength="12"><button type="button" id="setPassword">パスワードを設定・変更</button></div></details>
 <details class="cloud-details" id="roomCreateDetails"><summary>新しいルームを作成</summary><div class="cloud-details-body"><label for="title">新しいルーム名</label><input id="title" placeholder="例：2026年11月の対局"><button id="create">非公開ルームを作成</button></div></details>
 <p id="pending" class="small"></p><button id="join" class="hidden">招待リンクから参加する</button>
 <h2>参加できるルーム</h2><button class="secondary" id="refresh">一覧を更新</button><select id="rooms"><option value="">ルームを選択</option></select>
@@ -153,6 +153,35 @@ $("login").onclick=async()=>{
   const {error}=await sb.auth.signInWithOtp({email,options:{emailRedirectTo:baseUrl()}});
   if(error)throw error;notice("メールにログインリンクを送りました。","ok");
  }catch(e){err(e);}
+};
+
+$("passwordLogin").onclick=async()=>{
+ const btn=$("passwordLogin");
+ try{
+  if(!sb)throw Error("接続設定が必要です。");
+  const email=$("email").value.trim(),password=$("loginPassword").value;
+  if(!email||!password)throw Error("メールアドレスとパスワードを入力してください。");
+  btn.disabled=true;
+  const {error}=await sb.auth.signInWithPassword({email,password});
+  if(error)throw error;
+  $("loginPassword").value="";
+  await setSession();
+  notice("パスワードでログインしました。","ok");
+ }catch(e){err(e);}finally{btn.disabled=false;$("loginPassword").value="";}
+};
+$("setPassword").onclick=async()=>{
+ const btn=$("setPassword");
+ try{
+  if(!sb||!me)throw Error("先に本人のアカウントでログインしてください。");
+  const password=$("newPassword").value,confirmation=$("confirmPassword").value;
+  if(password.length<12)throw Error("12文字以上のパスワードを設定してください。");
+  if(password!==confirmation)throw Error("確認用パスワードが一致しません。");
+  btn.disabled=true;
+  const {error}=await sb.auth.updateUser({password});
+  if(error)throw error;
+  notice("パスワードを設定しました。次回からメールとパスワードでログインできます。","ok");
+  $("passwordSettings").open=false;
+ }catch(e){err(e);}finally{btn.disabled=false;$("newPassword").value="";$("confirmPassword").value="";}
 };
 $("logout").onclick=async()=>{try{stopAutoSync("ログアウトしたため停止しました。");const {error}=await sb.auth.signOut();if(error)throw error;me=null;await setSession();notice("ログアウトしました。");}catch(e){err(e);}};
 async function rpc(name,args){const {data,error}=await sb.rpc(name,args);if(error)throw error;return data;}

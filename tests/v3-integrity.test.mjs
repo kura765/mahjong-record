@@ -9,6 +9,7 @@ import path from 'node:path';
 const root=path.resolve(import.meta.dirname,'..');
 const html=readFileSync(path.join(root,'v3/cloud.html'),'utf8');
 const trial=readFileSync(path.join(root,'v3/play.html'),'utf8');
+const parityPreview=readFileSync(path.join(root,'v3/play-v241-preview.html'),'utf8');
 const production=readFileSync(path.join(root,'index.html'),'utf8');
 const sql=readFileSync(path.join(root,'supabase/v3_isolated_schema.sql'),'utf8');
 const script=html.split('<script type="module">')[1]?.split('</script>')[0];
@@ -90,6 +91,20 @@ test('Migration upload requires destination preflight before RPC and does not ch
  assert.ok(upload.indexOf('reviewImportDestination(plan')<upload.indexOf('mahjong_v3_import_matches'));
  assert.match(script,/const primary=localStorage.getItem\(MAIN_KEY\)/);
  assert.doesNotMatch(upload,/localStorage\.setItem\(MAIN_KEY/);
+});
+test('v2.41 feature-parity preview includes latest recording, rules, Excel and isolated v3 cloud storage',()=>{
+ assert.match(parityPreview,/id="xlsFile"/);
+ assert.match(parityPreview,/id="xlsPeriod"/);
+ assert.match(parityPreview,/id="startRuleKiriage"/);
+ assert.match(parityPreview,/id="startRuleAgariYame"/);
+ assert.match(parityPreview,/id="startRuleTenpaiYame"/);
+ assert.match(parityPreview,/fourRiichi/);
+ assert.match(parityPreview,/id="sync"/);
+ assert.match(parityPreview,/cloud\.html\?embedded=1/);
+ assert.match(parityPreview,/const KEY='mahjongV3Trial'/);
+ assert.match(parityPreview,/recoverInterruptedPullOnStartup\(\)/);
+ assert.doesNotMatch(parityPreview,/mahjongPrototypeV1/);
+ assert.match(production,/const KEY='mahjongPrototypeV1'/);
 });
 test('Mobile cloud match viewer stacks player score details without changing stats tables',()=>{
  assert.match(html,/className="viewer-data viewer-score-table"/);

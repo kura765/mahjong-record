@@ -31,9 +31,19 @@ try{
  };
  const address='http://127.0.0.1:'+server.address().port+'/v3/play-v241-preview.html';
  await page.goto(address,{waitUntil:'domcontentloaded'});
- await page.evaluate(data=>localStorage.setItem('mahjongV3Trial',JSON.stringify(data)),fixture);
+ const seeded=await page.evaluate(data=>{
+  const raw=JSON.stringify(data);
+  localStorage.setItem('mahjongV3Trial',raw);
+  return {key:KEY,rawSize:localStorage.getItem('mahjongV3Trial')?.length,valid:!!validStoredData(data),
+   restoredPlayers:load().playerRegistry.length,readError:storageReadError};
+ },fixture);
+ console.log('E2E seed',JSON.stringify(seeded));
  await page.reload({waitUntil:'domcontentloaded'});
- assert.equal(await page.evaluate(()=>db.playerRegistry.length),4,'Fixture player registry must load');
+ const boot=await page.evaluate(()=>({key:KEY,registry:db.playerRegistry.length,players:db.players.length,
+  raw:localStorage.getItem('mahjongV3Trial')?.slice(0,150),readError:storageReadError,
+  recovered:storageRecoveryUsed}));
+ console.log('E2E boot',JSON.stringify(boot));
+ assert.equal(boot.registry,4,'Fixture player registry must load');
  assert.match(await page.title(),/v3.0/);
  const result=await page.evaluate(()=>{
   const match={id:'e2e-001',title:'E2E確認_01',status:'進行中',

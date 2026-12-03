@@ -532,9 +532,15 @@ $("guideSync").onclick=async()=>{
   if(currentRoom.owner_id!==me.id)throw Error("このアカウントは閲覧専用です。同期操作はルーム作成者のみ行えます。");
   const roomId=currentRoom.id;
   const raw=localStorage.getItem("mahjongV3Trial");
-  if(!raw)throw Error("試験入力データがありません。初回取り込みの手順をご利用ください。");
   const checkpoint=loadCheckpoint(roomId);
-  if(!checkpoint)throw Error("同期基準がありません。初回取り込みの手順をご利用ください。");
+  if(!raw||!checkpoint){
+   // A new/reset browser cannot calculate a three-way diff. Offer a guarded
+   // initial restore instead of dead-ending on the missing baseline.
+   await compareCloudPull(false,true);
+   if($("pullReview").classList.contains("hidden"))throw Error("初回復元の確認画面を表示できませんでした。");
+   $("guideStatus").textContent="この端末には同期基準がありません。初回復元の内容とバックアップを確認してから取り込んでください。端末の既存記録がある場合は置き換えられます。";
+   return;
+  }
   const local=checkedBackup(JSON.parse(raw));
   const [results,metaResult]=await Promise.all([
    sb.from("mahjong_v3_room_matches").select("match_key,payload,version").eq("room_id",roomId),

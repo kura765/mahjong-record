@@ -233,12 +233,12 @@ test('Parity preview replays an edited earlier hand into downstream results, pla
  assert.equal(revised.points.reduce((sum,p)=>sum+p,0)+revised.sticks*1000,100000);
  assert.equal(statsMatchData(revised,'b').wins,1);
  assert.equal(statsMatchData(revised,'c').dealin,1);
- assert.equal(statsMatchData(revised,'b').score-statsMatchData(initial,'b').score,1.3);
+ assert.ok(Math.abs(statsMatchData(revised,'b').score-statsMatchData(initial,'b').score-1.3)<1e-9);
  const before=xlsRowsForMatch(initial,'2026年12月');
  const after=xlsRowsForMatch(revised,'2026年12月');
  assert.equal(after.length,4);
- assert.equal(after[1][7]-before[1][7],1.3);
- assert.equal(after[2][7]-before[2][7],-1.3);
+ assert.ok(Math.abs(after[1][7]-before[1][7]-1.3)<1e-9);
+ assert.ok(Math.abs(after[2][7]-before[2][7]+1.3)<1e-9);
  assert.deepEqual(after.map(row=>row[4]),['a','b','c','d']);
 });
 test('Parity preview invalidates old room baselines on JSON import and full reset',()=>{

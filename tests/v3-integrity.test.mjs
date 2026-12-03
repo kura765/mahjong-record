@@ -286,6 +286,22 @@ test('v2.41 feature-parity preview includes latest recording, rules, Excel and i
  assert.doesNotMatch(parityPreview,/mahjongPrototypeV1/);
  assert.match(production,/const KEY='mahjongPrototypeV1'/);
 });
+test('v3 cloud supports password login and authenticated password setup without persisting secrets',()=>{
+ assert.match(html,/id="passwordLogin"/);
+ assert.match(html,/id="loginPassword"[^>]*type="password"|type="password" id="loginPassword"/);
+ assert.match(html,/id="setPassword"/);
+ assert.match(html,/type="password" id="newPassword"/);
+ assert.match(html,/type="password" id="confirmPassword"/);
+ assert.match(script,/sb\.auth\.signInWithPassword\(\{email,password\}\)/);
+ assert.match(script,/sb\.auth\.updateUser\(\{password\}\)/);
+ assert.match(script,/if\(!sb\|\|!me\)throw Error/);
+ assert.match(script,/if\(password\.length<12\)throw Error/);
+ assert.match(script,/if\(password!==confirmation\)throw Error/);
+ assert.match(script,/\$\("loginPassword"\)\.value=""/);
+ assert.match(script,/\$\("newPassword"\)\.value=""/);
+ assert.match(script,/\$\("confirmPassword"\)\.value=""/);
+ assert.doesNotMatch(script,/localStorage\.setItem\([^\n]*(?:loginPassword|newPassword|confirmPassword|password)/);
+});
 test('Mobile cloud match viewer stacks player score details without changing stats tables',()=>{
  assert.match(html,/className="viewer-data viewer-score-table"/);
  assert.match(html,/className="viewer-name"/);

@@ -185,3 +185,12 @@ Supabase管理画面の **Authentication → URL Configuration → Redirect URLs
 - 保存領域の障害を検出している場合は、統合プレビューの「同期」タブへの遷移を停止する。無効化が失敗した場合、同期を続けず警告する。
 - 回帰テスト定義は62件。抽出したコードの実行と構文検査は実施したが、Nodeテストスイート全件の実行、ExcelJSを読み込んだファイル生成、実ブラウザでのクラウド連携E2Eは未実施。GitHubにコミット状態のCIチェック報告はなかった。
 - 安定版 `index.html`、現在のv3試験版 `v3/play.html`、クラウドDBには今回変更を加えていない。
+
+## 実ブラウザ統合テストと起動時復旧修正（2026-12-03）
+
+- GitHub Actions の `v3 integrity checks` は、起動順序の回帰ケースを追加した全63件が成功（例：run 119。最新pushでも再実行）。
+- Chromiumによる `v3 browser smoke` を新設。`tests/v3-browser-smoke.mjs` はクラウドへ書き込まず、架空の一半荘を使用して 1翻40符ロン→持ち点計算→完了保存→履歴→成績→Excel (.xlsx) 生成を検証する。
+- Chromium 実行成功（run 6、Excel 15,050バイトのxlsxダウンロードを確認）。
+- テスト中に実バグを検出：`const CLOUD_PULL_JOURNAL` が `let db=load()` より後に置かれていたため、初回起動時にTDZ (Temporal Dead Zone) 例外となり、正常な保存データを読み込めない可能性があった。定数宣言を読み込み前に移し、`v3/play.html` と `v3/play-v241-preview.html` の両方を修正。保存済みの半荘自体は変更していない。
+- 統合プレビューの拡大防止設定・バックアップ通知の保存キーもv3専用に分離した。
+- 実ブラウザのクラウド認証・共有ルームへの復元・他端末との競合のE2Eテストは未完了。実運用への切替はこの検証後。

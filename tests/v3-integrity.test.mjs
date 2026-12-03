@@ -157,6 +157,14 @@ test('v2.41 import preview validates normalized data, upload stays explicitly co
  assert.match(upload,/if\(!confirm\(/);
  assert.match(upload,/reviewImportDestination\(plan/);
 });
+test('Guided sync offers initial restore when a device has no baseline',()=>{
+ const guide=extract('$("guideSync").onclick=async()=>{', 'function comparePullData(');
+ assert.match(guide,/if\(!raw\|\|!checkpoint\)/);
+ assert.match(guide,/await compareCloudPull\(false,true\)/);
+ assert.match(guide,/初回復元の内容とバックアップを確認/);
+ assert.match(guide,/if\(\$\("pullReview"\)\.classList\.contains\("hidden"\)\)throw/);
+ assert.match(guide,/const local=checkedBackup\(JSON\.parse\(raw\)\)/);
+});
 test('Dedicated initial restore bypasses stale checkpoints but retains confirmation',()=>{
  assert.match(html,/id="restoreInitial"/);
  const pull=extract('async function compareCloudPull(', '$("comparePull").onclick=');

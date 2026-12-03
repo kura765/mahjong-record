@@ -112,7 +112,7 @@ test('Parity preview preserves v2.41 calculation, settlement, rule and Excel imp
 });
 test('Parity preview reconstructs unambiguous deleted-player IDs without editing v2.41',()=>{
  const start=parityPreview.indexOf('function normalizeMatchStorage(data){');
- const end=parityPreview.indexOf('const CLOUD_PULL_JOURNAL=',start);
+ const end=parityPreview.indexOf('function recoverInterruptedPullOnStartup(){',start);
  assert.ok(start>=0&&end>start);
  const code=parityPreview.slice(start,end);
  const sandbox={
@@ -510,6 +510,15 @@ test('Interrupted cloud pull journal recovers partial writes and preserves compl
  rejects(()=>tools.resumeInterruptedCloudPull(unexpected.storage),/自動上書き/);
  assert.equal(unexpected.storage.getItem('mahjongV3Trial'),'foreign');
  assert.ok(unexpected.storage.getItem('mahjongV3TrialCloudPullJournal'));
+});
+test('Crash-recovery journal constant is initialized before v3 trial data loads',()=>{
+ for(const [label,source] of [['trial',trial],['parity',parityPreview]]){
+  const constant=source.indexOf("const CLOUD_PULL_JOURNAL='mahjongV3TrialCloudPullJournal';");
+  const init=source.indexOf('let db=load()');
+  assert.ok(constant>=0&&init>=0&&constant<init,label+' must initialize journal before load');
+  const load=source.indexOf('function load(){');
+  assert.ok(load>=0&&load<source.indexOf('let db=load()'),label+' must declare loader first');
+ }
 });
 test('Trial recording page recovers cloud journal before loading records',()=>{
  assert.match(trial,/function recoverInterruptedPullOnStartup\(\)/);

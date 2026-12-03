@@ -996,3 +996,70 @@ test('Special rules: last-hand tenpai-yame and extension obey rule settings',()=
  assert.equal(endDecision(before,rotate,{rules:{gameType:'east',threshold:30000,extension:false}}).ended,true);
  assert.equal(endDecision(before,rotate,{rules:{gameType:'east',threshold:30000,extension:true}}).ended,false);
 });
+
+
+test('Special rules: 3-han 60-fu kiriage, riichi draw and continuation preserve balances',()=>{
+ const segment=(a,b)=>{
+  const i=parityPreview.indexOf(a),j=parityPreview.indexOf(b,i+a.length);
+  assert.ok(i>=0&&j>i,'missing '+a);
+  return parityPreview.slice(i,j);
+ };
+ const prep=`
+ const ceil100=v=>Math.ceil(v/100)*100;
+ const invalidHanFu=()=>false;
+ const orderedPlayers=(a,idx)=>idx;
+ const hanDisplayName=n=>n+'翻';
+ `;
+ const source=prep+
+  segment('function calcBase(', 'function nextRoundLabel(')+
+  segment('function calcHand(a,input){','// v2.1: final rank')+
+  segment('const MATCH_RULES=', 'function ruleInput(')+
+  '\n({calcHand})';
+ const {calcHand}=vm.runInNewContext(source,{}, {timeout:1000});
+ const match=(extra={})=>({names:['A','B','C','D'],points:[25000,25000,25000,25000],
+  dealer:0,round:0,honba:0,sticks:0,rules:null,...extra});
+ const win={type:'ron',winners:[1],loser:2,riichi:[],tenpai:[],
+  hands:{1:{han:3,fu:60,yakuman:0}}};
+ const normal=calcHand(match(),win);
+ const kiriage=calcHand(match({rules:{kiriage:true}}),win);
+ assert.equal(normal.delta[1],7700);
+ assert.equal(kiriage.delta[1],8000);
+ assert.equal(kiriage.delta[2],-8000);
+ assert.equal(kiriage.round,1);
+ assert.equal(kiriage.honba,0);
+ assert.equal(kiriage.points.reduce((a,b)=>a+b,0),100000);
+ // A non-dealer declares riichi and is the sole tenpai player.
+ // The declaration is deducted as a stick, while 3,000 noten points
+ // are transferred and the dealer rotates.
+ const draw=calcHand(match({honba:2,sticks:1}),{
+  type:'draw',riichi:[1],tenpai:[1]
+ });
+ assert.deepEqual(Array.from(draw.points),[24000,27000,24000,24000]);
+ assert.equal(draw.sticks,2);
+ assert.equal(draw.honba,3);
+ assert.equal(draw.dealer,1);
+ assert.equal(draw.round,1);
+ assert.equal(draw.points.reduce((a,b)=>a+b,0)+draw.sticks*1000,101000);
+});
+test('Special rules: agari-yame and tobi termination require their enabled settings',()=>{
+ const segment=(a,b)=>{
+  const i=parityPreview.indexOf(a),j=parityPreview.indexOf(b,i+a.length);
+  assert.ok(i>=0&&j>i,'missing '+a);
+  return parityPreview.slice(i,j);
+ };
+ const source=segment('const MATCH_RULES=', 'function ruleInput(')+
+  segment('function rankIndices(points){','function settlement(')+
+  segment('function leaderOf(points){','function completeMatch(')+
+  '\n({endDecision})';
+ const {endDecision}=vm.runInNewContext(source,{}, {timeout:1000});
+ const before={round:7,dealer:0};
+ const win={points:[34000,24000,22000,20000],type:'ron',retain:true};
+ assert.equal(endDecision(before,win,{rules:{agariYame:true}}).ended,true);
+ assert.equal(endDecision(before,win,{rules:{agariYame:false}}).ended,false);
+ // If a different player leads, the dealer cannot end the match by winning.
+ assert.equal(endDecision(before,{...win,points:[29000,35000,20000,16000]},{
+  rules:{agariYame:true}}).ended,false);
+ const bust={points:[52000,32000,17000,-1000],type:'tsumo',retain:false};
+ assert.equal(endDecision({round:2,dealer:0},bust,{rules:{tobi:true}}).ended,true);
+ assert.equal(endDecision({round:2,dealer:0},bust,{rules:{tobi:false}}).ended,false);
+});

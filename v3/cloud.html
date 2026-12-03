@@ -666,7 +666,7 @@ async function compareCloudPull(preferCloudConflicts=false){
   if(metaError)throw metaError;
   if(currentRoom?.id!==roomId)throw Error("ルームが変わりました。");
   let result;
-  if(local){
+  if(local&&checkpoint){
    result=comparePullData(local,checkpoint,settings?.payload,(records||[]),preferCloudConflicts);
   }else{
    if(!settings?.payload)throw Error("クラウドにバックアップ設定がありません。");
@@ -677,14 +677,14 @@ async function compareCloudPull(preferCloudConflicts=false){
     if(!Number.isSafeInteger(rec.version)||rec.version<1)throw Error("クラウドの版番号が不正です。");
     newCheckpoint.items[rec.match_key]={version:rec.version,payload:rec.payload};
    }
-   result={merged,checkpoint:newCheckpoint,pulled:(records||[]).length,preserved:0,initial:true};
+   result={merged,checkpoint:newCheckpoint,pulled:(records||[]).length,preserved:0,initial:true,replacingLocal:!!local};
   }
   pullPlan={...result,roomId,localRaw,remoteFingerprint:stableJson({records,meta:settings?.payload})};
   $("pullReview").classList.remove("hidden");
-  $("downloadLocalBeforePull").disabled=result.initial;
-  $("pullBackupLabel").textContent=result.initial?"クラウドのバックアップを上の書き出しボタンから保存・確認しました":"現在の試験入力バックアップを保存・確認しました";
+  $("downloadLocalBeforePull").disabled=localRaw===null;
+  $("pullBackupLabel").textContent=result.replacingLocal?"端末の試験入力バックアップを保存・確認しました":result.initial?"クラウドのバックアップを上の書き出しボタンから保存・確認しました":"現在の試験入力バックアップを保存・確認しました";
   $("pullBackupConfirmed").checked=false;
-  $("pullStatus").textContent=(result.initial?"新しい端末へ初期復元します。 ":"")+"クラウドから取り込む変更："+result.pulled+"件。競合してクラウドを採用する半荘："+(result.conflictsResolved||0)+"件。端末の未反映変更："+result.preserved+"件（維持）。"+(result.conflictLabels?.length?" 対象："+result.conflictLabels.join("、"):"")+(result.rebased&&result.pulled===0?"同期基準だけ更新します。":"");
+  $("pullStatus").textContent=(result.replacingLocal?"【初回復元】この端末には未同期の記録があります。復元すると端末の記録・設定をクラウドの内容で全件置き換えます。先に上のボタンで端末のバックアップを保存してください。 ":result.initial?"新しい端末へ初期復元します。 ":"")+"クラウドから取り込む変更："+result.pulled+"件。競合してクラウドを採用する半荘："+(result.conflictsResolved||0)+"件。端末の未反映変更："+result.preserved+"件（維持）。"+(result.conflictLabels?.length?" 対象："+result.conflictLabels.join("、"):"")+(result.rebased&&result.pulled===0?"同期基準だけ更新します。":"");
   $("applyPull").disabled=true;
   notice("差分比較が完了しました。ローカルデータは変更していません。","ok");
  }catch(e){invalidatePull();err(e);}
@@ -746,7 +746,9 @@ $("applyPull").onclick=async()=>{
   if(metaError)throw metaError;
   if(stableJson({records,meta:settings?.payload})!==plan.remoteFingerprint)
    throw Error("確認後にクラウドが変更されました。再比較してください。");
-  const prompt=(plan.conflictsResolved
+  const prompt=(plan.replacingLocal
+   ?"【初回復元・端末上書き】この端末の既存の試験入力記録と設定を、クラウド側の内容にすべて置き換えます。端末のバックアップを保存したことを確認してください。\\n"
+   :"")+(plan.conflictsResolved
    ?"【競合解決】"+plan.conflictsResolved+"半荘の端末側変更をクラウド側の記録で置き換えます。端末側だけの記録は事前に保存したJSONで保管してください。\n"
    :"")+"クラウドの変更 "+plan.pulled+"件を試験入力へ取り込み、同期基準を更新します。事前のバックアップを確認しましたか？";
   if(!confirm(prompt))return;

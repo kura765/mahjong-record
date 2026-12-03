@@ -157,6 +157,19 @@ test('v2.41 import preview validates normalized data, upload stays explicitly co
  assert.match(upload,/if\(!confirm\(/);
  assert.match(upload,/reviewImportDestination\(plan/);
 });
+test('First cloud pull explicitly supports existing unsynced trial data without silent overwrite',()=>{
+ const pull=extract('async function compareCloudPull(', '$("comparePull").onclick=');
+ assert.match(pull,/if\(local&&checkpoint\)/);
+ assert.match(pull,/replacingLocal:!!local/);
+ assert.match(pull,/downloadLocalBeforePull"\)\.disabled=localRaw===null/);
+ assert.match(pull,/端末の試験入力バックアップを保存/);
+ assert.match(pull,/復元すると端末の記録・設定をクラウドの内容で全件置き換えます/);
+ const apply=extract('$("applyPull").onclick=async()=>{', 'function originalMatchId(');
+ assert.match(apply,/plan\.replacingLocal/);
+ assert.match(apply,/端末上書き/);
+ assert.match(apply,/pullBackupConfirmed/);
+ assert.match(apply,/plan\.localRaw/);
+});
 test('Whole cloud module parses as JavaScript (without its ESM import)',()=>{
  const body=script.replace(/^import\s+\{[^}]+\}\s+from\s+["'][^"']+["'];\s*/m,'');
  assert.doesNotThrow(()=>new vm.Script(body));

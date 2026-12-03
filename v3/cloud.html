@@ -354,6 +354,14 @@ function saveCheckpoint(roomId,checked,cloudRecords){
  }
  localStorage.setItem(checkpointKey(roomId),JSON.stringify(checkpoint));
 }
+try{
+ const interrupted=resumeInterruptedCloudPull(localStorage);
+ if(interrupted!=="none")setTimeout(()=>notice(interrupted==="rolled-back"?"前回中断された取り込みを安全に取り消しました。差分を再確認してください。":"前回の取り込み完了を確認しました。","ok"),0);
+}catch(e){
+ const explanation="取り込み復旧が未完了です。試験入力を編集せず、保存済みバックアップを確認してください。詳細："+e.message;
+ window.__mahjongV3RecoveryError=explanation;
+ setTimeout(()=>err(new Error(explanation)),0);
+}
 window.addEventListener("message",event=>{
  if(event.origin!==location.origin||event.source!==window.parent)return;
  if(event.data?.type==="mahjong-v3-stop-auto")stopAutoSync("入力画面に戻ったため自動反映を停止しました。");
@@ -527,6 +535,7 @@ $("guideSync").onclick=async()=>{
  const btn=$("guideSync");btn.disabled=true;
  invalidateGuide("クラウドと端末を比較しています…");
  try{
+  if(window.__mahjongV3RecoveryError)throw Error(window.__mahjongV3RecoveryError);
   if(autoSyncEnabled)throw Error("先に自動反映を停止してください。");
   if(!sb||!me||!currentRoom)throw Error("ログインして共有ルームを選択してください。");
   if(currentRoom.owner_id!==me.id)throw Error("このアカウントは閲覧専用です。同期操作はルーム作成者のみ行えます。");
@@ -661,6 +670,7 @@ $("downloadLocalBeforePull").onclick=()=>{
 async function compareCloudPull(preferCloudConflicts=false,forceInitial=false){
  try{
   invalidatePull();
+  if(window.__mahjongV3RecoveryError)throw Error(window.__mahjongV3RecoveryError);
   if(autoSyncEnabled)throw Error("先に自動反映を停止してください。");
   if(!currentRoom||!me||currentRoom.owner_id!==me.id)throw Error("ルーム作成者のみ実行できます。");
   const roomId=currentRoom.id,localRaw=localStorage.getItem("mahjongV3Trial");
@@ -700,8 +710,40 @@ async function compareCloudPull(preferCloudConflicts=false,forceInitial=false){
 $("comparePull").onclick=()=>compareCloudPull(false);
 $("restoreInitial").onclick=()=>compareCloudPull(false,true);
 $("comparePullCloudWins").onclick=()=>compareCloudPull(true);
+const CLOUD_PULL_JOURNAL="mahjongV3TrialCloudPullJournal";
+function resumeInterruptedCloudPull(storage){
+ const raw=storage.getItem(CLOUD_PULL_JOURNAL);
+ if(raw===null)return "none";
+ let entry;
+ try{entry=JSON.parse(raw);}catch(e){throw Error("取り込みの復旧記録が破損しています。操作を停止してください。");}
+ if(!entry||entry.schema!==1||typeof entry.roomId!=="string"||
+    !(entry.oldData===null||typeof entry.oldData==="string")||
+    !(entry.oldCheckpoint===null||typeof entry.oldCheckpoint==="string")||
+    typeof entry.newData!=="string"||typeof entry.newCheckpoint!=="string")
+  throw Error("取り込みの復旧記録が不正です。操作を停止してください。");
+ const cpKey=checkpointKey(entry.roomId),dataKey="mahjongV3Trial";
+ const data=storage.getItem(dataKey),cp=storage.getItem(cpKey);
+ if(data===entry.newData&&cp===entry.newCheckpoint){
+  storage.removeItem(CLOUD_PULL_JOURNAL);
+  return "completed";
+ }
+ if((data===entry.oldData||data===entry.newData)&&(cp===entry.oldCheckpoint||cp===entry.newCheckpoint)){
+  if(cp!==entry.oldCheckpoint){
+   if(entry.oldCheckpoint===null)storage.removeItem(cpKey);else storage.setItem(cpKey,entry.oldCheckpoint);
+  }
+  if(data!==entry.oldData){
+   if(entry.oldData===null)storage.removeItem(dataKey);else storage.setItem(dataKey,entry.oldData);
+  }
+  if(storage.getItem(cpKey)!==entry.oldCheckpoint||storage.getItem(dataKey)!==entry.oldData)
+   throw Error("復旧後のデータを確認できませんでした。操作を停止してください。");
+  storage.removeItem(CLOUD_PULL_JOURNAL);
+  return "rolled-back";
+ }
+ throw Error("取り込み中断後に別の変更が検出されました。自動上書きを避けるため操作を停止してください。");
+}
 function commitCloudPull(storage,roomId,oldRaw,merged,checkpoint){
  const dataKey="mahjongV3Trial",cpKey=checkpointKey(roomId),recoveryKey="mahjongV3Trial_recovery";
+ if(storage.getItem(CLOUD_PULL_JOURNAL)!==null)throw Error("前回の取り込み復旧が未完了です。画面を再読込して状態を確認してください。");
  const cpBefore=storage.getItem(cpKey);
  const newCp=JSON.stringify(checkpoint),newData=JSON.stringify(merged);
  const needsData=oldRaw===null||stableJson(JSON.parse(oldRaw))!==stableJson(merged),needsCp=cpBefore!==newCp;
@@ -712,6 +754,9 @@ function commitCloudPull(storage,roomId,oldRaw,merged,checkpoint){
   storage.setItem(recoveryKey,oldRaw);
   if(storage.getItem(recoveryKey)!==oldRaw)throw Error("予備コピーを確認できません。取り込みを中止します。");
  }
+ const journal=JSON.stringify({schema:1,roomId,oldData:oldRaw,oldCheckpoint:cpBefore,newData,newCheckpoint:newCp});
+ storage.setItem(CLOUD_PULL_JOURNAL,journal);
+ if(storage.getItem(CLOUD_PULL_JOURNAL)!==journal)throw Error("取り込みの復旧記録を保存できませんでした。");
  let dataAttempted=false,cpAttempted=false;
  try{
   if(needsData){
@@ -739,8 +784,10 @@ function commitCloudPull(storage,roomId,oldRaw,merged,checkpoint){
    }
   }catch(e){rollbackError=e;}
   if(rollbackError)throw Error("取り込みに失敗し、自動復旧も完了しませんでした。試験入力を編集せず、保存済みJSONと予備コピーを確認してください。詳細："+(rollbackError?.message||String(rollbackError)));
+  storage.removeItem(CLOUD_PULL_JOURNAL);
   throw Error("取り込みに失敗したため、端末の元データに戻しました。クラウド側は変更していません。詳細："+(originalError?.message||String(originalError)));
  }
+ storage.removeItem(CLOUD_PULL_JOURNAL);
  return {wroteData:needsData,wroteCheckpoint:needsCp};
 }
 $("applyPull").onclick=async()=>{

@@ -29,12 +29,11 @@ try{
   matches:[],suspendedMatches:[],active:null,rules:null,ruleFormats:[],
   selectedRuleFormat:null,excludedStatsMatches:{}
  };
- await page.addInitScript(data=>{
-  if(location.pathname.endsWith('/v3/play-v241-preview.html')&&!localStorage.getItem('mahjongV3Trial'))
-   localStorage.setItem('mahjongV3Trial',JSON.stringify(data));
- },fixture);
  const address='http://127.0.0.1:'+server.address().port+'/v3/play-v241-preview.html';
  await page.goto(address,{waitUntil:'domcontentloaded'});
+ await page.evaluate(data=>localStorage.setItem('mahjongV3Trial',JSON.stringify(data)),fixture);
+ await page.reload({waitUntil:'domcontentloaded'});
+ assert.equal(await page.evaluate(()=>db.playerRegistry.length),4,'Fixture player registry must load');
  assert.match(await page.title(),/v3.0/);
  const result=await page.evaluate(()=>{
   const match={id:'e2e-001',title:'E2E確認_01',status:'進行中',
@@ -56,7 +55,6 @@ try{
  await page.locator('button[data-page="history"]').click();
  assert.match(await page.locator('#historyList').innerText(),/E2E確認_01/);
  await page.locator('button[data-page="stats"]').click();
- console.log('E2E stats diagnostic',JSON.stringify(await page.evaluate(()=>({players:db.players,registry:db.playerRegistry,stored:localStorage.getItem('mahjongV3Trial')?.length,filters:statsApplied,valid:statsValidRecords().length,filtered:statsFilteredMatches().length}))));
  assert.match(await page.locator('#stats').innerText(),/A/);
  await page.locator('button[data-page="settings"]').click();
  await page.locator('#settingsExcel summary').click();

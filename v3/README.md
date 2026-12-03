@@ -202,3 +202,13 @@ Supabase管理画面の **Authentication → URL Configuration → Redirect URLs
 - クラウド側の版番号変更と、同一半荘の二重編集は、実クラウドへの書き込みなしに拒否確認。
 - GitHub Actions `v3 integrity checks` run 125 で **65テスト成功、失敗0件**。
 - この工程は**模擬サーバー試験**であり、SupabaseのRPC・認証・RLS・実端末間の通信を含むE2Eテストではない。既存のクラウド対局データとv2.41の本体は変更しない。
+
+## 実Supabase・DBトランザクション検証（2026-12-03）
+
+- Supabaseプロジェクト `mahjong-dev`（`slwqyxkpruclsxiawvlu`）にて、実際にデプロイされている `mahjong_v3_create_room` / `mahjong_v3_save_match` / `mahjong_v3_transition_match` のRPC実装をSQLから呼び出して動作確認。
+- テスト用の一時的な認証ID・ルーム・架空半荘だけを、`BEGIN … ROLLBACK` の単一トランザクション内に作成。既存のルーム・ユーザーの保存データには書き込んでいない。
+- 新規保存 v1 → 局を1つ追加した更新 v2 → 進行中から完了への状態遷移 v3 が成功し、古い版番号を指定した更新は拒否。
+- 役割 `authenticated` とJWTの `sub` をテスト用に設定して、ルーム所有者の閲覧・更新、別IDのアクセス拒否（RLSとRPC）を確認。
+- SQLテスト終了後に明示的に `ROLLBACK` し、テスト用ルームが0件であることを確認。
+- 続けて読み取り専用で既存ルーム数を照合。`20261125_01` は6件、`20261126_01` は0件、`v2.41移行テスト` は12件（completedキー11件、suspendedキー1件）を維持。
+- 注意：これは**実DB上のSQLトランザクションテスト**であり、ユーザーがログインしているブラウザのSupabaseネットワーク通信・複数端末の実認証・セッション維持を検証したものではない。その確認には安全な専用ルームを使ったブラウザE2Eが必要。

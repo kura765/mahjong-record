@@ -608,6 +608,102 @@ test('Completed-to-active rollback is blocked',()=>{
  const done=record('completed','m1'),active=record('active','m1');
  rejects(()=>buildUpdateCandidates(checked([active]),checkpoint(done),new Map([[done.key,snapshot(done)]]),'room1'),/未対応/);
 });
+test('Two-device versioned edit roundtrip preserves every hand without touching real cloud',async()=>{
+ const initial=record('completed','synthetic-m1',1);
+ const initialSnapshot=snapshot(initial,1);
+ const server=new Map([[initial.key,structuredClone(initialSnapshot)]]);
+ const makeDevice=()=>{
+  const state=new Map([
+   ['mahjongV3Trial',JSON.stringify(fixture({completed:[structuredClone(initial.payload.match)]}))],
+   ['mahjongV3TrialCloudCheckpoint:room1',JSON.stringify(checkpoint(initial))]
+  ]);
+  const storage={getItem:key=>state.get(key)??null,setItem:(key,value)=>state.set(key,value)};
+  let rpcCalls=0;
+  const ctx={
+   currentRoom:{id:'room1',owner_id:'owner'},me:{id:'owner'},localStorage:storage,
+   checkedBackup,stableJson,
+   checkpointKey:id=>'mahjongV3TrialCloudCheckpoint:'+id,
+   loadCheckpoint:id=>JSON.parse(storage.getItem('mahjongV3TrialCloudCheckpoint:'+id)),
+   originalMatchId:key=>String(key).slice(String(key).indexOf(':')+1),
+   rpc:async(name,args)=>{
+    rpcCalls++;
+    assert.equal(name,'mahjong_v3_save_match');
+    const old=server.get(args.p_match_key);
+    if(!old||old.version!==args.p_expected_version)throw Error('version conflict');
+    const version=old.version+1;
+    server.set(args.p_match_key,{match_key:args.p_match_key,payload:structuredClone(args.p_payload),version});
+    return version;
+   }
+  };
+  const sync=vm.runInNewContext(extract('async function syncOneCandidate(', 'async function checkAutoSync(')+'\nsyncOneCandidate',ctx,{timeout:1000});
+  return {
+   storage,sync,
+   get rpcCalls(){return rpcCalls},
+   backup:()=>JSON.parse(storage.getItem('mahjongV3Trial')),
+   baseline:()=>JSON.parse(storage.getItem('mahjongV3TrialCloudCheckpoint:room1')),
+   write:data=>storage.setItem('mahjongV3Trial',JSON.stringify(data)),
+   setBaseline:cp=>storage.setItem('mahjongV3TrialCloudCheckpoint:room1',JSON.stringify(cp))
+  };
+ };
+ const pc=makeDevice(),phone=makeDevice();
+ const edited=pc.backup();
+ edited.matches[0].hands.push({round:1});
+ pc.write(edited);
+ const candidates=buildUpdateCandidates(checkedBackup(pc.backup()),pc.baseline(),server,'room1');
+ assert.equal(candidates.length,1);
+ assert.equal(candidates[0].kind,'更新');
+ assert.equal(candidates[0].expected,1);
+ assert.equal(await pc.sync(candidates[0]),2);
+ assert.equal(pc.baseline().items[initial.key].version,2);
+ assert.equal(server.get(initial.key).payload.match.hands.length,2);
+ assert.equal(phone.backup().matches[0].hands.length,1);
+ const incoming=comparePullData(checkedBackup(phone.backup()),phone.baseline(),meta,[...server.values()]);
+ assert.equal(incoming.pulled,1);
+ phone.write(incoming.merged);
+ phone.setBaseline(incoming.checkpoint);
+ assert.equal(phone.backup().matches[0].hands.length,2);
+ assert.equal(phone.baseline().items[initial.key].version,2);
+ const phoneEdit=phone.backup();
+ phoneEdit.matches[0].hands.push({round:2});
+ phone.write(phoneEdit);
+ const next=buildUpdateCandidates(checkedBackup(phone.backup()),phone.baseline(),server,'room1');
+ assert.equal(next[0].expected,2);
+ assert.equal(await phone.sync(next[0]),3);
+ const received=comparePullData(checkedBackup(pc.backup()),pc.baseline(),meta,[...server.values()]);
+ assert.equal(received.pulled,1);
+ assert.equal(received.merged.matches[0].hands.length,3);
+ assert.equal(received.checkpoint.items[initial.key].version,3);
+ assert.equal(pc.rpcCalls,1);
+ assert.equal(phone.rpcCalls,1);
+});
+test('Stale preview and concurrent changes are rejected before any simulated cloud write',async()=>{
+ const start=record('completed','synthetic-conflict',1);
+ const cp=checkpoint(start,4);
+ const edited=record('completed','synthetic-conflict',2);
+ const records=new Map([[start.key,snapshot(start,4)]]);
+ const candidates=buildUpdateCandidates(checked([edited]),cp,records,'room1');
+ assert.equal(candidates.length,1);
+ const storage=new Map([
+  ['mahjongV3Trial',JSON.stringify(fixture({completed:[edited.payload.match]}))],
+  ['mahjongV3TrialCloudCheckpoint:room1',JSON.stringify({...cp,items:{[start.key]:{version:5,payload:start.payload}}})]
+ ]);
+ let writes=0;
+ const api={
+  currentRoom:{id:'room1',owner_id:'owner'},me:{id:'owner'},
+  localStorage:{getItem:k=>storage.get(k)??null,setItem:(k,v)=>storage.set(k,v)},
+  checkedBackup,stableJson,
+  checkpointKey:id=>'mahjongV3TrialCloudCheckpoint:'+id,
+  loadCheckpoint:id=>JSON.parse(storage.get('mahjongV3TrialCloudCheckpoint:'+id)),
+  originalMatchId:key=>String(key).slice(String(key).indexOf(':')+1),
+  rpc:async()=>{writes++;return 6}
+ };
+ const sync=vm.runInNewContext(extract('async function syncOneCandidate(', 'async function checkAutoSync(')+'\nsyncOneCandidate',api,{timeout:1000});
+ await assert.rejects(sync(candidates[0]),/同期基準が変わりました/);
+ assert.equal(writes,0);
+ const cloudNew=record('completed','synthetic-conflict',3);
+ assert.throws(()=>buildUpdateCandidates(checked([edited]),cp,new Map([[start.key,snapshot(cloudNew,5)]]),'room1'),/変更/);
+ assert.throws(()=>comparePullData(checked([edited]),cp,meta,[snapshot(cloudNew,5)]),/両方で変更/);
+});
 test('Cloud revision conflict blocks an upload',()=>{
  const original=record('active','m1'),changed=record('active','m1',1);
  rejects(()=>buildUpdateCandidates(checked([changed]),checkpoint(original),new Map([[original.key,snapshot(original,2)]]),'room1'),/変更/);

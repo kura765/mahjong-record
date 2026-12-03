@@ -1109,3 +1109,26 @@ test('Read-only comparison diagnoses registry order and historical tombstones wi
  assert.equal(registryDifference(a,modified).summary,'登録内容に要確認の差');
  assert.equal(JSON.stringify(a),original);
 });
+
+
+test('Migration scope: two void test matches can be excluded without modifying ten retained records',()=>{
+ const original=fixture({
+  completed:Array.from({length:11},(_,i)=>({...freshMatch('scope-'+i),status:i>=9?'無効':'完了'})),
+  suspended:[{...freshMatch('scope-suspended'),status:'中断'}]
+ });
+ const before=JSON.stringify(original);
+ const migrateAll=checkedBackup(original);
+ assert.deepEqual({completed:migrateAll.counts.completed,suspended:migrateAll.counts.suspended},
+  {completed:11,suspended:1});
+ // Pure, explicit opt-in selection for a *new* candidate; never mutate the source.
+ const candidate=structuredClone(original);
+ candidate.matches=candidate.matches.filter(match=>match.status!=='無効');
+ const scoped=checkedBackup(candidate);
+ assert.deepEqual({completed:scoped.counts.completed,suspended:scoped.counts.suspended},
+  {completed:9,suspended:1});
+ assert.equal(scoped.items.length,10);
+ assert.equal(new Set(scoped.items.map(x=>x.payload.match.id)).size,10);
+ assert.equal(JSON.stringify(original),before);
+ const result=reviewImportDestination(scoped,null,[],'JSONファイル：new-clean-candidate.json');
+ assert.equal(result.additional,10);
+});

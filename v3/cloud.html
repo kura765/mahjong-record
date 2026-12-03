@@ -354,14 +354,6 @@ function saveCheckpoint(roomId,checked,cloudRecords){
  }
  localStorage.setItem(checkpointKey(roomId),JSON.stringify(checkpoint));
 }
-try{
- const interrupted=resumeInterruptedCloudPull(localStorage);
- if(interrupted!=="none")setTimeout(()=>notice(interrupted==="rolled-back"?"前回中断された取り込みを安全に取り消しました。差分を再確認してください。":"前回の取り込み完了を確認しました。","ok"),0);
-}catch(e){
- const explanation="取り込み復旧が未完了です。試験入力を編集せず、保存済みバックアップを確認してください。詳細："+e.message;
- window.__mahjongV3RecoveryError=explanation;
- setTimeout(()=>err(new Error(explanation)),0);
-}
 window.addEventListener("message",event=>{
  if(event.origin!==location.origin||event.source!==window.parent)return;
  if(event.data?.type==="mahjong-v3-stop-auto")stopAutoSync("入力画面に戻ったため自動反映を停止しました。");
@@ -1097,6 +1089,14 @@ $("upload").onclick=async()=>{
   notice("取り込み完了：新規 "+result.added+"件、重複して省略 "+result.skipped+"件。元のブラウザ内データは変更していません。","ok");
  }catch(e){$("upload").disabled=false;err(e);}
 };
+try{
+ const interrupted=resumeInterruptedCloudPull(localStorage);
+ if(interrupted!=="none")setTimeout(()=>notice(interrupted==="rolled-back"?"前回中断された取り込みを安全に取り消しました。差分を再確認してください。":"前回の取り込み完了を確認しました。","ok"),0);
+}catch(e){
+ const explanation="取り込み復旧が未完了です。試験入力を編集せず、保存済みバックアップを確認してください。詳細："+e.message;
+ window.__mahjongV3RecoveryError=explanation;
+ setTimeout(()=>err(new Error(explanation)),0);
+}
 pending();
 const saved=localStorage.getItem(confKey);
 if(saved){try{const c=JSON.parse(saved);if(c.url&&c.key){$("url").value=c.url;$("key").value=c.key;}}catch(e){}}

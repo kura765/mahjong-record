@@ -687,6 +687,31 @@ function normalizeMatchStorage(data){
   // Keep existing identities as stored. Never infer relationships by matching names on subsequent loads.
   if(data.playerRegistry.some(p=>!p||typeof p.id!=='string'||typeof p.name!=='string'||typeof p.deleted!=='boolean')||
    new Set(data.playerRegistry.map(p=>p.id)).size!==data.playerRegistry.length)throw Error('プレイヤーIDの保存形式が不正です。');
+  // Reconstruct missing historical identities only when names and IDs agree.
+  const known=new Map(data.playerRegistry.map(p=>[p.id,p.name]));
+  const absent=new Map();
+  for(const match of allStoredMatches(data)){
+   if(!Array.isArray(match.names)||match.names.length!==4||
+      !Array.isArray(match.playerIds)||match.playerIds.length!==4)
+    throw Error('対局のプレイヤー情報が不正です。');
+   for(let i=0;i<4;i++){
+    const id=match.playerIds[i],name=match.names[i];
+    if(typeof id!=='string'||!id||typeof name!=='string'||!name.trim())
+     throw Error('過去のプレイヤーIDまたは名前が不正です。');
+    if(known.has(id)){
+     if(known.get(id)!==name)throw Error('対局のプレイヤーIDと名前が一致しません。');
+    }else if(absent.has(id)){
+     if(absent.get(id)!==name)throw Error('同じ過去プレイヤーIDに異なる名前があります。');
+    }else absent.set(id,name);
+   }
+  }
+  const names=new Set(data.playerRegistry.map(p=>p.name));
+  for(const [id,name] of absent){
+   if(names.has(name))throw Error('過去のプレイヤー名が重複するため安全に復元できません。');
+   names.add(name);
+   data.playerRegistry.push({id,name,deleted:true});
+  }
+  if(absent.size)migratedPausedMatch=true;
   data.players=data.playerRegistry.filter(p=>!p.deleted).map(p=>p.name);
  }
  return data;

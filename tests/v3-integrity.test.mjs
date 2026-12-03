@@ -1088,3 +1088,24 @@ test('Migration safety: twelve distinct matches are idempotent and never merged 
  rejects(()=>reviewImportDestination(input,structuredClone(meta),moved,'JSONファイル：twelve.json'),/別状態/);
  assert.equal(JSON.stringify(input),before,'preflight must never edit source backup');
 });
+
+
+test('Read-only comparison diagnoses registry order and historical tombstones without changing backups',()=>{
+ const page=readFileSync(path.join(root,'v3/compare-backups.html'),'utf8');
+ const start=page.indexOf('const canon='),stop=page.indexOf('function variations(');
+ assert.ok(start>=0&&stop>start);
+ const code=page.slice(start,stop)+'\n({registryDifference})';
+ const {registryDifference}=vm.runInNewContext(code,{}, {timeout:1000});
+ const a={playerRegistry:[{id:'a',name:'A',deleted:false},{id:'b',name:'B',deleted:false}],matches:[
+  {playerIds:['a','b','old','a'],names:['A','B','OLD','A']}
+ ],suspendedMatches:[],active:null};
+ const order={...structuredClone(a),playerRegistry:a.playerRegistry.slice().reverse()};
+ const original=JSON.stringify(a);
+ assert.equal(registryDifference(a,order).summary,'登録順序のみの差');
+ const restored={...structuredClone(a),playerRegistry:[...a.playerRegistry,{id:'old',name:'OLD',deleted:true}]};
+ assert.equal(registryDifference(a,restored).summary,'過去プレイヤーの削除済み登録の補完が主な差');
+ assert.ok(registryDifference(a,restored).details.some(x=>x.includes('補完された可能性')));
+ const modified={...structuredClone(a),playerRegistry:[{id:'a',name:'DIFFERENT',deleted:false},a.playerRegistry[1]]};
+ assert.equal(registryDifference(a,modified).summary,'登録内容に要確認の差');
+ assert.equal(JSON.stringify(a),original);
+});

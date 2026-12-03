@@ -664,6 +664,7 @@ async function compareCloudPull(preferCloudConflicts=false,forceInitial=false){
   if(autoSyncEnabled)throw Error("先に自動反映を停止してください。");
   if(!currentRoom||!me||currentRoom.owner_id!==me.id)throw Error("ルーム作成者のみ実行できます。");
   const roomId=currentRoom.id,localRaw=localStorage.getItem("mahjongV3Trial");
+  const checkpointRaw=localStorage.getItem(checkpointKey(roomId));
   const checkpoint=loadCheckpoint(roomId);
   if(!forceInitial&&!localRaw&&checkpoint)throw Error("ローカル記録がなく同期基準だけ残っています。復元前に状況を確認してください。");
   const local=localRaw?checkedBackup(JSON.parse(localRaw)):null;
@@ -686,7 +687,7 @@ async function compareCloudPull(preferCloudConflicts=false,forceInitial=false){
    }
    result={merged,checkpoint:newCheckpoint,pulled:(records||[]).length,preserved:0,initial:true,replacingLocal:!!local,forceInitial};
   }
-  pullPlan={...result,roomId,localRaw,remoteFingerprint:stableJson({records,meta:settings?.payload})};
+  pullPlan={...result,roomId,localRaw,checkpointRaw,remoteFingerprint:stableJson({records,meta:settings?.payload})};
   $("pullReview").classList.remove("hidden");
   $("downloadLocalBeforePull").disabled=localRaw===null;
   $("pullBackupLabel").textContent=result.replacingLocal?"端末の試験入力バックアップを保存・確認しました":result.initial?"クラウドのバックアップを上の書き出しボタンから保存・確認しました":"現在の試験入力バックアップを保存・確認しました";
@@ -748,6 +749,7 @@ $("applyPull").onclick=async()=>{
   if(!plan||!$("pullBackupConfirmed").checked)throw Error("差分確認とバックアップ保存が必要です。");
   if(autoSyncEnabled||!currentRoom||currentRoom.id!==plan.roomId)throw Error("ルームが変わりました。");
   if(localStorage.getItem("mahjongV3Trial")!==plan.localRaw)throw Error("確認後にローカル記録が変わりました。再比較してください。");
+  if(localStorage.getItem(checkpointKey(plan.roomId))!==plan.checkpointRaw)throw Error("確認後に同期基準が更新されました。差分を再確認してください。");
   const {data:records,error}=await sb.from("mahjong_v3_room_matches").select("match_key,payload,version").eq("room_id",plan.roomId);
   if(error)throw error;
   const {data:settings,error:metaError}=await sb.from("mahjong_v3_room_backup_meta").select("payload").eq("room_id",plan.roomId).maybeSingle();
@@ -760,8 +762,8 @@ $("applyPull").onclick=async()=>{
    ?"【競合解決】"+plan.conflictsResolved+"半荘の端末側変更をクラウド側の記録で置き換えます。端末側だけの記録は事前に保存したJSONで保管してください。\n"
    :"")+"クラウドの変更 "+plan.pulled+"件を試験入力へ取り込み、同期基準を更新します。事前のバックアップを確認しましたか？";
   if(!confirm(prompt))return;
-  if(!currentRoom||currentRoom.id!==plan.roomId||autoSyncEnabled||localStorage.getItem("mahjongV3Trial")!==plan.localRaw)
-   throw Error("確認中に記録か対象ルームが変わりました。最初から比較してください。");
+  if(!currentRoom||currentRoom.id!==plan.roomId||autoSyncEnabled||localStorage.getItem("mahjongV3Trial")!==plan.localRaw||localStorage.getItem(checkpointKey(plan.roomId))!==plan.checkpointRaw)
+   throw Error("確認中に記録・同期基準・対象ルームのいずれかが変わりました。最初から比較してください。");
   // Keep local data and its sync baseline aligned if a storage write fails.
   const committed=commitCloudPull(localStorage,plan.roomId,plan.localRaw,plan.merged,plan.checkpoint);
   invalidatePull();

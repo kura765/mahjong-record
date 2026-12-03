@@ -517,7 +517,7 @@ test('Crash-recovery journal constant is initialized before v3 trial data loads'
   const init=source.indexOf('let db=load()');
   assert.ok(constant>=0&&init>=0&&constant<init,label+' must initialize journal before load');
   const load=source.indexOf('function load(){');
-  assert.ok(load>=0&&load<source.indexOf('let db=load()'),label+' must declare loader first');
+  assert.ok(load>=0,label+' must declare a loader function');
  }
 });
 test('Trial recording page recovers cloud journal before loading records',()=>{

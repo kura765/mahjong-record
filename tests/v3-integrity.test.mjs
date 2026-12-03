@@ -349,6 +349,42 @@ test('Cloud viewer stats include only completed matches with valid player result
  assert.equal(result[0].score,37);
  assert.deepEqual(Array.from(result[0].ranks),[1,0,0,0]);
 });
+test('Interrupted cloud pull journal recovers partial writes and preserves completed commits',()=>{
+ const recovery=extract('const CLOUD_PULL_JOURNAL=', '$("applyPull").onclick=');
+ const tools=vm.runInNewContext(stableCode+recovery+'\n({resumeInterruptedCloudPull,commitCloudPull})',mocks,{timeout:1000});
+ const makeStore=(current,cp)=>{
+  const state=new Map([['mahjongV3Trial',current],['mahjongV3TrialCloudCheckpoint:room1',cp]]);
+  const storage={
+   getItem:key=>state.has(key)?state.get(key):null,
+   setItem:(key,val)=>state.set(key,val),
+   removeItem:key=>state.delete(key)
+  };
+  return {storage,state};
+ };
+ const journal={schema:1,roomId:'room1',oldData:'old',oldCheckpoint:'old-cp',newData:'new',newCheckpoint:'new-cp'};
+ const crashed=makeStore('new','old-cp');
+ crashed.storage.setItem('mahjongV3TrialCloudPullJournal',JSON.stringify(journal));
+ assert.equal(tools.resumeInterruptedCloudPull(crashed.storage),'rolled-back');
+ assert.equal(crashed.storage.getItem('mahjongV3Trial'),'old');
+ assert.equal(crashed.storage.getItem('mahjongV3TrialCloudCheckpoint:room1'),'old-cp');
+ assert.equal(crashed.storage.getItem('mahjongV3TrialCloudPullJournal'),null);
+ const completed=makeStore('new','new-cp');
+ completed.storage.setItem('mahjongV3TrialCloudPullJournal',JSON.stringify(journal));
+ assert.equal(tools.resumeInterruptedCloudPull(completed.storage),'completed');
+ assert.equal(completed.storage.getItem('mahjongV3Trial'),'new');
+ const unexpected=makeStore('foreign','old-cp');
+ unexpected.storage.setItem('mahjongV3TrialCloudPullJournal',JSON.stringify(journal));
+ rejects(()=>tools.resumeInterruptedCloudPull(unexpected.storage),/自動上書き/);
+ assert.equal(unexpected.storage.getItem('mahjongV3Trial'),'foreign');
+ assert.ok(unexpected.storage.getItem('mahjongV3TrialCloudPullJournal'));
+});
+test('Trial recording page recovers cloud journal before loading records',()=>{
+ assert.match(trial,/function recoverInterruptedPullOnStartup\(\)/);
+ assert.match(trial,/function load\(\)\{\s*const pendingRecoveryError=recoverInterruptedPullOnStartup\(\)/);
+ assert.match(trial,/if\(pendingRecoveryError\)\{storageReadError=pendingRecoveryError;return blank\(\)\}/);
+ assert.match(trial,/取り込み後に別の更新が検出されました/);
+ assert.match(script,/if\(window\.__mahjongV3RecoveryError\)throw Error/);
+});
 test('Cloud pull storage helper rolls back partial writes after checkpoint failure',()=>{
  const code=extract('function commitCloudPull(', '$("applyPull").onclick=');
  const helper=vm.runInNewContext(stableCode+code+'\ncommitCloudPull',mocks,{timeout:1000});

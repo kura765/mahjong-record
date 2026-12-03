@@ -37,6 +37,7 @@
 <h2>クラウドから試験入力へ取り込む</h2>
 <p class="small">ローカルとクラウドを比較します。競合する半荘は通常取り込みません。明示的に選択した場合のみ、競合した半荘に限りクラウドの記録を採用します。端末の元記録は事前にJSON保存してください。設定の不一致や未追跡のID重複は拒否します。</p>
 <button id="comparePull" class="secondary">差分を確認</button>
+<button id="restoreInitial" class="secondary" type="button">初回復元（端末の記録を置き換え）</button>
 <button id="comparePullCloudWins" class="secondary">競合した半荘はクラウド優先で比較</button>
 
 </div>
@@ -651,14 +652,14 @@ $("downloadLocalBeforePull").onclick=()=>{
   filename(JSON.parse(pullPlan.localRaw),"mahjong-before-cloud-pull");
  }catch(e){err(e);}
 };
-async function compareCloudPull(preferCloudConflicts=false){
+async function compareCloudPull(preferCloudConflicts=false,forceInitial=false){
  try{
   invalidatePull();
   if(autoSyncEnabled)throw Error("先に自動反映を停止してください。");
   if(!currentRoom||!me||currentRoom.owner_id!==me.id)throw Error("ルーム作成者のみ実行できます。");
   const roomId=currentRoom.id,localRaw=localStorage.getItem("mahjongV3Trial");
   const checkpoint=loadCheckpoint(roomId);
-  if(!localRaw&&checkpoint)throw Error("ローカル記録がなく同期基準だけ残っています。復元前に状況を確認してください。");
+  if(!forceInitial&&!localRaw&&checkpoint)throw Error("ローカル記録がなく同期基準だけ残っています。復元前に状況を確認してください。");
   const local=localRaw?checkedBackup(JSON.parse(localRaw)):null;
   const {data:records,error}=await sb.from("mahjong_v3_room_matches").select("match_key,payload,version").eq("room_id",roomId);
   if(error)throw error;
@@ -666,7 +667,7 @@ async function compareCloudPull(preferCloudConflicts=false){
   if(metaError)throw metaError;
   if(currentRoom?.id!==roomId)throw Error("ルームが変わりました。");
   let result;
-  if(local&&checkpoint){
+  if(!forceInitial&&local&&checkpoint){
    result=comparePullData(local,checkpoint,settings?.payload,(records||[]),preferCloudConflicts);
   }else{
    if(!settings?.payload)throw Error("クラウドにバックアップ設定がありません。");
@@ -677,7 +678,7 @@ async function compareCloudPull(preferCloudConflicts=false){
     if(!Number.isSafeInteger(rec.version)||rec.version<1)throw Error("クラウドの版番号が不正です。");
     newCheckpoint.items[rec.match_key]={version:rec.version,payload:rec.payload};
    }
-   result={merged,checkpoint:newCheckpoint,pulled:(records||[]).length,preserved:0,initial:true,replacingLocal:!!local};
+   result={merged,checkpoint:newCheckpoint,pulled:(records||[]).length,preserved:0,initial:true,replacingLocal:!!local,forceInitial};
   }
   pullPlan={...result,roomId,localRaw,remoteFingerprint:stableJson({records,meta:settings?.payload})};
   $("pullReview").classList.remove("hidden");
@@ -690,6 +691,7 @@ async function compareCloudPull(preferCloudConflicts=false){
  }catch(e){invalidatePull();err(e);}
 }
 $("comparePull").onclick=()=>compareCloudPull(false);
+$("restoreInitial").onclick=()=>compareCloudPull(false,true);
 $("comparePullCloudWins").onclick=()=>compareCloudPull(true);
 function commitCloudPull(storage,roomId,oldRaw,merged,checkpoint){
  const dataKey="mahjongV3Trial",cpKey=checkpointKey(roomId),recoveryKey="mahjongV3Trial_recovery";

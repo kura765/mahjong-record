@@ -177,6 +177,16 @@ test('Dedicated initial restore bypasses stale checkpoints but retains confirmat
  assert.match(apply,/confirm\(prompt\)/);
  assert.match(apply,/remoteFingerprint/);
 });
+test('Cloud pull rejects a stale sync baseline before and after user confirmation',()=>{
+ const compare=extract('async function compareCloudPull(', '$("comparePull").onclick=');
+ assert.match(compare,/const checkpointRaw=localStorage\.getItem\(checkpointKey\(roomId\)\)/);
+ assert.match(compare,/pullPlan=\{\.\.\.result,roomId,localRaw,checkpointRaw,/);
+ const apply=extract('$("applyPull").onclick=async()=>{', 'function originalMatchId(');
+ assert.match(apply,/localStorage\.getItem\(checkpointKey\(plan\.roomId\)\)!==plan\.checkpointRaw/);
+ const checks=apply.match(/localStorage\.getItem\(checkpointKey\(plan\.roomId\)\)!==plan\.checkpointRaw/g)||[];
+ assert.equal(checks.length,2);
+ assert.match(apply,/confirm\(prompt\)/);
+});
 test('First cloud pull explicitly supports existing unsynced trial data without silent overwrite',()=>{
  const pull=extract('async function compareCloudPull(', '$("comparePull").onclick=');
  assert.match(pull,/if\(local&&checkpoint\)/);

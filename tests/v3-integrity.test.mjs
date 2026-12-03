@@ -157,6 +157,18 @@ test('v2.41 import preview validates normalized data, upload stays explicitly co
  assert.match(upload,/if\(!confirm\(/);
  assert.match(upload,/reviewImportDestination\(plan/);
 });
+test('Dedicated initial restore bypasses stale checkpoints but retains confirmation',()=>{
+ assert.match(html,/id="restoreInitial"/);
+ const pull=extract('async function compareCloudPull(', '$("comparePull").onclick=');
+ assert.match(pull,/forceInitial=false/);
+ assert.match(pull,/if\(!forceInitial&&local&&checkpoint\)/);
+ assert.match(pull,/replacingLocal:!!local,forceInitial/);
+ assert.match(html,/\$\("restoreInitial"\)\.onclick=\(\)=>compareCloudPull\(false,true\)/);
+ const apply=extract('$("applyPull").onclick=async()=>{','function originalMatchId(');
+ assert.match(apply,/pullBackupConfirmed/);
+ assert.match(apply,/confirm\(prompt\)/);
+ assert.match(apply,/remoteFingerprint/);
+});
 test('First cloud pull explicitly supports existing unsynced trial data without silent overwrite',()=>{
  const pull=extract('async function compareCloudPull(', '$("comparePull").onclick=');
  assert.match(pull,/if\(local&&checkpoint\)/);

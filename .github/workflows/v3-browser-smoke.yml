@@ -1,0 +1,29 @@
+name: v3 browser smoke
+on:
+  push:
+    paths:
+      - 'tests/v3-browser-smoke.mjs'
+      - 'v3/play-v241-preview.html'
+      - '.github/workflows/v3-browser-smoke.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  chromium:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install browser test dependencies
+        run: |
+          npm install --no-save --no-package-lock playwright@1.55.0 exceljs@4.4.0
+          npx playwright install --with-deps chromium
+      - name: Execute browser smoke test
+        run: node tests/v3-browser-smoke.mjs

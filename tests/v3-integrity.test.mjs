@@ -928,3 +928,71 @@ test('SQL integrity: single transaction, balanced functions, RLS and versioning'
  assert.match(sql,/Version conflict/);
  assert.match(sql,/pg_advisory_xact_lock/);
 });
+
+
+test('Special rules: kiriage mangan, simultaneous ron and four-riichi draw retain balanced points',()=>{
+ const segment=(a,b)=>{
+  const i=parityPreview.indexOf(a),j=parityPreview.indexOf(b,i+a.length);
+  assert.ok(i>=0&&j>i,'missing '+a);
+  return parityPreview.slice(i,j);
+ };
+ const prep=`
+ const ceil100=v=>Math.ceil(v/100)*100;
+ const invalidHanFu=()=>false;
+ const orderedPlayers=(a,idx)=>idx;
+ const hanDisplayName=n=>n+'翻';
+ `;
+ const source=prep+
+  segment('function calcBase(', 'function nextRoundLabel(')+
+  segment('function calcHand(a,input){','// v2.1: final rank')+
+  segment('const MATCH_RULES=', 'function ruleInput(')+
+  '\n({calcHand})';
+ const {calcHand}=vm.runInNewContext(source,{}, {timeout:1000});
+ const match=(extra={})=>({names:['A','B','C','D'],points:[25000,25000,25000,25000],
+  dealer:0,round:0,honba:0,sticks:0,rules:null,...extra});
+ const ron={type:'ron',winners:[0],loser:1,riichi:[],tenpai:[],
+  hands:{0:{han:4,fu:30,yakuman:0}}};
+ const normal=calcHand(match(),ron);
+ const kiriage=calcHand(match({rules:{kiriage:true}}),ron);
+ assert.equal(normal.delta[0],11600);
+ assert.equal(kiriage.delta[0],12000);
+ assert.equal(kiriage.delta[1],-12000);
+ assert.equal(kiriage.points.reduce((s,p)=>s+p,0),100000);
+ const dual=calcHand(match({honba:2,sticks:1}),{
+  type:'ron',winners:[1,3],loser:0,riichi:[],tenpai:[],
+  hands:{1:{han:1,fu:40,yakuman:0},3:{han:1,fu:40,yakuman:0}}
+ });
+ assert.equal(dual.recipient,1);
+ assert.deepEqual(Array.from(dual.delta),[-3200,2900,0,1300]);
+ assert.equal(dual.sticks,0);
+ assert.equal(dual.points.reduce((s,p)=>s+p,0),101000);
+ const four=calcHand(match(),{type:'fourRiichi',riichi:[],tenpai:[]});
+ assert.deepEqual(Array.from(four.points),[24000,24000,24000,24000]);
+ assert.deepEqual(Array.from(four.riichi),[0,1,2,3]);
+ assert.equal(four.sticks,4);
+ assert.equal(four.honba,1);
+ assert.equal(four.dealer,0);
+ assert.equal(four.round,0);
+ assert.equal(four.points.reduce((s,p)=>s+p,0)+four.sticks*1000,100000);
+});
+test('Special rules: last-hand tenpai-yame and extension obey rule settings',()=>{
+ const segment=(a,b)=>{
+  const i=parityPreview.indexOf(a),j=parityPreview.indexOf(b,i+a.length);
+  assert.ok(i>=0&&j>i,'missing '+a);
+  return parityPreview.slice(i,j);
+ };
+ const source=segment('const MATCH_RULES=', 'function ruleInput(')+
+  segment('function rankIndices(points){','function settlement(')+
+  segment('function leaderOf(points){','function completeMatch(')+
+  '\n({endDecision})';
+ const {endDecision}=vm.runInNewContext(source,{}, {timeout:1000});
+ const before={round:3,dealer:0};
+ const points=[32000,24000,22000,22000];
+ const outcome={points,type:'draw',retain:true};
+ const base={rules:{gameType:'east',threshold:30000,tenpaiYame:true}};
+ assert.equal(endDecision(before,outcome,base).ended,true);
+ assert.equal(endDecision(before,outcome,{rules:{...base.rules,tenpaiYame:false}}).ended,false);
+ const rotate={points:[28000,26000,24000,22000],type:'ron',retain:false};
+ assert.equal(endDecision(before,rotate,{rules:{gameType:'east',threshold:30000,extension:false}}).ended,true);
+ assert.equal(endDecision(before,rotate,{rules:{gameType:'east',threshold:30000,extension:true}}).ended,false);
+});

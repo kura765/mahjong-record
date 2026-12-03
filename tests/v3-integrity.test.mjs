@@ -572,6 +572,21 @@ test('Cloud pull does not replace records if recovery backup cannot be stored',(
  assert.equal(data.get('mahjongV3Trial'),old);
  assert.equal(data.has('mahjongV3TrialCloudCheckpoint:room1'),false);
 });
+test('Isolated two-device manual fixture is a valid one-match complete backup',()=>{
+ const fixtureData=JSON.parse(readFileSync(path.join(root,'v3/test-data/device-sync-fixture.json'),'utf8'));
+ const source=JSON.stringify(fixtureData);
+ const parsed=checkedBackup(fixtureData);
+ assert.equal(parsed.counts.completed,0);
+ assert.equal(parsed.counts.suspended,0);
+ assert.equal(parsed.counts.active,1);
+ assert.equal(parsed.counts.players,4);
+ assert.equal(parsed.items.length,1);
+ assert.match(parsed.items[0].key,/^active:v3-isolated-device-sync-fixture-/);
+ assert.equal(parsed.items[0].payload.match.points.reduce((a,b)=>a+b,0),100000);
+ assert.equal(parsed.items[0].payload.match.hands.length,0);
+ assert.equal(JSON.stringify(fixtureData),source);
+ assert.ok(fixtureData.players.every(name=>name.startsWith('試験')));
+});
 test('Complete backup validates without modifying source',()=>{
  const data=fixture({completed:[freshMatch('m1')]});
  const saved=JSON.stringify(data),x=checkedBackup(data);

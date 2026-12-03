@@ -2258,7 +2258,9 @@ function importData(e){
   db=normalizeMatchStorage({players:x.players,playerRegistry:Array.isArray(x.playerRegistry)?x.playerRegistry:undefined,matches:x.matches,active:x.active||null,suspendedMatches:Array.isArray(x.suspendedMatches)?x.suspendedMatches:[],rules:x.rules?validateRules(x.rules):ruleDefaults(),ruleFormats:incomingFormats,selectedRuleFormat:incomingFormats.some(v=>v.id===x.selectedRuleFormat)?x.selectedRuleFormat:null,
    excludedStatsMatches:x.excludedStatsMatches&&typeof x.excludedStatsMatches==='object'&&!Array.isArray(x.excludedStatsMatches)?
     Object.fromEntries(Object.entries(x.excludedStatsMatches).filter(([name,ids])=>typeof name==='string'&&Array.isArray(ids)).map(([name,ids])=>[name,ids.filter(id=>typeof id==='string'&&id.length<=100)])):{}});
-  try{localStorage.setItem(KEY,JSON.stringify(db));localStorage.setItem(RECOVERY_KEY,JSON.stringify(db));storageReadError=null;diagLastSave=new Date().toISOString();diagRecord('バックアップ読込成功',{matches:db.matches.length});invalidateCloudCheckpointsAfterReplacement();}catch(e){db=backup;diagRecord('バックアップ読込失敗',{type:String(e.name||'error')});throw Error('保存できませんでした。ストレージ容量を確認してください。')}
+  try{localStorage.setItem(KEY,JSON.stringify(db));localStorage.setItem(RECOVERY_KEY,JSON.stringify(db));storageReadError=null;diagLastSave=new Date().toISOString();diagRecord('バックアップ読込成功',{matches:db.matches.length});}catch(e){db=backup;diagRecord('バックアップ読込失敗',{type:String(e.name||'error')});throw Error('保存できませんでした。ストレージ容量を確認してください。')}
+  try{invalidateCloudCheckpointsAfterReplacement();}
+  catch(e){storageReadError='JSONの読込は完了しましたが、古い同期基準を無効化できませんでした。サイトの保存と同期を中止し、バックアップを確認してください。';throw Error(storageReadError);}
   statsApplied=null;showPage('home');document.getElementById('saveStatus').textContent='● 保存済み';
  }catch(err){alert(err.message||'読み込めないファイルです。')}finally{e.target.value=''}};
  reader.onerror=()=>{alert('ファイルを読み込めませんでした。');e.target.value=''};
@@ -2270,7 +2272,7 @@ function clearData(){
  const original=db;db=blank();
  if(!save()){db=original;return}
  try{invalidateCloudCheckpointsAfterReplacement();}
- catch(e){alert('端末の記録は初期化されましたが、同期基準の無効化に失敗しました。クラウド同期を操作せず、再読み込みして状態を確認してください。');return}
+ catch(e){storageReadError='初期化後に同期基準の無効化に失敗しました。サイトの保存と同期を中止してください。';alert(storageReadError);return}
  diagRecord('ユーザーによる全消去');
  showPage('home');
 }

@@ -1,0 +1,83 @@
+{
+  "players": [
+    "試験A",
+    "試験B",
+    "試験C",
+    "試験D"
+  ],
+  "playerRegistry": [
+    {
+      "id": "test-player-a",
+      "name": "試験A",
+      "deleted": false
+    },
+    {
+      "id": "test-player-b",
+      "name": "試験B",
+      "deleted": false
+    },
+    {
+      "id": "test-player-c",
+      "name": "試験C",
+      "deleted": false
+    },
+    {
+      "id": "test-player-d",
+      "name": "試験D",
+      "deleted": false
+    }
+  ],
+  "matches": [],
+  "active": {
+    "id": "v3-isolated-device-sync-fixture-20261203",
+    "title": "V3_端末同期_動作確認",
+    "date": "2026-12-03T12:00:00",
+    "names": [
+      "試験A",
+      "試験B",
+      "試験C",
+      "試験D"
+    ],
+    "playerIds": [
+      "test-player-a",
+      "test-player-b",
+      "test-player-c",
+      "test-player-d"
+    ],
+    "rules": {
+      "start": 25000,
+      "return": 30000,
+      "uma": [
+        10,
+        5,
+        -5,
+        -10
+      ],
+      "oka": 20,
+      "threshold": 30000,
+      "tobi": true,
+      "agariYame": true,
+      "tenpaiYame": true,
+      "extension": true,
+      "gameType": "hanchan",
+      "kiriage": false
+    },
+    "points": [
+      25000,
+      25000,
+      25000,
+      25000
+    ],
+    "dealer": 0,
+    "round": 0,
+    "honba": 0,
+    "sticks": 0,
+    "hands": [],
+    "status": "進行中"
+  },
+  "suspendedMatches": [],
+  "rules": null,
+  "ruleFormats": [],
+  "selectedRuleFormat": null,
+  "excludedStatsMatches": {}
+}

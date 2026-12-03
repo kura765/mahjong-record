@@ -30,6 +30,34 @@ function records(data){
  return {map,list,counts:Object.fromEntries(kinds.map(([k,v])=>[k,v.length]))};
 }
 function same(a,b){return canon(a)===canon(b)}
+function registryDifference(source,target){
+ const a=source.playerRegistry,b=target.playerRegistry;
+ if(!Array.isArray(a)||!Array.isArray(b))return {summary:'片方にプレイヤー登録表が存在しないか、配列形式ではありません',details:['形式が異なるため、登録情報を確認してください']};
+ const index=(list)=>{const map=new Map();for(const x of list){if(!x||typeof x.id!=='string'||map.has(x.id))throw Error('プレイヤー登録表に不正・重複IDがあります');map.set(x.id,x)}return map};
+ const left=index(a),right=index(b);
+ const missing=[...left.keys()].filter(id=>!right.has(id)),added=[...right.keys()].filter(id=>!left.has(id));
+ const changed=[...left.keys()].filter(id=>right.has(id)&&!same(left.get(id),right.get(id)));
+ const orderOnly=!missing.length&&!added.length&&!changed.length;
+ const historicalIds=new Set([...source.matches,...(source.suspendedMatches||[]),...(source.active?[source.active]:[])].flatMap(m=>m.playerIds||[]));
+ const recovered=added.filter(id=>right.get(id).deleted===true&&historicalIds.has(id)&&
+   [...source.matches,...(source.suspendedMatches||[]),...(source.active?[source.active]:[])].some(m=>(m.playerIds||[]).some((p,i)=>p===id&&m.names?.[i]===right.get(id).name)));
+ const details=[
+  '元の登録数：'+a.length+'件／クラウドの登録数：'+b.length+'件',
+  '元のみに存在するID：'+missing.length+'件',
+  'クラウドのみに存在するID：'+added.length+'件',
+  '共通IDで名前・削除状態などが異なる登録：'+changed.length+'件'
+ ];
+ if(recovered.length)details.push('クラウド側で補完された可能性のある、過去対局に一致する削除済み登録：'+recovered.length+'件');
+ if(orderOnly)details.push('登録の順序だけが異なります（ID別の登録情報はすべて一致）');
+ if(added.length&&recovered.length===added.length&&!missing.length&&!changed.length)
+  details.push('クラウド側だけの登録はすべて過去対局に紐づく削除済みプレイヤーと整合しています。ただし元データは更新しません');
+ if(changed.length){
+  const names=changed.filter(id=>left.get(id).name!==right.get(id).name).length;
+  const states=changed.filter(id=>left.get(id).deleted!==right.get(id).deleted).length;
+  details.push('共通IDの名前の差：'+names+'件／削除状態の差：'+states+'件');
+ }
+ return {summary:orderOnly?'登録順序のみの差':added.length===recovered.length&&!missing.length&&!changed.length?'過去プレイヤーの削除済み登録の補完が主な差':'登録内容に要確認の差',details};
+}
 function variations(a,b){
  const differences=[];
  const test=(label,x,y)=>{if(!same(x,y))differences.push(label)};
@@ -67,11 +95,13 @@ $('compare').onclick=async()=>{
   for(const item of b.list)if(!a.map.has(item.id))rows.push({name:item.m.title||item.id,id:item.id,state:'元側に存在しない',diff:['追加ID'],bad:true});
   const metaFields=['players','playerRegistry','rules','ruleFormats','selectedRuleFormat','excludedStatsMatches'];
   const metadata=metaFields.filter(k=>!same(source[k],target[k]));
+  const registry=metadata.includes('playerRegistry')?registryDifference(source,target):null;
   const bad=rows.filter(x=>x.bad).length;
   const verdict=bad===0&&metadata.length===0?'主要データと設定は一致しています':bad===0?'対局は一致／設定・登録情報に差異あり':'対局に差異があります。移行を進めず内容を確認してください';
   out.innerHTML='<h2 class="'+(bad||metadata.length?'bad':'ok')+'">'+escapeHtml(verdict)+'</h2>'+
   '<p>元：'+a.list.length+'半荘（完了'+a.counts['完了']+'／中断'+a.counts['中断']+'／進行中'+a.counts['進行中']+'）<br>クラウド：'+b.list.length+'半荘（完了'+b.counts['完了']+'／中断'+b.counts['中断']+'／進行中'+b.counts['進行中']+'）<br>差異のある対局：<strong>'+bad+'</strong>件</p>'+
   '<p>プレイヤー・ルール等の設定差異：'+(metadata.length?metadata.map(escapeHtml).join('、'):'なし')+'</p>'+
+  (registry?'<details open><summary>playerRegistry の差異の内訳：'+escapeHtml(registry.summary)+'</summary><p>'+registry.details.map(escapeHtml).join('<br>')+'</p><p class="note">プレイヤー名・IDは画面に表示しません。JSONファイル自体は変更されません。</p></details>':'')+
   '<div class="scroll"><table><thead><tr><th>半荘名</th><th>照合結果</th><th>相違項目</th></tr></thead><tbody>'+
   rows.map(r=>'<tr><td>'+escapeHtml(r.name)+'</td><td class="'+(r.bad?'bad':'ok')+'">'+escapeHtml(r.state)+'</td><td>'+escapeHtml(r.diff.join('、')||'なし')+'</td></tr>').join('')+
   '</tbody></table></div><p class="note">照合は同じ対局IDを基準に、局履歴を含む全対局フィールドを比較します。比較結果が一致しても正式公開の承認を意味しません。</p>';

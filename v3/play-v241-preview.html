@@ -632,6 +632,7 @@ function validStoredData(x){
  return x&&typeof x==='object'&&!Array.isArray(x)&&Array.isArray(x.players)&&Array.isArray(x.matches)&&
  (x.active===null||x.active===undefined||(x.active&&Array.isArray(x.active.names)&&x.active.names.length===4));
 }
+const CLOUD_PULL_JOURNAL='mahjongV3TrialCloudPullJournal';
 let migratedPausedMatch=false;
 let db=load();diagInitialize();let undoStack=[];
 const ZOOM_PREF_KEY='mahjongPreventZoom';
@@ -716,7 +717,6 @@ function normalizeMatchStorage(data){
  }
  return data;
 }
-const CLOUD_PULL_JOURNAL='mahjongV3TrialCloudPullJournal';
 function recoverInterruptedPullOnStartup(){
  let raw;
  try{raw=localStorage.getItem(CLOUD_PULL_JOURNAL)}catch(e){return '取り込みの復旧情報を読み取れません。保存操作を停止してください。'}

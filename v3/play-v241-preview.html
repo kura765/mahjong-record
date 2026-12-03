@@ -800,6 +800,7 @@ window.addEventListener('storage',event=>{
  }
 });
 function showPage(p){
+ if(p==='sync'&&storageReadError){alert('保存領域に問題があるためクラウド同期を開始できません。'+storageReadError);return;}
  if(p!=='sync'&&cloudFrameInitialized){
   const frame=document.getElementById('cloudFrame');
   if(frame?.contentWindow)frame.contentWindow.postMessage({type:'mahjong-v3-stop-auto'},location.origin);

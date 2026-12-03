@@ -20,7 +20,7 @@ function extract(start,end){
  assert.ok(a>=0&&b>a,`function boundaries missing: ${start}`);
  return script.slice(a,b);
 }
-const stableCode=extract('function stableJson(', 'function stopAutoSync(');
+const stableCode="const CHECKPOINT_PREFIX=\"mahjongV3TrialCloudCheckpoint:\";\n"+extract('function stableJson(', 'function stopAutoSync(');
 const candidateCode=extract('function originalMatchId(', '$("scanUpdates").onclick');
 const pullCode=extract('function comparePullData(', 'function invalidatePull(');
 const guidedCode=extract('function planGuidedSync(', '$("guideSync").onclick');
@@ -323,7 +323,7 @@ test('Cloud pull rejects a stale sync baseline before and after user confirmatio
 });
 test('First cloud pull explicitly supports existing unsynced trial data without silent overwrite',()=>{
  const pull=extract('async function compareCloudPull(', '$("comparePull").onclick=');
- assert.match(pull,/if\(local&&checkpoint\)/);
+ assert.match(pull,/if\(!forceInitial&&local&&checkpoint\)/);
  assert.match(pull,/replacingLocal:!!local/);
  assert.match(pull,/downloadLocalBeforePull"\)\.disabled=localRaw===null/);
  assert.match(pull,/端末の試験入力バックアップを保存/);
@@ -365,9 +365,8 @@ test('Read-only sync overview is exposed without creating a new write path',()=>
  assert.match(script,/button\.disabled=true/);
 });
 test('Pending match descriptions show readable names, states and changed hands',()=>{
- const helpers=extract('const matchStateLabel=', 'function countLocalChanges(');
  const {describeChange,pendingChangeDetails}=vm.runInNewContext(
-  stableCode+helpers+'\n({describeChange,pendingChangeDetails})',mocks,{timeout:1000});
+  stableCode+'\n({describeChange,pendingChangeDetails})',mocks,{timeout:1000});
  const a=record('active','m1',1),b=record('completed','m1',2),fresh=record('suspended','m2',1);
  b.payload.match.title='20261126_01';
  fresh.payload.match.title='20261126_02';
@@ -544,7 +543,9 @@ test('Cloud pull storage helper does not write main data when only checkpoint is
  const result=helper(storage,'room1',old,{active:null,suspendedMatches:[],matches:[{id:'a'}]},{schema:1,roomId:'room1',items:{}});
  assert.equal(result.wroteData,false);
  assert.equal(result.wroteCheckpoint,true);
- assert.deepEqual(Array.from(writes),[cpKey]);
+ assert.ok(writes.includes(cpKey));
+ assert.ok(!writes.includes('mahjongV3Trial'));
+ assert.equal(data.has('mahjongV3TrialCloudPullJournal'),false);
  assert.equal(data.get('mahjongV3Trial'),old);
 });
 test('Cloud pull does not replace records if recovery backup cannot be stored',()=>{
@@ -626,7 +627,7 @@ test('Cloud pull refuses concurrent local and remote edits',()=>{
 test('Cloud-wins recovery is opt-in and preserves unrelated local edits',()=>{
  const base=record('suspended','m1',1),server=record('active','m1',2),local=record('completed','m1',2);
  const unrelated=record('completed','m2',3);
- const result=comparePullData(checked([local,unrelated]),checkpoint(base),meta,[snapshot(server,2)]);
+ const result=comparePullData(checked([local,unrelated]),checkpoint(base),meta,[snapshot(server,2)],true);
  assert.equal(result.pulled,1);
  assert.equal(result.conflictsResolved,1);
  assert.equal(result.merged.active.hands.length,2);

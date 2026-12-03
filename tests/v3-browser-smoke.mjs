@@ -56,6 +56,7 @@ try{
  await page.locator('button[data-page="history"]').click();
  assert.match(await page.locator('#historyList').innerText(),/E2E確認_01/);
  await page.locator('button[data-page="stats"]').click();
+ console.log('E2E stats diagnostic',JSON.stringify(await page.evaluate(()=>({players:db.players,registry:db.playerRegistry,stored:localStorage.getItem('mahjongV3Trial')?.length,filters:statsApplied,valid:statsValidRecords().length,filtered:statsFilteredMatches().length}))));
  assert.match(await page.locator('#stats').innerText(),/A/);
  await page.locator('button[data-page="settings"]').click();
  await page.locator('#settingsExcel summary').click();

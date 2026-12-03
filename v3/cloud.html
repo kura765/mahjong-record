@@ -385,6 +385,17 @@ async function syncOneCandidate(candidate){
  const cp=loadCheckpoint(candidate.roomId);
  if(!cp||stableJson(cp.meta)!==stableJson(latest.meta))
   throw Error("設定変更・同期基準の消失を検出しました。");
+ // A candidate is a preview, not a durable authorization to write. Another
+ // tab may have rebased the checkpoint after the candidate was selected.
+ const originalId=originalMatchId(candidate.item.key);
+ const tracked=[...Object.keys(cp.items)].filter(key=>originalMatchId(key)===originalId);
+ const expectedKey=candidate.oldKey||candidate.item.key;
+ if(candidate.expected===null){
+  if(tracked.length)throw Error("確認後に同期基準が変わりました。候補を再比較してください。");
+ }else if(!Number.isSafeInteger(candidate.expected)||candidate.expected<1||
+           tracked.length!==1||tracked[0]!==expectedKey||
+           cp.items[expectedKey]?.version!==candidate.expected)
+  throw Error("確認後に同期基準が変わりました。候補を再比較してください。");
  const newVersion=candidate.oldKey
   ? await rpc("mahjong_v3_transition_match",{
      p_room_id:candidate.roomId,p_old_key:candidate.oldKey,p_new_key:candidate.item.key,

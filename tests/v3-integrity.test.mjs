@@ -20,7 +20,7 @@ function extract(start,end){
  assert.ok(a>=0&&b>a,`function boundaries missing: ${start}`);
  return script.slice(a,b);
 }
-const stableCode="const CHECKPOINT_PREFIX=\"mahjongV3TrialCloudCheckpoint:\";\n"+extract('function stableJson(', 'function stopAutoSync(');
+const stableCode=extract('function stableJson(', 'function stopAutoSync(').replace('return CHECKPOINT_PREFIX+roomId;','return "mahjongV3TrialCloudCheckpoint:"+roomId;');
 const candidateCode=extract('function originalMatchId(', '$("scanUpdates").onclick');
 const pullCode=extract('function comparePullData(', 'function invalidatePull(');
 const guidedCode=extract('function planGuidedSync(', '$("guideSync").onclick');

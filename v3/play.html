@@ -557,7 +557,38 @@ function normalizeMatchStorage(data){
  }
  return data;
 }
+const CLOUD_PULL_JOURNAL='mahjongV3TrialCloudPullJournal';
+function recoverInterruptedPullOnStartup(){
+ let raw;
+ try{raw=localStorage.getItem(CLOUD_PULL_JOURNAL)}catch(e){return '取り込みの復旧情報を読み取れません。保存操作を停止してください。'}
+ if(raw===null)return null;
+ try{
+  const entry=JSON.parse(raw);
+  if(!entry||entry.schema!==1||typeof entry.roomId!=='string'||
+     !(entry.oldData===null||typeof entry.oldData==='string')||
+     !(entry.oldCheckpoint===null||typeof entry.oldCheckpoint==='string')||
+     typeof entry.newData!=='string'||typeof entry.newCheckpoint!=='string')throw Error('復旧情報が不正です');
+  const key='mahjongV3TrialCloudCheckpoint:'+entry.roomId;
+  const data=localStorage.getItem(KEY),checkpoint=localStorage.getItem(key);
+  if(data===entry.newData&&checkpoint===entry.newCheckpoint){
+   localStorage.removeItem(CLOUD_PULL_JOURNAL);return null;
+  }
+  if((data!==entry.oldData&&data!==entry.newData)||(checkpoint!==entry.oldCheckpoint&&checkpoint!==entry.newCheckpoint))
+   throw Error('取り込み後に別の更新が検出されました');
+  if(checkpoint!==entry.oldCheckpoint){
+   if(entry.oldCheckpoint===null)localStorage.removeItem(key);else localStorage.setItem(key,entry.oldCheckpoint);
+  }
+  if(data!==entry.oldData){
+   if(entry.oldData===null)localStorage.removeItem(KEY);else localStorage.setItem(KEY,entry.oldData);
+  }
+  if(localStorage.getItem(KEY)!==entry.oldData||localStorage.getItem(key)!==entry.oldCheckpoint)
+   throw Error('復旧結果を確認できません');
+  localStorage.removeItem(CLOUD_PULL_JOURNAL);return null;
+ }catch(e){return '中断したクラウド取り込みを自動復旧できません。記録の編集・保存を停止してください。詳細：'+e.message}
+}
 function load(){
+ const pendingRecoveryError=recoverInterruptedPullOnStartup();
+ if(pendingRecoveryError){storageReadError=pendingRecoveryError;return blank()}
  let primary,secondary;
  try{primary=localStorage.getItem(KEY);secondary=localStorage.getItem(RECOVERY_KEY);}
  catch(e){storageReadError='ブラウザの保存領域を読み込めません。別のブラウザやプライベートモードを確認してください。';return blank()}

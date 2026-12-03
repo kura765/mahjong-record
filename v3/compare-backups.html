@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>v3.0 移行前バックアップ照合（読取専用）</title>
+<style>
+:root{color-scheme:light;font:15px/1.65 system-ui,-apple-system,"Noto Sans JP",sans-serif;color:#182432;background:#f5f7fa}
+*{box-sizing:border-box}main{max-width:950px;margin:30px auto;padding:0 16px 50px}h1{font-size:24px}h2{font-size:18px;margin:0 0 12px}.card{background:#fff;border:1px solid #dde4ed;border-radius:14px;padding:19px;margin:16px 0}label{display:block;font-weight:700;margin-bottom:8px}input{max-width:100%;font:inherit}button{border:0;border-radius:10px;background:#245ccd;color:white;font:inherit;font-weight:700;padding:12px 18px;cursor:pointer}button:disabled{opacity:.5;cursor:default}.note{font-size:13px;color:#56637a}.warn{background:#fff7ec;border-left:4px solid #d58b23;padding:10px 14px}.ok{color:#137548}.bad{color:#ba2d36}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:15px}table{width:100%;border-collapse:collapse;font-size:13px}th,td{text-align:left;padding:9px;border-bottom:1px solid #e7eaf0;vertical-align:top;overflow-wrap:anywhere}pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:12px}.scroll{overflow-x:auto}details{margin:12px 0}summary{cursor:pointer;font-weight:700}.pill{display:inline-block;border-radius:6px;padding:2px 8px;background:#eef3fa}
+</style></head><body><main>
+<h1>v3.0 移行前バックアップ照合</h1>
+<p class="warn">このページは読取専用です。選択したJSONをブラウザ内で比較するだけで、クラウドへの送信・サイトデータの書換え・自動保存は行いません。元のバックアップは別途保管してください。</p>
+<section class="card grid"><div><label for="original">① 元のv2.41の完全JSONバックアップ</label><input id="original" type="file" accept=".json,application/json"></div><div><label for="cloud">② クラウドから書き出した完全JSONバックアップ</label><input id="cloud" type="file" accept=".json,application/json"></div></section>
+<button id="compare">2つのバックアップを照合</button>
+<section class="card" id="result" aria-live="polite" hidden></section>
+<p class="note">同じ半荘でもバックアップの生成時期が異なれば内容が異なる可能性があります。完全一致しなかった場合、相違内容の解釈・調査が必要です。件数だけの一致では正式移行可と判断しません。</p>
+</main><script>
+'use strict';
+const $=id=>document.getElementById(id);
+const escapeHtml=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const canon=x=>JSON.stringify(x,(k,v)=>v&&typeof v==='object'&&!Array.isArray(v)?Object.fromEntries(Object.keys(v).sort().map(key=>[key,v[key]])):v);
+function records(data){
+ if(!data||typeof data!=='object'||Array.isArray(data)||!Array.isArray(data.matches)||!(data.active==null||typeof data.active==='object')||!Array.isArray(data.suspendedMatches||[]))throw Error('完全バックアップ形式ではありません（matches、suspendedMatches、activeを確認してください）。');
+ const kinds=[['完了',data.matches],['中断',data.suspendedMatches||[]],['進行中',data.active?[data.active]:[]]];
+ const map=new Map(),list=[];
+ for(const [kind,arr] of kinds)for(const m of arr){
+  if(!m||!Array.isArray(m.hands)||!Array.isArray(m.points)||m.points.length!==4||m.id==null)throw Error('対局のID・局履歴・持ち点が不正です。');
+  const id=String(m.id);
+  if(map.has(id))throw Error('同じバックアップ内に重複する対局IDがあります: '+id);
+  const row={id,kind,m};
+  map.set(id,row);list.push(row);
+ }
+ return {map,list,counts:Object.fromEntries(kinds.map(([k,v])=>[k,v.length]))};
+}
+function same(a,b){return canon(a)===canon(b)}
+function variations(a,b){
+ const differences=[];
+ const test=(label,x,y)=>{if(!same(x,y))differences.push(label)};
+ test('状態',a.kind,b.kind);
+ test('名称',a.m.title,b.m.title);
+ test('対局日',a.m.date,b.m.date);
+ test('参加者',a.m.names,b.m.names);
+ test('プレイヤーID',a.m.playerIds,b.m.playerIds);
+ test('最終持ち点',a.m.points,b.m.points);
+ test('局数',a.m.hands.length,b.m.hands.length);
+ test('局履歴',a.m.hands,b.m.hands);
+ test('ルール',a.m.rules,b.m.rules);
+ test('本場',a.m.honba,b.m.honba);
+ test('供託',a.m.sticks,b.m.sticks);
+ test('次の親・場', [a.m.dealer,a.m.round],[b.m.dealer,b.m.round]);
+ test('完了時精算',a.m.final,b.m.final);
+ const fields=new Set([...Object.keys(a.m),...Object.keys(b.m)]);
+ const other=[...fields].filter(k=>!['id','status','title','date','names','playerIds','points','hands','rules','honba','sticks','dealer','round','final'].includes(k));
+ for(const field of other)test('その他: '+field,a.m[field],b.m[field]);
+ return differences;
+}
+async function readFile(el){const f=el.files?.[0];if(!f)throw Error('両方のJSONファイルを選択してください。');if(f.size>40*1024*1024)throw Error('40MBを超えるファイルは読み込めません。');try{return JSON.parse(await f.text())}catch{throw Error(f.name+' をJSONとして読み込めません。')}}
+$('compare').onclick=async()=>{
+ const out=$('result');out.hidden=false;out.innerHTML='<p>照合中…</p>';
+ try{
+  const [source,target]=await Promise.all([readFile($('original')),readFile($('cloud'))]);
+  const a=records(source),b=records(target);
+  const rows=[];
+  for(const item of a.list){
+   const match=b.map.get(item.id);
+   if(!match){rows.push({name:item.m.title||item.id,id:item.id,state:'クラウド側に存在しない',diff:['対局IDなし'],bad:true});continue}
+   const diff=variations(item,match);
+   rows.push({name:item.m.title||item.id,id:item.id,state:diff.length?'差異あり':'主要項目・全対局フィールド一致',diff,bad:diff.length>0});
+  }
+  for(const item of b.list)if(!a.map.has(item.id))rows.push({name:item.m.title||item.id,id:item.id,state:'元側に存在しない',diff:['追加ID'],bad:true});
+  const metaFields=['players','playerRegistry','rules','ruleFormats','selectedRuleFormat','excludedStatsMatches'];
+  const metadata=metaFields.filter(k=>!same(source[k],target[k]));
+  const bad=rows.filter(x=>x.bad).length;
+  const verdict=bad===0&&metadata.length===0?'主要データと設定は一致しています':bad===0?'対局は一致／設定・登録情報に差異あり':'対局に差異があります。移行を進めず内容を確認してください';
+  out.innerHTML='<h2 class="'+(bad||metadata.length?'bad':'ok')+'">'+escapeHtml(verdict)+'</h2>'+
+  '<p>元：'+a.list.length+'半荘（完了'+a.counts['完了']+'／中断'+a.counts['中断']+'／進行中'+a.counts['進行中']+'）<br>クラウド：'+b.list.length+'半荘（完了'+b.counts['完了']+'／中断'+b.counts['中断']+'／進行中'+b.counts['進行中']+'）<br>差異のある対局：<strong>'+bad+'</strong>件</p>'+
+  '<p>プレイヤー・ルール等の設定差異：'+(metadata.length?metadata.map(escapeHtml).join('、'):'なし')+'</p>'+
+  '<div class="scroll"><table><thead><tr><th>半荘名</th><th>照合結果</th><th>相違項目</th></tr></thead><tbody>'+
+  rows.map(r=>'<tr><td>'+escapeHtml(r.name)+'</td><td class="'+(r.bad?'bad':'ok')+'">'+escapeHtml(r.state)+'</td><td>'+escapeHtml(r.diff.join('、')||'なし')+'</td></tr>').join('')+
+  '</tbody></table></div><p class="note">照合は同じ対局IDを基準に、局履歴を含む全対局フィールドを比較します。比較結果が一致しても正式公開の承認を意味しません。</p>';
+ }catch(e){out.innerHTML='<p class="bad">'+escapeHtml(e.message||String(e))+'</p>'}
+};
+</script></body></html>

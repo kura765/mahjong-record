@@ -222,6 +222,10 @@ test('v2.41 feature-parity preview includes latest recording, rules, Excel and i
  assert.match(parityPreview,/cloud\.html\?embedded=1/);
  assert.match(parityPreview,/const KEY='mahjongV3Trial'/);
  assert.match(parityPreview,/recoverInterruptedPullOnStartup\(\)/);
+ assert.match(parityPreview,/mahjongV3TrialPreventZoom/);
+ assert.match(parityPreview,/mahjongV3TrialLastBackupAttempt/);
+ assert.doesNotMatch(parityPreview,/mahjongPreventZoom/);
+ assert.doesNotMatch(parityPreview,/mahjongLastBackupAttempt/);
  assert.doesNotMatch(parityPreview,/mahjongPrototypeV1/);
  assert.match(production,/const KEY='mahjongPrototypeV1'/);
 });

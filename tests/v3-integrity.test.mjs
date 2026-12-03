@@ -1063,3 +1063,28 @@ test('Special rules: agari-yame and tobi termination require their enabled setti
  assert.equal(endDecision({round:2,dealer:0},bust,{rules:{tobi:true}}).ended,true);
  assert.equal(endDecision({round:2,dealer:0},bust,{rules:{tobi:false}}).ended,false);
 });
+
+
+test('Migration safety: twelve distinct matches are idempotent and never merged into partly occupied legacy room',()=>{
+ const items=Array.from({length:12},(_,i)=>record(
+  i===10?'suspended':i===11?'active':'completed','original-'+String(i+1).padStart(2,'0'),i
+ ));
+ const input=checked(items);
+ const before=JSON.stringify(input);
+ const empty=reviewImportDestination(input,null,[],'JSONファイル：twelve.json');
+ assert.deepEqual([empty.existing,empty.additional,empty.identical],[0,12,0]);
+ const firstUpload=items.map(item=>snapshot(item,1));
+ const repeat=reviewImportDestination(input,structuredClone(meta),firstUpload,'JSONファイル：twelve.json');
+ assert.deepEqual([repeat.existing,repeat.additional,repeat.identical],[12,0,12]);
+ const reordered=firstUpload.slice().reverse();
+ const retry=reviewImportDestination(input,structuredClone(meta),reordered,'JSONファイル：twelve.json');
+ assert.deepEqual([retry.existing,retry.additional,retry.identical],[12,0,12]);
+ rejects(()=>reviewImportDestination(input,structuredClone(meta),firstUpload.slice(0,11),'JSONファイル：twelve.json'),/新しい共有ルーム/);
+ const changed=firstUpload.map(x=>structuredClone(x));
+ changed[3].payload.match.points[0]+=100;
+ rejects(()=>reviewImportDestination(input,structuredClone(meta),changed,'JSONファイル：twelve.json'),/上書きしません/);
+ const moved=firstUpload.map(x=>structuredClone(x));
+ moved[0].match_key='suspended:original-01';
+ rejects(()=>reviewImportDestination(input,structuredClone(meta),moved,'JSONファイル：twelve.json'),/別状態/);
+ assert.equal(JSON.stringify(input),before,'preflight must never edit source backup');
+});

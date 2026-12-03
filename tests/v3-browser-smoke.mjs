@@ -72,6 +72,7 @@ try{
  await page.locator('#xlsPeriod').selectOption('month');
  await page.locator('#xlsYear').selectOption('2026');
  await page.locator('#xlsMonth').selectOption('12');
+ page.on('dialog',dialog=>dialog.accept());
  const downloadPromise=page.waitForEvent('download',{timeout:30000});
  await page.locator('#xlsExport').click();
  const download=await downloadPromise;

@@ -139,6 +139,78 @@ test('Parity preview reconstructs unambiguous deleted-player IDs without editing
  invalid.matches.push({names:['other','B','C','D'],playerIds:['h','b','c','d']});
  rejects(()=>normalize(invalid),/異なる名前/);
 });
+test('Parity preview executes ron, settlement, player statistics and Excel row export end to end',()=>{
+ const segment=(a,b)=>{
+  const i=parityPreview.indexOf(a),j=parityPreview.indexOf(b,i+a.length);
+  assert.ok(i>=0&&j>i,'missing '+a);
+  return parityPreview.slice(i,j);
+ };
+ const prep=`
+ const ceil100=v=>Math.ceil(v/100)*100;
+ const invalidHanFu=()=>false;
+ const orderedPlayers=(a,idx)=>idx;
+ const hanDisplayName=n=>n+'翻';
+ const statsBaseWinningPoints=()=>null;
+ const statsLocalDay=v=>typeof v==='string'?v.slice(0,10):v.toISOString().slice(0,10);
+ let db={playerRegistry:[]};
+ `;
+ const source=prep+
+  segment('function calcBase(', 'function nextRoundLabel(')+
+  segment('function calcHand(a,input){','// v2.1: final rank')+
+  segment('const MATCH_RULES=', 'function ruleDefaults(')+
+  segment('function rankIndices(points){','function settlement(')+
+  segment('function settlement(a){','function leaderOf(')+
+  segment('function statsMatchData(m,id){','function statsAggregate(')+
+  segment("const XLS_DATA=", 'let xlsBusy=')+
+  segment('function xlsRowsForMatch(m,sheet){','function xlsReadRows(')+
+  '\n({calcHand,settlement,xlsRowsForMatch,db})';
+ const {calcHand,settlement,xlsRowsForMatch,db}=vm.runInNewContext(source,{}, {timeout:1000});
+ const m={id:'smoke-1',title:'統合確認',date:'2026-12-03',names:['A','B','C','D'],
+  playerIds:['a','b','c','d'],points:[25000,25000,25000,25000],
+  hands:[],rules:null,sticks:0,honba:0,dealer:0,round:0};
+ db.playerRegistry.push(...m.names.map((name,i)=>({id:m.playerIds[i],name,deleted:false})));
+ const hand={type:'ron',winners:[1],loser:2,riichi:[],tenpai:[],
+  hands:{1:{han:1,fu:40,yakuman:0}}};
+ const result=calcHand(m,hand);
+ assert.deepEqual(Array.from(result.points),[25000,26300,23700,25000]);
+ assert.equal(result.points.reduce((a,b)=>a+b,0),100000);
+ m.points=Array.from(result.points);
+ m.hands.push(hand);
+ const final=settlement(m);
+ assert.ok(Math.abs(final.byPlayer.reduce((sum,p)=>sum+p.score,0))<1e-9);
+ const rows=xlsRowsForMatch(m,'2026年12月');
+ assert.equal(rows.length,4);
+ assert.deepEqual(rows.map(r=>r[4]),['a','b','c','d']);
+ assert.equal(rows[1][7],final.byPlayer[1].score);
+ assert.equal(rows[1][8],1);
+});
+test('Parity preview invalidates old room baselines on JSON import and full reset',()=>{
+ const start=parityPreview.indexOf('function invalidateCloudCheckpointsAfterReplacement(){');
+ const end=parityPreview.indexOf('function importData(e){',start);
+ assert.ok(start>=0&&end>start);
+ const data=new Map([
+  ['mahjongV3TrialCloudCheckpoint:room1','one'],
+  ['mahjongV3TrialCloudCheckpoint:room2','two'],
+  ['mahjongV3Trial','local'],
+  ['mahjongPrototypeV1','stable']
+ ]);
+ const storage={
+  get length(){return data.size},
+  key:i=>[...data.keys()][i]??null,
+  getItem:k=>data.has(k)?data.get(k):null,
+  removeItem:k=>data.delete(k)
+ };
+ const clear=vm.runInNewContext(parityPreview.slice(start,end)+'\ninvalidateCloudCheckpointsAfterReplacement',
+  {localStorage:storage},{timeout:1000});
+ assert.equal(clear(),2);
+ assert.equal(clear(),0);
+ assert.equal(data.get('mahjongPrototypeV1'),'stable');
+ assert.equal(data.get('mahjongV3Trial'),'local');
+ assert.doesNotMatch([...data.keys()].join(','),/mahjongV3TrialCloudCheckpoint:/);
+ assert.match(parityPreview,/diagRecord\('バックアップ読込成功'[\s\S]*?invalidateCloudCheckpointsAfterReplacement\(\)/);
+ assert.match(parityPreview,/function clearData\(\)[\s\S]*?invalidateCloudCheckpointsAfterReplacement\(\)/);
+ assert.match(parityPreview,/if\(p==='sync'&&storageReadError\)/);
+});
 test('v2.41 feature-parity preview includes latest recording, rules, Excel and isolated v3 cloud storage',()=>{
  assert.match(parityPreview,/id="xlsFile"/);
  assert.match(parityPreview,/id="xlsPeriod"/);

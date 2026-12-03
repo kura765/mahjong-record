@@ -184,6 +184,63 @@ test('Parity preview executes ron, settlement, player statistics and Excel row e
  assert.equal(rows[1][7],final.byPlayer[1].score);
  assert.equal(rows[1][8],1);
 });
+test('Parity preview replays an edited earlier hand into downstream results, player stats and Excel rows',()=>{
+ const segment=(a,b)=>{
+  const i=parityPreview.indexOf(a),j=parityPreview.indexOf(b,i+a.length);
+  assert.ok(i>=0&&j>i,'missing '+a);
+  return parityPreview.slice(i,j);
+ };
+ const prep=`
+ const ceil100=v=>Math.ceil(v/100)*100;
+ const invalidHanFu=()=>false;
+ const orderedPlayers=(a,idx)=>idx;
+ const hanDisplayName=n=>n+'翻';
+ const statsBaseWinningPoints=()=>null;
+ const statsLocalDay=v=>typeof v==='string'?v.slice(0,10):v.toISOString().slice(0,10);
+ const roundName=a=>['東','南','西','北'][Math.floor(a.round/4)]+(a.round%4+1)+'局';
+ const endDecision=()=>({ended:false});
+ let db={playerRegistry:[]};
+ `;
+ const source=prep+
+  segment('function calcBase(', 'function nextRoundLabel(')+
+  segment('function nextRoundLabel(', 'function calcHand(')+
+  segment('function calcHand(a,input){','// v2.1: final rank')+
+  segment('const MATCH_RULES=', 'function ruleDefaults(')+
+  segment('function rankIndices(points){','function settlement(')+
+  segment('function settlement(a){','function leaderOf(')+
+  segment('function statsMatchData(m,id){','function statsAggregate(')+
+  segment("const XLS_DATA=", 'let xlsBusy=')+
+  segment('function xlsRowsForMatch(m,sheet){','function xlsReadRows(')+
+  segment('function handInput(h){','function stateBeforeHand(')+
+  '\n({replayMatch,statsMatchData,xlsRowsForMatch,db})';
+ const {replayMatch,statsMatchData,xlsRowsForMatch,db}=vm.runInNewContext(source,{}, {timeout:1000});
+ const m={id:'edited-smoke',title:'局編集確認',date:'2026-12-03',
+  names:['A','B','C','D'],playerIds:['a','b','c','d'],points:[25000,25000,25000,25000],
+  hands:[],rules:null,sticks:0,honba:0,dealer:0,round:0,status:'完了'};
+ db.playerRegistry.push(...m.names.map((name,i)=>({id:m.playerIds[i],name,deleted:false})));
+ const hand1={type:'ron',winners:[1],loser:2,riichi:[],tenpai:[],hands:{1:{han:1,fu:40,yakuman:0}}};
+ const hand2={type:'ron',winners:[3],loser:0,riichi:[],tenpai:[],hands:{3:{han:1,fu:40,yakuman:0}}};
+ m.hands=[{input:hand1,type:'ron'},{input:hand2,type:'ron'}];
+ const original=replayMatch(m,-1,null);
+ const editedInput={...hand1,hands:{1:{han:2,fu:40,yakuman:0}}};
+ const edited=replayMatch(m,0,editedInput);
+ assert.equal(original.updated.length,2);
+ assert.equal(edited.updated.length,2);
+ assert.equal(edited.updated[1].label,original.updated[1].label);
+ assert.deepEqual(Array.from(edited.temp.points).map((p,i)=>p-original.temp.points[i]),[0,1300,-1300,0]);
+ const initial={...m,points:Array.from(original.temp.points),hands:original.updated,sticks:original.temp.sticks};
+ const revised={...m,points:Array.from(edited.temp.points),hands:edited.updated,sticks:edited.temp.sticks};
+ assert.equal(revised.points.reduce((sum,p)=>sum+p,0)+revised.sticks*1000,100000);
+ assert.equal(statsMatchData(revised,'b').wins,1);
+ assert.equal(statsMatchData(revised,'c').dealin,1);
+ assert.equal(statsMatchData(revised,'b').score-statsMatchData(initial,'b').score,1.3);
+ const before=xlsRowsForMatch(initial,'2026年12月');
+ const after=xlsRowsForMatch(revised,'2026年12月');
+ assert.equal(after.length,4);
+ assert.equal(after[1][7]-before[1][7],1.3);
+ assert.equal(after[2][7]-before[2][7],-1.3);
+ assert.deepEqual(after.map(row=>row[4]),['a','b','c','d']);
+});
 test('Parity preview invalidates old room baselines on JSON import and full reset',()=>{
  const start=parityPreview.indexOf('function invalidateCloudCheckpointsAfterReplacement(){');
  const end=parityPreview.indexOf('function importData(e){',start);

@@ -1457,7 +1457,7 @@ test('Unified app update and reload keep the unified preview rather than switchi
 test('Official-room audit uses only read queries and never modifies the 13 records',()=>{
  const u=readFileSync(path.join(root,'v3/play-unified-sync-preview.html'),'utf8');
  assert.match(u,/const OFFICIAL_AUDIT_ROOM_TITLE="v3\.0正式運用"/);
- assert.match(u,/const OFFICIAL_EXPECTED_MATCHES=13/);
+ assert.match(u,/const OFFICIAL_EXPECTED_MATCHES=18/);
  assert.match(u,/id="officialReadOnlyAudit" class="hidden"/);
  assert.match(u,/currentRoom\?\.title!==OFFICIAL_AUDIT_ROOM_TITLE/);
  const section=u.slice(u.indexOf('function officialAuditSummary('),u.indexOf('async function selectRoom('));
@@ -1489,8 +1489,8 @@ test('Official JSON comparison is read only and detects exact item and metadata 
  assert.doesNotMatch(source,/\.insert\(|\.update\(|\.delete\(|\.upsert\(|\.rpc\(|localStorage\.setItem|commitCloudPull|saveCheckpoint/);
  const comparatorSource=source.slice(0,source.indexOf('$("compareOfficialBackup").onclick='));
  const compare=vm.runInNewContext(stableCode+validateCode+restoreCode+comparatorSource+
-  '\ncompareOfficialBackupContents', {OFFICIAL_EXPECTED_MATCHES:13,...mocks},{timeout:1000});
- const completed=Array.from({length:13},(_,i)=>record('completed','m'+i,i+1));
+  '\ncompareOfficialBackupContents', {OFFICIAL_EXPECTED_MATCHES:18,...mocks},{timeout:1000});
+ const completed=Array.from({length:18},(_,i)=>record('completed','m'+i,i+1));
  const b=fixture({completed:completed.map(x=>x.payload.match)});
  const remote=completed.map(x=>snapshot(x));
  const ok=compare(b,meta,remote);
@@ -1505,6 +1505,12 @@ test('Official JSON comparison is read only and detects exact item and metadata 
  const removed=compare(b,meta,remote.slice(1));
  assert.equal(removed.matching,false);
  assert.equal(removed.missing[0],'completed:m0');
+ const oldPlayer=compare(b,{...meta,playerRegistry:[...meta.playerRegistry,{id:'old-player',name:'Retired',deleted:true}]},remote);
+ assert.equal(oldPlayer.matching,true);
+ assert.equal(oldPlayer.metaSame,true);
+ assert.equal(oldPlayer.restoredDeletedPlayers,1);
+ const extraActive=compare(b,{...meta,playerRegistry:[...meta.playerRegistry,{id:'new-player',name:'New',deleted:false}]},remote);
+ assert.equal(extraActive.matching,false);
  const settingsDiff=compare(b,{...meta,ruleFormats:[{name:'changed'}]},remote);
  assert.equal(settingsDiff.matching,false);
  assert.equal(settingsDiff.metaSame,false);
@@ -1544,13 +1550,13 @@ test('Official automatic sync is hard locked while read-only device preflight di
  assert.doesNotMatch(source,/\.insert\(|\.update\(|\.delete\(|\.upsert\(|\.rpc\(|localStorage\.setItem|saveCheckpoint|commitCloudPull/);
  const code=source.slice(0,source.indexOf('$("runOfficialSyncPreflight").onclick='));
  const preflight=vm.runInNewContext(stableCode+validateCode+restoreCode+code+
-  '\nofficialSyncPreflight',{OFFICIAL_EXPECTED_MATCHES:13,OFFICIAL_SYNC_RELEASED:false,officialSyncAllowed:()=>false,currentRoom:{id:'official'},...mocks},{timeout:1000});
- const items=Array.from({length:13},(_,i)=>record('completed','official-'+i,i+1));
+  '\nofficialSyncPreflight',{OFFICIAL_EXPECTED_MATCHES:18,OFFICIAL_SYNC_RELEASED:false,officialSyncAllowed:()=>false,currentRoom:{id:'official'},...mocks},{timeout:1000});
+ const items=Array.from({length:18},(_,i)=>record('completed','official-'+i,i+1));
  const local=fixture({completed:items.map(x=>x.payload.match)});
  const matching=preflight(JSON.stringify(local),meta,items.map(snapshot));
  assert.equal(matching.ready,false,'matching data must never unlock official synchronization');
  assert.match(matching.warnings.join(' '),/安全ロック/);
- const wrong=fixture({completed:[...local.matches.slice(0,12)]});
+ const wrong=fixture({completed:[...local.matches.slice(0,17)]});
  const mismatch=preflight(JSON.stringify(wrong),meta,items.map(snapshot));
  assert.equal(mismatch.ready,false);
  assert.match(mismatch.warnings.join(' '),/一致しません/);

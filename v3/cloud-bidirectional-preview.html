@@ -60,7 +60,7 @@
 <button id="scanUpdates" class="secondary">クラウドへの送信候補を調べる</button>
 <details class="cloud-details"><summary>双方向自動同期（試験機能）</summary><div class="cloud-details-body"><div style="border:1px solid #d8e2f0;border-radius:12px;padding:12px;margin:12px 0">
 <p style="margin:0 0 8px"><strong>双方向自動同期（試験機能）</strong></p>
-<p class="small">接続済みの試験用ルームでは初期設定ONです。約15秒ごと、または端末への保存時に双方向の差分を検査します。受信と送信は競合がない場合のみ実行します。ブラウザを閉じた後は動作しません。正式運用ルームでは自動変更しません。</p>
+<p class="small">接続済みの試験用ルームでは初期設定ONです。約15秒ごと、または端末への保存時に双方向の差分を検査します。一時的な通信障害は再試行し、競合・設定不一致は停止します。ブラウザを閉じた後は動作しません。正式運用ルームでは自動変更しません。</p>
 <button id="autoSyncToggle" class="secondary">自動同期をオンにする</button>
 <p id="autoSyncStatus" class="small" role="status" aria-live="polite">未接続：試験用ルームと端末の同期基準を確認してください。</p>
 </div>
@@ -96,6 +96,7 @@ const PROJECT_DEFAULT_URL="https://slwqyxkpruclsxiawvlu.supabase.co";
 const PROJECT_PUBLISHABLE_KEY="sb_publishable_El_tXWOUqeWlDXlHfgrFBA_TP4fwFii";
 let sb=null,me=null,currentRoom=null,rooms=[],snapshots=[],roomMeta=null,preparedImport=null,updateCandidates=[];
 let autoSyncEnabled=false,autoSyncBusy=false,autoSyncRoomId=null;
+let autoSyncRetryAfter=0,autoSyncTransientFailures=0;
 let pullPlan=null;
 const notice=(msg,kind="")=>{$("message").textContent=msg;$("message").className=kind;};
 const err=e=>{notice(e?.message||String(e),"error");};
@@ -414,6 +415,7 @@ window.addEventListener("message",event=>{
 });
 
 function stopAutoSync(message="停止中（自動送受信しません）",paused=false){
+ autoSyncRetryAfter=0;autoSyncTransientFailures=0;
  const roomId=autoSyncRoomId;
  autoSyncEnabled=false;autoSyncRoomId=null;
  $("autoSyncToggle").textContent="自動同期をオンにする";
@@ -431,6 +433,7 @@ function startAutoSync(){
  if(!checkpoint)throw Error("初回復元を済ませ、同期基準を作成してください。");
  if(!localStorage.getItem("mahjongV3Trial"))throw Error("v3.0試験入力の保存データがありません。");
  autoSyncEnabled=true;autoSyncRoomId=currentRoom.id;
+ autoSyncRetryAfter=0;autoSyncTransientFailures=0;
  $("autoSyncToggle").textContent="自動同期をオフにする";
  $("autoSyncStatus").textContent="自動同期ON：端末とクラウドの差分を確認します。";
 }
@@ -474,11 +477,28 @@ async function syncOneCandidate(candidate){
  return newVersion;
 }
 
+// Only transport failures may retry unattended; conflicts and structural errors require review.
+function transientSyncFailure(error,online=true){
+ if(!online)return true;
+ const code=String(error?.code||"").toUpperCase();
+ const status=Number(error?.status||error?.statusCode||0);
+ const message=String(error?.message||error||"");
+ return status===408||status===429||status>=500&&status<=599||
+  ["ETIMEDOUT","ECONNRESET","ECONNREFUSED","ENETUNREACH","EAI_AGAIN","PGRST504"].includes(code)||
+  /failed to fetch|fetch failed|networkerror|network request failed|load failed|timed? ?out|gateway timeout/i.test(message);
+}
+function autoSyncTransportBackoff(){
+ autoSyncTransientFailures++;
+ const delay=Math.min(120000,15000*Math.pow(2,Math.min(autoSyncTransientFailures-1,3)));
+ autoSyncRetryAfter=Date.now()+delay;
+ return Math.round(delay/1000);
+}
 async function checkAutoSync(){
- if(!autoSyncEnabled||autoSyncBusy||document.visibilityState==="hidden")return;
+ if(!autoSyncEnabled||autoSyncBusy||document.visibilityState==="hidden"||Date.now()<autoSyncRetryAfter)return;
  autoSyncBusy=true;
  try{
   const roomId=autoSyncRoomId;
+  if(!navigator.onLine)throw Error("オフラインのため通信できません。");
   if(!me||!currentRoom||currentRoom.id!==roomId||currentRoom.owner_id!==me.id||!autoSyncAllowed(currentRoom))
    throw Error("ログイン・ルームが変わりました。");
   if(window.__mahjongV3RecoveryError||localStorage.getItem(CLOUD_PULL_JOURNAL))
@@ -495,6 +515,7 @@ async function checkAutoSync(){
   if(result.error)throw result.error;
   if(settings.error)throw settings.error;
   if(!autoSyncEnabled||autoSyncRoomId!==roomId)return;
+  autoSyncRetryAfter=0;autoSyncTransientFailures=0;
   if(localStorage.getItem("mahjongV3Trial")!==raw||localStorage.getItem(checkpointKey(roomId))!==cpRaw){
    $("autoSyncStatus").textContent="端末が更新されました。次の確認で再比較します。";
    return;
@@ -523,7 +544,12 @@ async function checkAutoSync(){
   $("autoSyncStatus").textContent="自動送信："+candidate.item.key+"（v"+version+"）／残り"+(candidates.length-1)+"件";
   // Avoid selectRoom here: it resets review state and triggers another auto cycle.
  }catch(e){
-  stopAutoSync("自動停止："+(e.message||String(e))+"。変更内容を確認し、必要なら手動で復旧してください。",true);
+  if(autoSyncEnabled&&transientSyncFailure(e,navigator.onLine)){
+   const delay=autoSyncTransportBackoff();
+   $("autoSyncStatus").textContent="通信待機中：端末の記録は保持しています。約"+delay+"秒後に自動再試行します。";
+  }else{
+   stopAutoSync("自動停止："+(e.message||String(e))+"。競合・設定を確認し、必要なら手動で復旧してください。",true);
+  }
  }finally{autoSyncBusy=false;}
 }
 $("autoSyncToggle").onclick=()=>{
@@ -535,6 +561,8 @@ $("autoSyncToggle").onclick=()=>{
 };
 setInterval(()=>{if(autoSyncEnabled)checkAutoSync();},15000);
 document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"&&autoSyncEnabled)checkAutoSync();});
+window.addEventListener("online",()=>{if(autoSyncEnabled){autoSyncRetryAfter=0;checkAutoSync();}});
+window.addEventListener("offline",()=>{if(autoSyncEnabled)$("autoSyncStatus").textContent="オフライン：端末の記録を保持し、再接続後に同期します。";});
 window.addEventListener("message",event=>{
  if(event.origin!==location.origin||event.source!==window.parent)return;
  if(event.data?.type==="mahjong-v3-local-saved"&&autoSyncEnabled)checkAutoSync();

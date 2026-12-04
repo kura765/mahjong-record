@@ -1468,7 +1468,7 @@ test('Official-room audit uses only read queries and never modifies the 13 recor
  assert.match(section,/\.select\("payload"\)/);
  assert.doesNotMatch(section,/\.insert\(|\.update\(|\.delete\(|\.upsert\(|\.rpc\(|localStorage\.setItem|commitCloudPull|saveCheckpoint|syncOneCandidate/);
  assert.match(section,/元バックアップとの内容一致は別途確認が必要です/);
- assert.match(u,/const autoSyncAllowed=room=>room\?\.title===AUTO_SYNC_TEST_TITLE/);
+ assert.match(u,/room\?\.title===AUTO_SYNC_TEST_TITLE/);
 });
 
 

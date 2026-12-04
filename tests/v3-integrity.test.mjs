@@ -1524,3 +1524,32 @@ test('Release readiness remains gated: production unchanged and official auto-sy
  assert.match(readiness,/コードのロールバックはクラウドDBやブラウザデータのロールバックではない/);
  assert.match(readiness,/編集と自動同期を停止/);
 });
+
+
+test('Official automatic sync is hard locked while read-only device preflight diagnoses mismatches',()=>{
+ const u=readFileSync(path.join(root,'v3/play-unified-sync-preview.html'),'utf8');
+ assert.match(u,/const OFFICIAL_SYNC_RELEASED=false;/);
+ assert.match(u,/const OFFICIAL_SYNC_ROOM_ID="";/);
+ assert.match(u,/room\?\.id===OFFICIAL_SYNC_ROOM_ID&&room\?\.title===OFFICIAL_AUDIT_ROOM_TITLE/);
+ assert.match(u,/const autoSyncAllowed=room=>room\?\.title===AUTO_SYNC_TEST_TITLE\|\|officialSyncAllowed\(room\);/);
+ const first=u.indexOf('function officialSyncPreflight('),last=u.indexOf('function compareOfficialBackupContents(',first);
+ assert.ok(first>=0&&last>first);
+ const source=u.slice(first,last);
+ assert.match(source,/id===OFFICIAL_SYNC_ROOM_ID|officialSyncAllowed\(currentRoom\)/);
+ assert.match(source,/checkedBackup\(reconstructBackup\(cloudMeta,cloudRecords\)\)/);
+ assert.match(source,/OFFICIAL_SYNC_RELEASED/);
+ assert.doesNotMatch(source,/\.insert\(|\.update\(|\.delete\(|\.upsert\(|\.rpc\(|localStorage\.setItem|saveCheckpoint|commitCloudPull/);
+ const code=source.slice(0,source.indexOf('$("runOfficialSyncPreflight").onclick='));
+ const preflight=vm.runInNewContext(stableCode+validateCode+restoreCode+code+
+  '\nofficialSyncPreflight',{OFFICIAL_EXPECTED_MATCHES:13,OFFICIAL_SYNC_RELEASED:false,officialSyncAllowed:()=>false,currentRoom:{id:'official'},...mocks},{timeout:1000});
+ const items=Array.from({length:13},(_,i)=>record('completed','official-'+i,i+1));
+ const local=fixture({completed:items.map(x=>x.payload.match)});
+ const matching=preflight(JSON.stringify(local),meta,items.map(snapshot));
+ assert.equal(matching.ready,false,'matching data must never unlock official synchronization');
+ assert.match(matching.warnings.join(' '),/安全ロック/);
+ const wrong=fixture({completed:[...local.matches.slice(0,12)]});
+ const mismatch=preflight(JSON.stringify(wrong),meta,items.map(snapshot));
+ assert.equal(mismatch.ready,false);
+ assert.match(mismatch.warnings.join(' '),/一致しません/);
+ assert.match(u,/id="runOfficialSyncPreflight"/);
+});

@@ -4,7 +4,7 @@ export const OFFICIAL_CUTOVER_TARGET=Object.freeze({
  roomId:"06fc2370-dc48-4619-89b3-4c593851231e",
  roomTitle:"v3.0正式運用",
  ownerId:"6328de55-76d1-46dc-921f-4f42c73bf211",
- baselineMatches:13,
+ baselineMatches:18,
  deviceDataKey:"mahjongV3Official",
  checkpointPrefix:"mahjongV3OfficialCloudCheckpoint:"
 });

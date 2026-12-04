@@ -19,8 +19,8 @@ const dataMeta={
  rules:null,ruleFormats:[],selectedRuleFormat:null,excludedStatsMatches:{}
 };
 const room={id:target.roomId,title:target.roomTitle,owner_id:target.ownerId};
-const records=Array.from({length:14},(_,i)=>({
- match_key:"completed:fake"+i,version:i===13?2:1,
+const records=Array.from({length:19},(_,i)=>({
+ match_key:"completed:fake"+i,version:i===18?2:1,
  payload:{kind:"completed",match:{
   id:"fake"+i,names:["A","B","C","D"],playerIds:["a","b","c","d"],
   points:[25000,25000,25000,25000],hands:[]}}
@@ -72,18 +72,18 @@ test("Approved runtime keeps official room JSON bulk imports forbidden",()=>{
  assert.doesNotThrow(()=>guard("mahjong_v3_transition_match",{p_room_id:room.id}));
  assert.throws(()=>guard("mahjong_v3_save_match",{p_room_id:"wrong"}),/確認できません/);
 });
-test("After release, legitimate fourteenth and subsequent cloud matches work for a new device",()=>{
+test("After release, legitimate nineteenth and subsequent cloud matches work for a new device",()=>{
  const r=assessOfficialCutover({room,userId:target.ownerId,cloudRows:records,cloudMeta:dataMeta,
   allowGrowingOfficialRecords:true});
  assert.equal(r.safeToStage,true);
- assert.equal(r.cloudCount,14);
+ assert.equal(r.cloudCount,19);
  const plan=buildOfficialBootstrapPlan({
   room,userId:target.ownerId,cloudRows:records,cloudMeta:dataMeta,
   allowGrowingOfficialRecords:true
  });
- assert.equal(plan.count,14);
- assert.equal(plan.data.matches.length,14);
- assert.equal(Object.keys(plan.checkpoint.items).length,14);
+ assert.equal(plan.count,19);
+ assert.equal(plan.data.matches.length,19);
+ assert.equal(Object.keys(plan.checkpoint.items).length,19);
  assert.equal(verifyOfficialBootstrapFresh(plan,{
   room,userId:target.ownerId,cloudRows:records,cloudMeta:dataMeta,
   allowGrowingOfficialRecords:true
@@ -92,13 +92,13 @@ test("After release, legitimate fourteenth and subsequent cloud matches work for
   cloudRows:records,cloudMeta:dataMeta}).safeToStage,false);
 });
 test("Production bootstrap rejects a missing history item, malformed record or changed version",()=>{
- const short=records.slice(0,12);
+ const short=records.slice(0,17);
  const baseline={room,userId:target.ownerId,cloudRows:records,cloudMeta:dataMeta,allowGrowingOfficialRecords:true};
  assert.throws(()=>buildOfficialBootstrapPlan({...baseline,cloudRows:short}));
- assert.throws(()=>buildOfficialBootstrapPlan({...baseline,cloudRows:[...records.slice(0,13),records[0]]}));
+ assert.throws(()=>buildOfficialBootstrapPlan({...baseline,cloudRows:[...records.slice(0,18),records[0]]}));
  const plan=buildOfficialBootstrapPlan(baseline);
  assert.throws(()=>verifyOfficialBootstrapFresh(plan,{
-  ...baseline,cloudRows:[...records.slice(0,13),{...records[13],version:3}]
+  ...baseline,cloudRows:[...records.slice(0,18),{...records[18],version:3}]
  }),/更新されました/);
 });
 test("Generated classic and module scripts compile without executing app code",()=>{

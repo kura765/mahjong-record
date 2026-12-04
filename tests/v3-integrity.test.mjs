@@ -1680,13 +1680,13 @@ test('Final release checklist stays blocked and read-only until independent veri
   '\nofficialReleaseGateStatus',{OFFICIAL_SYNC_RELEASED:false,OFFICIAL_SYNC_ROOM_ID:''},{timeout:1000})();
  assert.equal(status.ready,false);
  assert.equal(status.locked,true);
- assert.ok(status.pending>=4);
+ assert.ok(status.pending>=3);
  assert.ok(status.requirements.some(x=>x.name.includes('明示的な承認')&&x.state==='pending'));
  assert.match(unified,/const OFFICIAL_SYNC_RELEASED=false;/);
  assert.match(unified,/const OFFICIAL_SYNC_ROOM_ID="";/);
 });
 
-test('Clone rehearsal room is permitted only by exact title while official room stays locked',()=>{
+test('Only verified room IDs, titles and owner can sync; official room stays locked',()=>{
  const source=readFileSync(path.join(root,'v3/play-unified-sync-preview.html'),'utf8');
  const start=source.indexOf('const AUTO_SYNC_TEST_TITLE='),end=source.indexOf('const PROJECT_DEFAULT_URL=',start);
  assert.ok(start>=0&&end>start);
@@ -1694,13 +1694,16 @@ test('Clone rehearsal room is permitted only by exact title while official room 
  // Evaluate just the static gates, not visual status wiring.
  const gateOnly=part.slice(0,part.indexOf('const autoSyncDesired='))+
   part.slice(part.indexOf('const autoSyncAllowed='),part.indexOf('const PROJECT_DEFAULT_URL='));
- const gates=vm.runInNewContext(gateOnly+'\n({autoSyncAllowed,officialSyncAllowed})',{},{timeout:1000});
- assert.equal(gates.autoSyncAllowed({title:'V3_PCスマホ同期_専用テスト',id:'test'}),true);
- assert.equal(gates.autoSyncAllowed({title:'V3_移行復旧テスト_複製専用',id:'clone'}),true);
- assert.equal(gates.autoSyncAllowed({title:'v3.0正式運用',id:'official'}),false);
- assert.equal(gates.autoSyncAllowed({title:'V3_移行復旧テスト_複製専用_別',id:'other'}),false);
- assert.equal(gates.autoSyncAllowed({title:'random',id:'any'}),false);
- assert.equal(gates.officialSyncAllowed({title:'v3.0正式運用',id:'official'}),false);
+ const gates=vm.runInNewContext(gateOnly+'\n({autoSyncAllowed,officialSyncAllowed,AUTO_SYNC_TEST_ROOM_ID,CLONE_TEST_ROOM_ID,OFFICIAL_AUDIT_ROOM_ID,OFFICIAL_EXPECTED_OWNER_ID})',{},{timeout:1000});
+ const owner=gates.OFFICIAL_EXPECTED_OWNER_ID;
+ assert.equal(gates.autoSyncAllowed({title:'V3_PCスマホ同期_専用テスト',id:gates.AUTO_SYNC_TEST_ROOM_ID,owner_id:owner}),true);
+ assert.equal(gates.autoSyncAllowed({title:'V3_移行復旧テスト_複製専用',id:gates.CLONE_TEST_ROOM_ID,owner_id:owner}),true);
+ assert.equal(gates.autoSyncAllowed({title:'V3_移行復旧テスト_複製専用',id:'copied-room',owner_id:owner}),false);
+ assert.equal(gates.autoSyncAllowed({title:'V3_PCスマホ同期_専用テスト',id:gates.AUTO_SYNC_TEST_ROOM_ID,owner_id:'other-owner'}),false);
+ assert.equal(gates.autoSyncAllowed({title:'renamed',id:gates.CLONE_TEST_ROOM_ID,owner_id:owner}),false);
+ assert.equal(gates.autoSyncAllowed({title:'v3.0正式運用',id:gates.OFFICIAL_AUDIT_ROOM_ID,owner_id:owner}),false);
+ assert.equal(gates.autoSyncAllowed({title:'V3_移行復旧テスト_複製専用_別',id:'other',owner_id:owner}),false);
+ assert.equal(gates.officialSyncAllowed({title:'v3.0正式運用',id:gates.OFFICIAL_AUDIT_ROOM_ID,owner_id:owner}),false);
  assert.match(source,/if\(!checkpoint\)throw Error\("初回復元を済ませ/);
 });
 
@@ -1715,7 +1718,7 @@ test('Official release lock rejects all manual record mutation RPCs while clone 
  const clone={id:'clone-room',title:'V3_移行復旧テスト_複製専用'};
  const calls=[];
  const ctx={rooms:[official,clone],currentRoom:official,
-  OFFICIAL_AUDIT_ROOM_TITLE:'v3.0正式運用',officialSyncAllowed:()=>false,
+  OFFICIAL_AUDIT_ROOM_TITLE:'v3.0正式運用',OFFICIAL_AUDIT_ROOM_ID:'official-room',officialSyncAllowed:()=>false,
   sb:{rpc:async(name,args)=>{calls.push({name,args});return {data:1,error:null};}}
  };
  const fns=vm.runInNewContext(code+'\n({guardOfficialRoomWrite,rpc})',ctx,{timeout:1000});
@@ -1744,7 +1747,7 @@ test('Final readiness reflects reported device tests and shows official room ide
  assert.equal(gate.locked,true);
  assert.ok(gate.requirements.some(x=>x.name.includes('読み取り専用点検')&&x.state==='verified'));
  assert.ok(gate.requirements.some(x=>x.name.includes('初回復元と双方向同期')&&x.state==='verified'));
- assert.ok(gate.requirements.some(x=>x.name.includes('競合解決')&&x.state==='pending'));
+ assert.ok(gate.requirements.some(x=>x.name.includes('競合解決')&&x.state==='skipped'));
  assert.ok(gate.requirements.some(x=>x.name.includes('正式公開の明示的な承認')&&x.state==='pending'));
  assert.match(u,/const OFFICIAL_SYNC_RELEASED=false;/);
  assert.match(u,/const OFFICIAL_SYNC_ROOM_ID="";/);

@@ -2638,15 +2638,20 @@ const confKey="mahjong-v3-public-supabase-config";
 const AUTO_SYNC_PREF="mahjongV3BidirectionalAutoPreviewPref";
 const AUTO_SYNC_ROOM="mahjongV3BidirectionalAutoPreviewRoom";
 const AUTO_SYNC_TEST_TITLE="V3_PCスマホ同期_専用テスト";
+const AUTO_SYNC_TEST_ROOM_ID="55da0bc6-8ac9-4b20-832f-0a33f092e304";
 const CLONE_TEST_ROOM_TITLE="V3_移行復旧テスト_複製専用";
+const CLONE_TEST_ROOM_ID="836cde90-5c6c-49a2-9b88-c872217d64df";
 const OFFICIAL_AUDIT_ROOM_TITLE="v3.0正式運用";
+const OFFICIAL_AUDIT_ROOM_ID="06fc2370-dc48-4619-89b3-4c593851231e";
+const OFFICIAL_EXPECTED_OWNER_ID="6328de55-76d1-46dc-921f-4f42c73bf211";
 const OFFICIAL_EXPECTED_MATCHES=13;
-// Hard release gate: an audit or a matching title must NEVER grant official write permission.
+// Verified room IDs and owner: a matching title alone NEVER grants write permission.
 const OFFICIAL_SYNC_RELEASED=false;
 const OFFICIAL_SYNC_ROOM_ID="";
 function officialSyncAllowed(room){
  return OFFICIAL_SYNC_RELEASED&&!!OFFICIAL_SYNC_ROOM_ID&&
-  room?.id===OFFICIAL_SYNC_ROOM_ID&&room?.title===OFFICIAL_AUDIT_ROOM_TITLE;
+  room?.id===OFFICIAL_SYNC_ROOM_ID&&room?.title===OFFICIAL_AUDIT_ROOM_TITLE&&
+  room?.id===OFFICIAL_AUDIT_ROOM_ID&&room?.owner_id===OFFICIAL_EXPECTED_OWNER_ID;
 }
 const autoSyncDesired=()=>localStorage.getItem(AUTO_SYNC_PREF)!=="off";
 // Status is a state, not a guess inferred from localized human-readable messages.
@@ -2678,8 +2683,11 @@ function setSyncDisplayState(state,confirmed=false){
 }
 refreshTopAutoSyncStatus();
 new MutationObserver(refreshTopAutoSyncStatus).observe($("autoSyncStatus"),{childList:true,subtree:true,characterData:true});
-const autoSyncAllowed=room=>(room?.title===AUTO_SYNC_TEST_TITLE||
- room?.title===CLONE_TEST_ROOM_TITLE)&&room?.title!==OFFICIAL_AUDIT_ROOM_TITLE||officialSyncAllowed(room);
+const autoSyncAllowed=room=>(
+ room?.owner_id===OFFICIAL_EXPECTED_OWNER_ID&&
+ ((room?.id===AUTO_SYNC_TEST_ROOM_ID&&room?.title===AUTO_SYNC_TEST_TITLE)||
+  (room?.id===CLONE_TEST_ROOM_ID&&room?.title===CLONE_TEST_ROOM_TITLE))
+)||officialSyncAllowed(room);
 const PROJECT_DEFAULT_URL="https://slwqyxkpruclsxiawvlu.supabase.co";
 const PROJECT_PUBLISHABLE_KEY="sb_publishable_El_tXWOUqeWlDXlHfgrFBA_TP4fwFii";
 let sb=null,me=null,currentRoom=null,rooms=[],snapshots=[],roomMeta=null,preparedImport=null,updateCandidates=[];
@@ -2912,7 +2920,7 @@ function guardOfficialRoomWrite(name,args){
  const target=rooms.find(room=>room.id===targetId);
  if(!target||!targetId||currentRoom?.id!==targetId)
   throw Error("保存先ルームを確認できません。再選択してください。");
- if(target.title===OFFICIAL_AUDIT_ROOM_TITLE&&!officialSyncAllowed(target))
+ if((target.id===OFFICIAL_AUDIT_ROOM_ID||target.title===OFFICIAL_AUDIT_ROOM_TITLE)&&!officialSyncAllowed(target))
   throw Error("正式運用ルームへの書き込みは禁止されています。最終承認後に安全確認を行ってください。");
 }
 async function rpc(name,args){
@@ -3055,7 +3063,7 @@ function officialReleaseGateStatus(){
   {name:"対局・成績・Excel・通常同期の動作",state:"verified",description:"PC・スマホの総合テスト報告済み"},
   {name:"13半荘の読み取り専用点検",state:"verified",description:"実機で形式と件数を確認済み"},
   {name:"複製ルームでの初回復元と双方向同期",state:"verified",description:"PC・スマホで13半荘の初回復元と6項目の通常同期を確認済み"},
-  {name:"競合解決・復旧の実機再検証",state:"pending",description:"自動テストは成功、実機での追加再検証は省略（残余リスクを記録）"},
+  {name:"競合解決・復旧の実機再検証",state:"skipped",description:"以前の実機競合確認・自動テストを根拠に追加試験を省略（残余リスクを記録）"},
   {name:"両端末とクラウドの最新バックアップ・再照合",state:"pending",description:"3ファイルのバックアップ取得済み。公開直前の再照合のみ必要"},
   {name:"正式運用ルームのID・同期基準・初回同期の検証",state:"pending",description:"正式ルームへの書き込みは未実施"},
   {name:"正式公開の明示的な承認",state:"pending",description:"未承認"}
@@ -3067,13 +3075,13 @@ function renderOfficialReleaseGate(){
  const report=officialReleaseGateStatus();
  const official=currentRoom?.title===OFFICIAL_AUDIT_ROOM_TITLE?currentRoom:null;
  $("officialRoomIdentity").textContent=official
-  ?"読み取り専用のルーム識別情報："+official.title+" ／ ID："+official.id+" ／ "+(official.owner_id===me?.id?"作成者":"参加者（閲覧専用）")
+  ?"読み取り専用のルーム識別情報："+official.title+" ／ ID："+official.id+" ／ 照合："+(official.id===OFFICIAL_AUDIT_ROOM_ID&&official.owner_id===OFFICIAL_EXPECTED_OWNER_ID?"一致":"不一致・操作停止")+" ／ "+(official.owner_id===me?.id?"作成者":"参加者（閲覧専用）")
   :"正式運用ルームを選択すると、固有IDと権限を表示します。";
  const list=$("officialReleaseChecklist");
  list.replaceChildren();
  for(const req of report.requirements){
   const li=document.createElement("li");
-  li.textContent=(req.state==="verified"?"確認済み：":"未完了：")+req.name+" — "+req.description;
+  li.textContent=(req.state==="verified"?"確認済み：":req.state==="skipped"?"追加試験省略（残余リスクあり）：":"未完了：")+req.name+" — "+req.description;
   list.append(li);
  }
  $("officialReleaseDecision").textContent="公開不可：確認待ち "+report.pending+

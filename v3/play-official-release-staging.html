@@ -3237,7 +3237,8 @@ $("runOfficialCutoverPlan").onclick=async()=>{
    throw Error("診断中に選択ルームまたは端末データが変わりました。再確認してください。");
   const report=assessOfficialCutover({
    room,userId:me?.id,cloudRows:matches.data||[],cloudMeta:settings.data?.payload,
-   trialRaw:localRaw,officialRaw,trialOfficialCheckpointRaw:checkpointRaw
+   trialRaw:localRaw,officialRaw,trialOfficialCheckpointRaw:checkpointRaw,
+   allowGrowingOfficialRecords:OFFICIAL_SYNC_RELEASED
   });
   const lines=[
    "正式クラウド："+(report.cloudCount??"未確認")+"半荘",

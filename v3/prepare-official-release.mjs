@@ -25,7 +25,7 @@ export function buildOfficialReleaseHtml(template){
  R("v3.0 機能統合プレビュー","v3.0 正式版","バージョン表示",2);
  R("自動同期は専用テストルームと移行検証用の複製ルームだけで利用できます。正式運用ルームは自動更新しません。",
    "正式ルームは初回セットアップを完了してから使用します。自動同期は初期状態OFFです。バックアップと端末データを確認後、必要な場合だけONにしてください。","正式同期の説明");
- R('if(matches.length!==OFFICIAL_EXPECTED_MATCHES)warnings.push("半荘数が想定の13件と一致しません。");',
+ R('if(matches.length!==OFFICIAL_EXPECTED_MATCHES)warnings.push("半荘数が想定の18件と一致しません。");',
    'if(matches.length<OFFICIAL_EXPECTED_MATCHES)warnings.push("正式クラウドの半荘数が移行基準を下回っています。");',"公開後の件数判定1");
  R('if(cloud.items.length!==OFFICIAL_EXPECTED_MATCHES)',
    'if(cloud.items.length<OFFICIAL_EXPECTED_MATCHES)',"公開後の件数判定2");
@@ -37,7 +37,7 @@ export function buildOfficialReleaseHtml(template){
  R('$("officialReleaseDecision").textContent="公開不可：確認待ち "+report.pending+\n  "項目。安全ロック "+(report.locked?"有効":"要再確認")+"。最終承認前は公開しません。";',
    '$("officialReleaseDecision").textContent="v3.0正式版：公開承認済み。初回セットアップとバックアップを確認するまで自動同期はOFFです。";',
    "正式公開後の表示");
- R("13半荘を読み取り専用で点検","正式クラウドを読み取り専用で点検","正式監査ボタン");
+ R("18半荘を読み取り専用で点検","正式クラウドを読み取り専用で点検","正式監査ボタン");
  R('<body><div role="status" style="position:sticky;top:0;z-index:150;background:#fff0d9;color:#633b0c;border-bottom:2px solid #d2922b;padding:12px 16px;text-align:center;font-weight:750">v3.0正式版の公開準備ファイルです。未承認のため対局保存・クラウド書き込み・自動同期はすべて無効です。普段の記録にはv2.41を使用してください。</div>',
    '<body>',"試験バナー");
  for(const forbidden of ['const OFFICIAL_SYNC_RELEASED=false;','const OFFICIAL_STAGE_READ_ONLY=true;',

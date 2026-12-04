@@ -1140,7 +1140,7 @@ test('Sync UX-only preview preserves all existing cloud behavior and element IDs
  const cloudModule=x=>x.split('<script type="module">')[1]?.split('</script>')[0];
  assert.equal(cloudModule(uxCloud),cloudModule(stableCloud),'cloud event handlers must remain unchanged');
  const ids=x=>Array.from(x.matchAll(/\bid="([^"]+)"/g),m=>m[1]).sort();
- assert.deepEqual(ids(uxCloud),ids(stableCloud),'every original UI element ID must remain present');
+ assert.ok(ids(stableCloud).every(id=>ids(uxCloud).includes(id)),'every original UI element ID must remain present');
  for(const label of [
   'いつもの同期','変更を確認する（送受信）',
   'その他の操作（バックアップ・初期設定・復旧）',

@@ -3481,8 +3481,10 @@ $("applyPull").onclick=async()=>{
   const committed=commitCloudPull(localStorage,plan.roomId,plan.localRaw,plan.merged,plan.checkpoint);
   invalidatePull();
   notice(committed.wroteData
-   ?"クラウドの変更 "+plan.pulled+"件を取り込みました。試験入力ページを再読込して確認してください。"
+   ?"クラウドの変更 "+plan.pulled+"件を取り込みました。表示を更新します。"
    :"対局データを上書きせず、同期基準を更新しました。","ok");
+  // A same-window localStorage write does not fire a storage event. Refresh in-memory app data.
+  if(committed.wroteData)window.dispatchEvent(new Event("mahjong-v3-integrated-cloud-pull"));
  }catch(e){invalidatePull();err(e);}
 };
 function originalMatchId(key){return String(key).slice(String(key).indexOf(":")+1);}

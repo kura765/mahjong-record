@@ -1516,7 +1516,7 @@ test('Release readiness remains gated: production unchanged and official auto-sy
  const readiness=readFileSync(path.join(root,'v3/RELEASE_READINESS.md'),'utf8');
  assert.match(production,/<title>麻雀対局記録サイト v2\.41<\/title>/);
  assert.match(unified,/<title>麻雀対局記録サイト v3\.0<\/title>/);
- assert.match(unified,/const autoSyncAllowed=room=>room\?\.title===AUTO_SYNC_TEST_TITLE;/);
+ assert.match(unified,/const autoSyncAllowed=room=>room\?\.title===AUTO_SYNC_TEST_TITLE\|\|officialSyncAllowed\(room\);/);
  assert.match(unified,/const OFFICIAL_AUDIT_ROOM_TITLE="v3\.0正式運用";/);
  assert.ok(!/const autoSyncAllowed=room=>room\?\.title===OFFICIAL_AUDIT_ROOM_TITLE/.test(unified));
  assert.match(readiness,/ユーザーの明示的な最終承認待ち/);

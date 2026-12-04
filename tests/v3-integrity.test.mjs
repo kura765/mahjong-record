@@ -1176,3 +1176,29 @@ test('Bidirectional auto-sync prototype has safe opt-in scope, pull-first flow a
  assert.doesNotMatch(production,/cloud-bidirectional-preview\.html/);
  assert.doesNotMatch(original,/AUTO_SYNC_TEST_TITLE/);
 });
+
+
+test('Automatic sync retries transport errors but never auto-retries structural conflicts',()=>{
+ const c=readFileSync(path.join(root,'v3/cloud-bidirectional-preview.html'),'utf8');
+ const a=c.indexOf('function transientSyncFailure(');
+ const b=c.indexOf('async function checkAutoSync()',a);
+ assert.ok(a>0&&b>a);
+ const sandbox={Date,autoSyncTransientFailures:0,autoSyncRetryAfter:0};
+ const testFunctions=vm.runInNewContext(c.slice(a,b)+'\n({transientSyncFailure,autoSyncTransportBackoff})',sandbox);
+ const fn=testFunctions.transientSyncFailure;
+ assert.equal(fn({message:'Failed to fetch'}),true);
+ assert.equal(fn({status:503,message:'Service Unavailable'}),true);
+ assert.equal(fn({message:'unknown'},false),true);
+ assert.equal(fn({message:'両方で変更された半荘があります: id'}),false);
+ assert.equal(fn({message:'プレイヤーやルール設定が異なります。'}),false);
+ assert.equal(fn({message:'競合しました',code:'23505'}),false);
+ assert.equal(testFunctions.autoSyncTransportBackoff(),15);
+ assert.equal(testFunctions.autoSyncTransportBackoff(),30);
+ assert.equal(testFunctions.autoSyncTransportBackoff(),60);
+ assert.equal(testFunctions.autoSyncTransportBackoff(),120);
+ assert.equal(testFunctions.autoSyncTransportBackoff(),120);
+ assert.match(c,/window\.addEventListener\("online",\(\)=>/);
+ assert.match(c,/window\.addEventListener\("offline",\(\)=>/);
+ assert.match(c,/if\(!autoSyncAllowed\(currentRoom\)\)/);
+ assert.match(c,/const pull=comparePullData\(checked,cp,settings\.data\?\.payload,records\)/);
+});

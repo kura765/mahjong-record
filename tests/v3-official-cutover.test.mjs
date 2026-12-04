@@ -19,28 +19,28 @@ function item(i){
  const id='match'+i;
  return {match_key:'completed:'+id,version:1,payload:{kind:'completed',match:{id,names:['A','B','C','D'],playerIds:['a','b','c','d'],points:[25000,25000,25000,25000],hands:[{label:'東1局'}]}}};
 }
-const rows=Array.from({length:13},(_,i)=>item(i));
+const rows=Array.from({length:18},(_,i)=>item(i));
 function local(matches){return JSON.stringify({...meta,matches,suspendedMatches:[],active:null});}
 function evaluate(options={}){
  return assessOfficialCutover({room,userId:target.ownerId,cloudMeta:meta,cloudRows:rows,trialRaw:local(rows.map(x=>x.payload.match)),...options});
 }
-test('Official read-only guard recognizes a matching 13-match cloud, with no writes',()=>{
+test('Official read-only guard recognizes a matching 18-match cloud, with no writes',()=>{
  const result=evaluate();
  assert.equal(result.safeToStage,true);
  assert.equal(result.readOnly,true);assert.equal(result.canWrite,false);
  assert.equal(result.releaseApproved,false);
- assert.equal(result.cloudCount,13);
+ assert.equal(result.cloudCount,18);
  assert.equal(result.trial.state,'matches-cloud');
  assert.equal(result.targetDataKey,'mahjongV3Official');
  assert.ok(!result.targetDataKey.includes('Trial'));
  assert.equal(result.requiresExplicitPerDeviceBootstrap,true);
  assert.equal(result.source,'official-cloud-only');
 });
-test('The extra fourteenth test match is isolated and can never enter a production plan',()=>{
- const fourteen=[...rows.map(x=>x.payload.match),item(13).payload.match];
- const report=evaluate({trialRaw:local(fourteen)});
+test('The extra nineteenth test match is isolated and can never enter a production plan',()=>{
+ const nineteen=[...rows.map(x=>x.payload.match),item(18).payload.match];
+ const report=evaluate({trialRaw:local(nineteen)});
  assert.equal(report.safeToStage,true);
- assert.equal(report.trial.count,14);
+ assert.equal(report.trial.count,19);
  assert.equal(report.trial.extra,1);
  assert.equal(report.trial.missing,0);
  assert.equal(report.trial.state,'separate-test-data');
@@ -65,9 +65,9 @@ test('Rejects same room title with different ID, owner or user identity',()=>{
 });
 test('Rejects modified live snapshot count, duplicate ID, bad version and missing metadata',()=>{
  const variants=[
-  {cloudRows:[...rows,item(13)]},
-  {cloudRows:[...rows.slice(0,12),rows[0]]},
-  {cloudRows:[...rows.slice(0,12),{...rows[12],version:0}]},
+  {cloudRows:[...rows,item(18)]},
+  {cloudRows:[...rows.slice(0,17),rows[0]]},
+  {cloudRows:[...rows.slice(0,17),{...rows[17],version:0}]},
   {cloudMeta:null}
  ];
  for(const options of variants){
@@ -117,7 +117,7 @@ test('Staging scripts have valid syntax and distinct storage guards',()=>{
  assert.match(scripts[0],/if\(OFFICIAL_STAGE_LOCAL_INPUT_LOCKED\)/);
 });
 
-test('Cloud-only bootstrap creates exactly thirteen official records and a versioned baseline',()=>{
+test('Cloud-only bootstrap creates exactly eighteen official records and a versioned baseline',()=>{
  const plan=buildOfficialBootstrapPlan({
   room,userId:target.ownerId,cloudMeta:meta,cloudRows:rows
  });
@@ -125,11 +125,11 @@ test('Cloud-only bootstrap creates exactly thirteen official records and a versi
  assert.equal(plan.roomId,target.roomId);
  assert.equal(plan.dataKey,'mahjongV3Official');
  assert.equal(plan.checkpointKey,'mahjongV3OfficialCloudCheckpoint:'+target.roomId);
- assert.equal(plan.count,13);
- assert.equal(plan.data.matches.length,13);
+ assert.equal(plan.count,18);
+ assert.equal(plan.data.matches.length,18);
  assert.equal(plan.data.suspendedMatches.length,0);
  assert.equal(plan.data.active,null);
- assert.equal(Object.keys(plan.checkpoint.items).length,13);
+ assert.equal(Object.keys(plan.checkpoint.items).length,18);
  assert.equal(plan.checkpoint.roomId,target.roomId);
  assert.equal(plan.checkpoint.schema,1);
  for(const record of rows){
@@ -144,9 +144,9 @@ test('A new cloud edit, changed metadata, or increased version invalidates prepa
  const baseline={room,userId:target.ownerId,cloudMeta:meta,cloudRows:rows};
  const plan=buildOfficialBootstrapPlan(baseline);
  for(const overrides of [
-  {cloudRows:[...rows.slice(0,12),{...rows[12],version:2}]},
-  {cloudRows:[...rows.slice(0,12),{...rows[12],payload:{...rows[12].payload,
-    match:{...rows[12].payload.match,points:[26000,24000,25000,25000]}}}]},
+  {cloudRows:[...rows.slice(0,17),{...rows[17],version:2}]},
+  {cloudRows:[...rows.slice(0,17),{...rows[17],payload:{...rows[17].payload,
+    match:{...rows[17].payload.match,points:[26000,24000,25000,25000]}}}]},
   {cloudMeta:{...meta,selectedRuleFormat:'changed'}}
  ]){
   assert.throws(()=>verifyOfficialBootstrapFresh(plan,{...baseline,...overrides}),/更新されました/);
@@ -160,13 +160,13 @@ test('Bootstrap refuses an occupied official namespace, stale checkpoint, incomp
   {userId:'viewer'}
  ])assert.throws(()=>buildOfficialBootstrapPlan({...baseline,...options}));
 });
-test('Bootstrap plan data cannot be assembled from the fourteenth trial match',()=>{
+test('Bootstrap plan data cannot be assembled from the nineteenth trial match',()=>{
  const p=buildOfficialBootstrapPlan({room,userId:target.ownerId,cloudMeta:meta,cloudRows:rows});
- const fourteen=local([...rows.map(x=>x.payload.match),item(13).payload.match]);
- assert.equal(JSON.parse(fourteen).matches.length,14);
- assert.equal(p.data.matches.length,13);
- assert.ok(!JSON.stringify(p.data).includes('match13'));
- assert.ok(!JSON.stringify(p.checkpoint).includes('match13'));
+ const nineteen=local([...rows.map(x=>x.payload.match),item(18).payload.match]);
+ assert.equal(JSON.parse(nineteen).matches.length,19);
+ assert.equal(p.data.matches.length,18);
+ assert.ok(!JSON.stringify(p.data).includes('match18'));
+ assert.ok(!JSON.stringify(p.checkpoint).includes('match18'));
 });
 test('Staging only installs a cloud-only bootstrap that is locked until explicit release',()=>{
  const module=readFileSync(path.join(root,'v3/official-device-bootstrap.mjs'),'utf8');

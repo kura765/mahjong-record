@@ -1230,3 +1230,24 @@ test('Auto-sync status is initialized and reports paused and missing-room states
  assert.match(cloud,/同期準備待ち：/);
  assert.match(cloud,/この試験版は専用テストルーム以外には自動で書き込みません/);
 });
+
+
+test('Unified sync tab has no embedded website and preserves guarded cloud UI',()=>{
+ const unified=readFileSync(path.join(root,'v3/play-unified-sync-preview.html'),'utf8');
+ const cloud=readFileSync(path.join(root,'v3/cloud-bidirectional-preview.html'),'utf8');
+ const ids=x=>new Set([...x.matchAll(/\bid="([^"]+)"/g)].map(x=>x[1]));
+ const newIds=ids(unified);
+ for(const id of ids(cloud))assert.ok(newIds.has(id),'missing cloud element: '+id);
+ for(const id of ids(parityPreview))assert.ok(newIds.has(id),'missing app element: '+id);
+ assert.doesNotMatch(unified,/<iframe\b/i);
+ assert.doesNotMatch(unified,/function reloadCloudFrame\(/);
+ assert.match(unified,/id="sync"[^>]*>[\s\S]*?<div class="sync-native">/);
+ assert.match(unified,/window\.dispatchEvent\(new Event\('mahjong-v3-local-saved'\)\)/);
+ assert.match(unified,/window\.addEventListener\('mahjong-v3-local-saved'/);
+ assert.match(unified,/mahjong-v3-integrated-cloud-pull/);
+ assert.match(unified,/const pull=comparePullData\(checked,cp,settings\.data\?\.payload,records\)/);
+ assert.match(unified,/const AUTO_SYNC_TEST_TITLE="V3_PCスマホ同期_専用テスト"/);
+ assert.match(unified,/バックアップの検査・統合（高度な操作）/);
+ assert.match(unified,/クラウド全体のバックアップを保存/);
+ assert.doesNotMatch(production,/mahjong-v3-integrated-cloud-pull/);
+});

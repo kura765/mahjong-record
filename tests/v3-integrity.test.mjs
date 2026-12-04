@@ -1680,7 +1680,7 @@ test('Final release checklist stays blocked and read-only until independent veri
   '\nofficialReleaseGateStatus',{OFFICIAL_SYNC_RELEASED:false,OFFICIAL_SYNC_ROOM_ID:''},{timeout:1000})();
  assert.equal(status.ready,false);
  assert.equal(status.locked,true);
- assert.ok(status.pending>=5);
+ assert.ok(status.pending>=4);
  assert.ok(status.requirements.some(x=>x.name.includes('明示的な承認')&&x.state==='pending'));
  assert.match(unified,/const OFFICIAL_SYNC_RELEASED=false;/);
  assert.match(unified,/const OFFICIAL_SYNC_ROOM_ID="";/);

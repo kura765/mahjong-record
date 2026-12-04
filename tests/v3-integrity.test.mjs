@@ -1328,3 +1328,22 @@ test('Unified conflict comparison remains read only and retains guarded resoluti
  assert.match(html,/if\(committed\.wroteData\)window\.dispatchEvent\(new Event\("mahjong-v3-integrated-cloud-pull"\)\)/);
  assert.doesNotMatch(html,/ルーム選択後に「同期する」を押してください/);
 });
+
+
+test('Conflict choice controls prepare a guarded cloud plan or export device data without writes',()=>{
+ const html=readFileSync(path.join(root,'v3/play-unified-sync-preview.html'),'utf8');
+ assert.match(html,/id="conflictKeepDevice"/);
+ assert.match(html,/id="conflictPreferCloud"/);
+ assert.match(html,/半荘ごとの選択にはまだ対応していません/);
+ const keep=html.slice(html.indexOf('$("conflictKeepDevice").onclick='),html.indexOf('$("conflictPreferCloud").onclick='));
+ assert.match(keep,/checkedBackup\(JSON\.parse\(raw\)\)/);
+ assert.match(keep,/filename\(JSON\.parse\(raw\),"mahjong-conflict-device-backup"\)/);
+ assert.doesNotMatch(keep,/commitCloudPull|syncOneCandidate|sb\.rpc|localStorage\.setItem/);
+ const prefer=html.slice(html.indexOf('$("conflictPreferCloud").onclick='),html.indexOf('function invalidateGuide(',html.indexOf('$("conflictPreferCloud").onclick=')));
+ assert.match(prefer,/await compareCloudPull\(true\)/);
+ assert.match(prefer,/pullPlan\.roomId!==conflictReviewRoom/);
+ assert.match(prefer,/pullPlan\.conflictsResolved>0/);
+ assert.doesNotMatch(prefer,/commitCloudPull|syncOneCandidate|sb\.rpc|localStorage\.setItem/);
+ assert.match(html,/if\(!plan\|\|!\$\("pullBackupConfirmed"\)\.checked\)/);
+ assert.match(html,/if\(stableJson\(\{records,meta:settings\?\.payload\}\)!==plan\.remoteFingerprint\)/);
+});

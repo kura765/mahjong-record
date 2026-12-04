@@ -1730,3 +1730,22 @@ test('Official release lock rejects all manual record mutation RPCs while clone 
  assert.doesNotThrow(()=>fns.guardOfficialRoomWrite('mahjong_v3_create_room',{p_title:'example'}));
  assert.match(code,/guardOfficialRoomWrite\(name,args\)/);
 });
+
+test('Final readiness reflects reported device tests and shows official room identity without unlocking sync',()=>{
+ const u=readFileSync(path.join(root,'v3/play-unified-sync-preview.html'),'utf8');
+ assert.match(u,/id="officialRoomIdentity"/);
+ assert.match(u,/読み取り専用のルーム識別情報/);
+ assert.match(u,/official\.owner_id===me\?\.id/);
+ const a=u.slice(u.indexOf('function officialReleaseGateStatus(){'),u.indexOf('function renderOfficialReleaseGate(){'));
+ const gate=vm.runInNewContext(a+'\nofficialReleaseGateStatus()',{
+  OFFICIAL_SYNC_RELEASED:false,OFFICIAL_SYNC_ROOM_ID:''
+ },{timeout:1000});
+ assert.equal(gate.ready,false);
+ assert.equal(gate.locked,true);
+ assert.ok(gate.requirements.some(x=>x.name.includes('読み取り専用点検')&&x.state==='verified'));
+ assert.ok(gate.requirements.some(x=>x.name.includes('初回復元と双方向同期')&&x.state==='verified'));
+ assert.ok(gate.requirements.some(x=>x.name.includes('競合解決')&&x.state==='pending'));
+ assert.ok(gate.requirements.some(x=>x.name.includes('正式公開の明示的な承認')&&x.state==='pending'));
+ assert.match(u,/const OFFICIAL_SYNC_RELEASED=false;/);
+ assert.match(u,/const OFFICIAL_SYNC_ROOM_ID="";/);
+});

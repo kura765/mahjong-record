@@ -1452,3 +1452,21 @@ test('Unified app update and reload keep the unified preview rather than switchi
  assert.match(latest,/const KEY='mahjongV3Trial'/);
  assert.match(production,/const KEY='mahjongPrototypeV1'/);
 });
+
+
+test('Official-room audit uses only read queries and never modifies the 13 records',()=>{
+ const u=readFileSync(path.join(root,'v3/play-unified-sync-preview.html'),'utf8');
+ assert.match(u,/const OFFICIAL_AUDIT_ROOM_TITLE="v3\.0正式運用"/);
+ assert.match(u,/const OFFICIAL_EXPECTED_MATCHES=13/);
+ assert.match(u,/id="officialReadOnlyAudit" class="hidden"/);
+ assert.match(u,/currentRoom\?\.title!==OFFICIAL_AUDIT_ROOM_TITLE/);
+ const section=u.slice(u.indexOf('function officialAuditSummary('),u.indexOf('async function selectRoom('));
+ assert.match(section,/reconstructBackup\(meta,records\)/);
+ assert.match(section,/checkedBackup\(complete\)/);
+ assert.match(section,/matches\.length!==OFFICIAL_EXPECTED_MATCHES/);
+ assert.match(section,/\.select\("match_key,payload,version"\)/);
+ assert.match(section,/\.select\("payload"\)/);
+ assert.doesNotMatch(section,/\.insert\(|\.update\(|\.delete\(|\.upsert\(|\.rpc\(|localStorage\.setItem|commitCloudPull|saveCheckpoint|syncOneCandidate/);
+ assert.match(section,/元バックアップとの内容一致は別途確認が必要です/);
+ assert.match(u,/const autoSyncAllowed=room=>room\?\.title===AUTO_SYNC_TEST_TITLE/);
+});

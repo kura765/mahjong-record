@@ -1167,7 +1167,7 @@ test('Bidirectional auto-sync prototype has safe opt-in scope, pull-first flow a
  assert.match(candidate,/const committed=commitCloudPull\(localStorage,roomId,raw,pull\.merged,pull\.checkpoint\)/);
  assert.ok(candidate.indexOf('const pull=comparePullData(checked,cp,settings.data?.payload,records)')<
   candidate.indexOf('const candidates=buildUpdateCandidates(checked,cp,new Map(records.map'));
- assert.match(candidate,/stopAutoSync\("自動停止："+\(e\.message\|\|String\(e\)\)/);
+ assert.ok(candidate.includes('stopAutoSync("自動停止："+(e.message||String(e))'),"errors must halt automatic syncing");
  assert.match(candidate,/if\(!autoSyncAllowed\(currentRoom\)\)/);
  assert.match(candidate,/localStorage\.getItem\(AUTO_SYNC_PREF\)!=="off"/);
  assert.match(app,/frame\.src='cloud-bidirectional-preview\.html\?embedded=1&_frame='/);

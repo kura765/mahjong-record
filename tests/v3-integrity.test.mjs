@@ -1309,3 +1309,22 @@ test('Unified sync status uses explicit states and only timestamps a fully verif
  assert.match(html,/const AUTO_SYNC_TEST_TITLE="V3_PCスマホ同期_専用テスト"/);
  assert.doesNotMatch(production,/lastSyncConfirmed/);
 });
+
+
+test('Unified conflict comparison remains read only and retains guarded resolution',()=>{
+ const html=readFileSync(path.join(root,'v3/play-unified-sync-preview.html'),'utf8');
+ assert.match(html,/id="conflictReview" class="hidden"/);
+ assert.match(html,/function compareConflictVersions\(local,checkpoint,cloudRecords\)/);
+ assert.match(html,/function renderConflictReview\(roomId,conflicts\)/);
+ assert.match(html,/async function refreshConflictReview\(\)/);
+ assert.match(html,/renderConflictReview\(roomId,compareConflictVersions\(checked,cp,records\)\)/);
+ assert.match(html,/if\(!autoSyncAllowed\(currentRoom\)\)throw Error\("テスト専用ルーム以外/);
+ assert.match(html,/if\(currentRoom\?\.id!==roomId\|\|localStorage\.getItem\("mahjongV3Trial"\)!==raw\)/);
+ assert.match(html,/card\.append\(p\)/);
+ assert.match(html,/プレイヤー・ルール設定が異なります/);
+ assert.match(html,/比較するだけでは端末|表示するだけでは端末/);
+ const comparator=html.slice(html.indexOf('function compareConflictVersions('),html.indexOf('function renderConflictReview('));
+ assert.doesNotMatch(comparator,/localStorage\.setItem|sb\.rpc|commitCloudPull|syncOneCandidate/);
+ assert.match(html,/if\(committed\.wroteData\)window\.dispatchEvent\(new Event\("mahjong-v3-integrated-cloud-pull"\)\)/);
+ assert.doesNotMatch(html,/ルーム選択後に「同期する」を押してください/);
+});

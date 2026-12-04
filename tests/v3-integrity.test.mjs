@@ -1746,6 +1746,8 @@ test('Final readiness reflects reported device tests and shows official room ide
  assert.equal(gate.ready,false);
  assert.equal(gate.locked,true);
  assert.ok(gate.requirements.some(x=>x.name.includes('読み取り専用点検')&&x.state==='verified'));
+ assert.ok(gate.requirements.some(x=>x.name.includes('全件照合')&&x.state==='verified'&&x.description.includes('106局')));
+ assert.ok(gate.requirements.some(x=>x.name.includes('切替直前の端末同期基準')&&x.state==='pending'));
  assert.ok(gate.requirements.some(x=>x.name.includes('初回復元と双方向同期')&&x.state==='verified'));
  assert.ok(gate.requirements.some(x=>x.name.includes('競合解決')&&x.state==='skipped'));
  assert.ok(gate.requirements.some(x=>x.name.includes('正式公開の明示的な承認')&&x.state==='pending'));

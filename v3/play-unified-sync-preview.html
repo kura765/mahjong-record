@@ -3059,12 +3059,12 @@ function officialAuditSummary(meta,records){
 }
 function officialReleaseGateStatus(){
  const requirements=[
-  {name:"正式ルームの元JSONとの一致",state:"verified",description:"ユーザー確認済み（公開直前に再点検）"},
+  {name:"正式ルームと移行用JSONの全件照合",state:"verified",description:"2026-12-05にSupabaseを直接照合：13半荘・106局・設定・履歴が完全一致（切替時に変化確認）"},
   {name:"対局・成績・Excel・通常同期の動作",state:"verified",description:"PC・スマホの総合テスト報告済み"},
   {name:"13半荘の読み取り専用点検",state:"verified",description:"実機で形式と件数を確認済み"},
   {name:"複製ルームでの初回復元と双方向同期",state:"verified",description:"PC・スマホで13半荘の初回復元と6項目の通常同期を確認済み"},
   {name:"競合解決・復旧の実機再検証",state:"skipped",description:"以前の実機競合確認・自動テストを根拠に追加試験を省略（残余リスクを記録）"},
-  {name:"両端末とクラウドの最新バックアップ・再照合",state:"pending",description:"3ファイルのバックアップ取得済み。公開直前の再照合のみ必要"},
+  {name:"切替直前の端末同期基準・新規変更の再確認",state:"pending",description:"保存済み元JSONと正式クラウドは直接一致確認済み。両端末の現時点の試験入力・同期基準、切替直前の変更有無は別途確認"},
   {name:"正式運用ルームのID・同期基準・初回同期の検証",state:"pending",description:"正式ルームへの書き込みは未実施"},
   {name:"正式公開の明示的な承認",state:"pending",description:"未承認"}
  ];

@@ -90,7 +90,9 @@ const AUTO_SYNC_PREF="mahjongV3BidirectionalAutoPreviewPref";
 const AUTO_SYNC_ROOM="mahjongV3BidirectionalAutoPreviewRoom";
 const AUTO_SYNC_TEST_TITLE="V3_PCスマホ同期_専用テスト";
 const autoSyncDesired=()=>localStorage.getItem(AUTO_SYNC_PREF)!=="off";
-new MutationObserver(()=>{$("autoSyncTopStatus").textContent=$("autoSyncStatus").textContent;}).observe($("autoSyncStatus"),{childList:true,subtree:true,characterData:true});
+const refreshTopAutoSyncStatus=()=>{$("autoSyncTopStatus").textContent=$("autoSyncStatus").textContent;};
+refreshTopAutoSyncStatus();
+new MutationObserver(refreshTopAutoSyncStatus).observe($("autoSyncStatus"),{childList:true,subtree:true,characterData:true});
 const autoSyncAllowed=room=>room?.title===AUTO_SYNC_TEST_TITLE;
 const PROJECT_DEFAULT_URL="https://slwqyxkpruclsxiawvlu.supabase.co";
 const PROJECT_PUBLISHABLE_KEY="sb_publishable_El_tXWOUqeWlDXlHfgrFBA_TP4fwFii";
@@ -323,7 +325,11 @@ async function selectRoom(id){
  currentRoom=rooms.find(r=>r.id===id)||null;pullPlan=null;$("pullReview").classList.add("hidden");$("pullBackupConfirmed").checked=false;preparedImport=null;updateCandidates=[];$("updateReview").classList.add("hidden");$("importReview").classList.add("hidden");$("roomDetails").classList.toggle("hidden",!currentRoom);
  setOverview("unknown","同期状況：未確認","「同期状況を確認」で最新の状態を読み取ります。");
  invalidateGuide("ルーム選択後に「同期する」を押してください。");
- if(!currentRoom){snapshots=[];roomMeta=null;preparedImport=null;$("importReview").classList.add("hidden");return;}
+ if(!currentRoom){
+  snapshots=[];roomMeta=null;preparedImport=null;$("importReview").classList.add("hidden");
+  $("autoSyncStatus").textContent=me?"ルーム未選択：専用テストルームを選択してください。":"未ログイン：接続・ログインを確認してください。";
+  return;
+ }
  const owner=currentRoom.owner_id===me.id;
  $("syncGuide").classList.toggle("hidden",!owner);
  $("advancedSync").classList.toggle("hidden",!owner);
@@ -346,6 +352,12 @@ async function selectRoom(id){
   try{startAutoSync();queueMicrotask(()=>checkAutoSync());}catch(e){$("autoSyncStatus").textContent="同期準備待ち："+e.message;}
  }else if(!autoSyncAllowed(currentRoom)){
   $("autoSyncStatus").textContent="保護中：この試験版は専用テストルーム以外には自動で書き込みません。";
+ }else if(!owner){
+  $("autoSyncStatus").textContent="閲覧専用：このアカウントでは自動同期を実行できません。";
+ }else if(!autoSyncDesired()){
+  $("autoSyncStatus").textContent="自動同期OFF：前回停止した状態を保持しています。復旧後、下の「自動同期をオンにする」を押してください。";
+ }else if(autoSyncBusy){
+  $("autoSyncStatus").textContent="同期を確認中です。";
  }
  $("matches").replaceChildren(...(snapshots.length?snapshots.map(s=>{const li=document.createElement("li");li.textContent=s.match_key+"（v"+s.version+"）";return li;}):[(()=>{const li=document.createElement("li");li.textContent="まだ記録がありません。";return li;})()]));
 }

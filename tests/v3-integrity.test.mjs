@@ -1278,7 +1278,7 @@ test('Unified sync utilities are directly visible without redundant disclosures'
  assert.match(html,/<a href="import-preview.html">ローカル統合プレビュー<\/a>/);
  assert.doesNotMatch(html,/<summary>手動で同期状態を確認する<\/summary>/);
  assert.doesNotMatch(html,/<summary>バックアップの検査・統合（高度な操作）<\/summary>/);
- assert.match(html,/const pull=comparePullData\(checked,cp,settings\.data\?\.payload,records\)/);
+ assert.match(html,/pull=comparePullData\(checked,cp,settings\.data\?\.payload,records\)/);
 });
 
 

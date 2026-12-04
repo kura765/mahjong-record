@@ -1132,3 +1132,24 @@ test('Migration scope: two void test matches can be excluded without modifying t
  const result=reviewImportDestination(scoped,null,[],'JSONファイル：new-clean-candidate.json');
  assert.equal(result.additional,10);
 });
+
+
+test('Sync UX-only preview preserves all existing cloud behavior and element IDs',()=>{
+ const stableCloud=readFileSync(path.join(root,'v3/cloud.html'),'utf8');
+ const uxCloud=readFileSync(path.join(root,'v3/cloud-sync-ux-preview.html'),'utf8');
+ const cloudModule=x=>x.split('<script type="module">')[1]?.split('</script>')[0];
+ assert.equal(cloudModule(uxCloud),cloudModule(stableCloud),'cloud event handlers must remain unchanged');
+ const ids=x=>Array.from(x.matchAll(/\bid="([^"]+)"/g),m=>m[1]).sort();
+ assert.deepEqual(ids(uxCloud),ids(stableCloud),'every original UI element ID must remain present');
+ for(const label of [
+  'いつもの同期','変更を確認する（送受信）',
+  'その他の操作（バックアップ・初期設定・復旧）',
+  '初回復元・競合時の復旧（注意して操作）',
+  '自動送信（上級者向け・通常はオフ）'
+ ])assert.ok(uxCloud.includes(label),label);
+ const play=readFileSync(path.join(root,'v3/play-sync-ux-preview.html'),'utf8');
+ assert.match(play,/frame\.src='cloud-sync-ux-preview\.html\?embedded=1&_frame='/);
+ assert.match(play,/href="cloud-sync-ux-preview\.html"/);
+ assert.equal(play.includes("const KEY='mahjongV3Trial'"),true);
+ assert.equal(production.includes("cloud-sync-ux-preview.html"),false);
+});

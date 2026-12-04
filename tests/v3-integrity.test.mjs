@@ -1509,8 +1509,7 @@ test('Official JSON comparison is read only and detects exact item and metadata 
  assert.equal(oldPlayer.matching,true);
  assert.equal(oldPlayer.metaSame,true);
  assert.equal(oldPlayer.restoredDeletedPlayers,1);
- const extraActive=compare(b,{...meta,playerRegistry:[...meta.playerRegistry,{id:'new-player',name:'New',deleted:false}]},remote);
- assert.equal(extraActive.matching,false);
+ assert.throws(()=>compare(b,{...meta,playerRegistry:[...meta.playerRegistry,{id:'new-player',name:'New',deleted:false}]},remote),/プレイヤー一覧と登録表に不整合/);
  const settingsDiff=compare(b,{...meta,ruleFormats:[{name:'changed'}]},remote);
  assert.equal(settingsDiff.matching,false);
  assert.equal(settingsDiff.metaSame,false);
@@ -1752,7 +1751,7 @@ test('Final readiness reflects reported device tests and shows official room ide
  assert.equal(gate.ready,false);
  assert.equal(gate.locked,true);
  assert.ok(gate.requirements.some(x=>x.name.includes('読み取り専用点検')&&x.state==='verified'));
- assert.ok(gate.requirements.some(x=>x.name.includes('全件照合')&&x.state==='verified'&&x.description.includes('106局')));
+ assert.ok(gate.requirements.some(x=>x.name.includes('全件照合')&&x.state==='verified'&&x.description.includes('147局')));
  assert.ok(gate.requirements.some(x=>x.name.includes('切替直前の端末同期基準')&&x.state==='pending'));
  assert.ok(gate.requirements.some(x=>x.name.includes('初回復元と双方向同期')&&x.state==='verified'));
  assert.ok(gate.requirements.some(x=>x.name.includes('競合解決')&&x.state==='skipped'));

@@ -1238,7 +1238,7 @@ test('Unified sync tab has no embedded website and preserves guarded cloud UI',(
  const ids=x=>new Set([...x.matchAll(/\bid="([^"]+)"/g)].map(x=>x[1]));
  const newIds=ids(unified);
  for(const id of ids(cloud))assert.ok(newIds.has(id),'missing cloud element: '+id);
- for(const id of ids(parityPreview))assert.ok(newIds.has(id),'missing app element: '+id);
+ for(const id of ids(parityPreview))if(!['cloudFrame','cloudFrameNote'].includes(id))assert.ok(newIds.has(id),'missing app element: '+id);
  assert.doesNotMatch(unified,/<iframe\b/i);
  assert.doesNotMatch(unified,/function reloadCloudFrame\(/);
  assert.match(unified,/id="sync"[^>]*>[\s\S]*?<div class="sync-native">/);

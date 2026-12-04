@@ -1292,3 +1292,20 @@ test('Unified manual cloud pull refreshes in-memory data after validated commit'
  assert.match(handler,/if\(committed\.wroteData\)window\.dispatchEvent\(new Event\("mahjong-v3-integrated-cloud-pull"\)\)/);
  assert.match(html,/window\.addEventListener\('mahjong-v3-integrated-cloud-pull'/);
 });
+
+
+test('Unified sync status uses explicit states and only timestamps a fully verified round',()=>{
+ const html=readFileSync(path.join(root,'v3/play-unified-sync-preview.html'),'utf8');
+ const states=['connecting','checking','synced','pending','offline','retry','conflict','paused','disconnected'];
+ for(const state of states)assert.match(html,new RegExp(state+':"'));
+ assert.match(html,/id="lastSyncConfirmed"/);
+ assert.match(html,/data-sync-state/);
+ assert.match(html,/setSyncDisplayState\("synced",true\)/);
+ assert.match(html,/if\(!candidates\.length\)\{[\s\S]*?setSyncDisplayState\("synced",true\)/);
+ assert.match(html,/window\.addEventListener\("offline",[\s\S]*?setSyncDisplayState\("offline"\)/);
+ assert.match(html,/window\.addEventListener\("mahjong-v3-local-saved",[\s\S]*?setSyncDisplayState\("pending"\)/);
+ assert.match(html,/setSyncDisplayState\(navigator\.onLine\?"retry":"offline"\)/);
+ assert.match(html,/setSyncDisplayState\("conflict"\)/);
+ assert.match(html,/const AUTO_SYNC_TEST_TITLE="V3_PCスマホ同期_専用テスト"/);
+ assert.doesNotMatch(production,/lastSyncConfirmed/);
+});

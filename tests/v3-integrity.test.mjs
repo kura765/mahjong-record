@@ -1355,3 +1355,12 @@ test('Conflict inspection is reachable after a reload while automatic sync stays
  assert.match(html,/\$\("openConflictReview"\)\.onclick=async\(\)=>\{try\{await refreshConflictReview\(\)/);
  assert.match(html,/if\(!autoSyncAllowed\(currentRoom\)\)throw Error\("テスト専用ルーム以外の競合/);
 });
+
+
+test('Conflict actions explain disabled state when no concurrent changes are found',()=>{
+ const html=readFileSync(path.join(root,'v3/play-unified-sync-preview.html'),'utf8');
+ assert.match(html,/\$\("conflictKeepDevice"\)\.disabled=!conflicts\.length/);
+ assert.match(html,/\$\("conflictPreferCloud"\)\.disabled=!conflicts\.length/);
+ assert.match(html,/競合が0件のため、下の2つの操作は使用できません/);
+ assert.match(html,/競合は0件です。設定変更・IDの不整合など/);
+});

@@ -11,7 +11,7 @@ const room={id:'06fc2370-dc48-4619-89b3-4c593851231e',title:'v3.0正式運用',o
 const registry=['a','b','c','d'].map((id,i)=>({id,name:'ABCD'[i],deleted:false}));
 const meta={players:['A','B','C','D'],playerRegistry:registry,rules:null,ruleFormats:[],selectedRuleFormat:null,excludedStatsMatches:{}};
 const mk=i=>({id:'fake-'+i,names:['A','B','C','D'],playerIds:['a','b','c','d'],points:[25000,25000,25000,25000],hands:[],title:'架空記録'+i});
-const rows=Array.from({length:13},(_,i)=>({match_key:'completed:fake-'+i,payload:{kind:'completed',match:mk(i)},version:1}));
+const rows=Array.from({length:18},(_,i)=>({match_key:'completed:fake-'+i,payload:{kind:'completed',match:mk(i)},version:1}));
 const source=`
 const room=${JSON.stringify(room)};
 const meta=${JSON.stringify(meta)};
@@ -73,7 +73,7 @@ try{
  assert.equal(readOnly.stageTitle,true);
  assert.equal(readOnly.disabled,true);
  await page.evaluate(data=>localStorage.setItem('mahjongV3Trial',JSON.stringify(data)),
-  {...meta,matches:[...rows.map(x=>x.payload.match),mk(13)],suspendedMatches:[],active:null});
+  {...meta,matches:[...rows.map(x=>x.payload.match),mk(18)],suspendedMatches:[],active:null});
  await page.locator('button[data-page="sync"]').click();
  await page.locator('#rooms').selectOption(room.id);
  await page.locator('#runOfficialCutoverPlan').click();
@@ -89,15 +89,15 @@ try{
   }
  });
  assert.match(check.status,/準備条件は確認/);
- assert.match(check.report,/正式クラウド：13半荘/);
- assert.match(check.report,/検証端末：14半荘/);
+ assert.match(check.report,/正式クラウド：18半荘/);
+ assert.match(check.report,/検証端末：19半荘/);
  assert.match(check.report,/端末のみ：1/);
  assert.match(check.report,/変更：0件/);
  assert.equal(check.official,null);
- assert.equal(check.trial,14);
+ assert.equal(check.trial,19);
  assert.equal(check.setupDisabled,true);
  assert.deepEqual(errors,[]);
- console.log('PASS: staging is locked; 14 fictional local matches remain separate from 13 mock cloud matches');
+ console.log('PASS: staging is locked; 19 fictional local matches remain separate from 18 mock cloud matches');
 
  // Run the not-yet-published public HTML entirely in an ephemeral HTTP response.
  // Neither GitHub's root index.html nor any live Supabase room is ever modified.
@@ -120,7 +120,7 @@ try{
  assert.equal(before.official,null);
  assert.notEqual(before.auto,'on','production starts with auto sync OFF');
  await publicPage.evaluate(data=>localStorage.setItem('mahjongV3Trial',JSON.stringify(data)),
-  {...meta,matches:[...rows.map(x=>x.payload.match),mk(13)],suspendedMatches:[],active:null});
+  {...meta,matches:[...rows.map(x=>x.payload.match),mk(18)],suspendedMatches:[],active:null});
  await publicPage.locator('button[data-page="sync"]').click();
  await publicPage.locator('#rooms').selectOption(room.id);
  assert.equal(await publicPage.locator('#bootstrapOfficialDevice').isEnabled(),true);
@@ -129,7 +129,7 @@ try{
  await publicPage.waitForFunction(()=>{
   const raw=localStorage.getItem('mahjongV3Official');
   const checkpoint=localStorage.getItem('mahjongV3OfficialCloudCheckpoint:06fc2370-dc48-4619-89b3-4c593851231e');
-  return !!raw&&!!checkpoint&&JSON.parse(raw).matches?.length===13;
+  return !!raw&&!!checkpoint&&JSON.parse(raw).matches?.length===18;
  },{timeout:15000});
  const launched=await publicPage.evaluate(()=>{
   const official=JSON.parse(localStorage.getItem('mahjongV3Official'));
@@ -139,13 +139,13 @@ try{
    auto:localStorage.getItem('mahjongV3OfficialAutoSyncPref'),
    recoveryJournal:localStorage.getItem('mahjongV3OfficialCloudPullJournal')};
  });
- assert.equal(launched.num,13);
- assert.equal(launched.trial,14);
- assert.equal(launched.checkpointCount,13);
+ assert.equal(launched.num,18);
+ assert.equal(launched.trial,19);
+ assert.equal(launched.checkpointCount,18);
  assert.equal(launched.auto,'off');
  assert.equal(launched.recoveryJournal,null);
  assert.deepEqual(publicErrors,[]);
- console.log('PASS: in-memory approved candidate bootstraps only fictional official 13; separate trial 14 untouched; auto-sync off');
+ console.log('PASS: in-memory approved candidate bootstraps only fictional official 18; separate trial 19 untouched; auto-sync off');
 }finally{
  if(browser)await browser.close();
  await new Promise(resolve=>server.close(resolve));

@@ -1268,3 +1268,15 @@ test('Unified preview compiles its embedded classic and module scripts and expos
  assert.match(unified,/const refreshTopAutoSyncStatus=/);
  assert.match(unified,/const AUTO_SYNC_TEST_TITLE="V3_PCスマホ同期_専用テスト"/);
 });
+
+
+test('Unified sync utilities are directly visible without redundant disclosures',()=>{
+ const html=readFileSync(path.join(root,'v3/play-unified-sync-preview.html'),'utf8');
+ assert.match(html,/<div class="sync-direct-action"><button id="guideSync"[^>]*>同期状況を手動で確認<\/button>/);
+ assert.match(html,/<div class="sync-utility-links"><h3>バックアップの検査・統合<\/h3>/);
+ assert.match(html,/<a href="migration-check.html">移行前チェック<\/a>/);
+ assert.match(html,/<a href="import-preview.html">ローカル統合プレビュー<\/a>/);
+ assert.doesNotMatch(html,/<summary>手動で同期状態を確認する<\/summary>/);
+ assert.doesNotMatch(html,/<summary>バックアップの検査・統合（高度な操作）<\/summary>/);
+ assert.match(html,/const pull=comparePullData\(checked,cp,settings\.data\?\.payload,records\)/);
+});

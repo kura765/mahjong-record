@@ -2929,6 +2929,8 @@ function guardOfficialRoomWrite(name,args){
   throw Error("保存先ルームを確認できません。再選択してください。");
  if((target.id===OFFICIAL_AUDIT_ROOM_ID||target.title===OFFICIAL_AUDIT_ROOM_TITLE)&&!officialSyncAllowed(target))
   throw Error("正式運用ルームへの書き込みは禁止されています。最終承認後に安全確認を行ってください。");
+ if(target.id===OFFICIAL_AUDIT_ROOM_ID&&name==="mahjong_v3_import_matches")
+  throw Error("正式運用ルームへの一括バックアップ取り込みは禁止されています。");
 }
 async function rpc(name,args){
  if(OFFICIAL_STAGE_READ_ONLY)throw Error("公開準備専用ページではクラウドへの書き込みが禁止されています。");
@@ -3288,7 +3290,8 @@ $("bootstrapOfficialDevice").onclick=async()=>{
    return {room,userId:me.id,cloudRows:matches.data||[],cloudMeta:settings.data?.payload,
     officialRaw:localStorage.getItem("mahjongV3Official"),
     officialCheckpointRaw:localStorage.getItem(checkpointKey(room.id)),
-    journalRaw:localStorage.getItem(CLOUD_PULL_JOURNAL)};
+    journalRaw:localStorage.getItem(CLOUD_PULL_JOURNAL),
+    allowGrowingOfficialRecords:OFFICIAL_SYNC_RELEASED};
   };
   const first=await fetchOfficial(),plan=buildOfficialBootstrapPlan(first);
   const refreshed=await fetchOfficial();

@@ -54,7 +54,8 @@ function validateCloudRecords(rows,meta){
  return byKey;
 }
 export function assessOfficialCutover({
- room,userId,cloudMeta,cloudRows,trialRaw=null,officialRaw=null,trialOfficialCheckpointRaw=null
+ room,userId,cloudMeta,cloudRows,trialRaw=null,officialRaw=null,trialOfficialCheckpointRaw=null,
+ allowGrowingOfficialRecords=false
 }={}){
  const target=OFFICIAL_CUTOVER_TARGET;
  const messages=[],issues=[];
@@ -67,8 +68,11 @@ export function assessOfficialCutover({
   catch(e){issues.push(e.message);}
  }
  const cloudCount=remote?.size??null;
- if(remote&&cloudCount!==target.baselineMatches)
-  issues.push("正式クラウドが前回照合時の"+target.baselineMatches+"半荘から変化しました。最新版で再照合してください");
+ if(remote&&(allowGrowingOfficialRecords
+  ?cloudCount<target.baselineMatches:cloudCount!==target.baselineMatches))
+  issues.push(allowGrowingOfficialRecords
+   ?"正式クラウドの半荘が移行基準の"+target.baselineMatches+"件未満です。削除や欠損を確認してください"
+   :"正式クラウドが前回照合時の"+target.baselineMatches+"半荘から変化しました。最新版で再照合してください");
  let trial={state:"empty",count:0,missing:0,extra:0,changed:0,metadataSame:null};
  if(trialRaw!==null){
   try{

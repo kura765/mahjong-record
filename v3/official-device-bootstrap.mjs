@@ -6,12 +6,13 @@ const stable=x=>JSON.stringify(x,(_,v)=>validObj(v)
 // Prepare a cloud-only snapshot and exact per-record version baseline.
 // Pure: neither a browser storage API nor a Supabase client is accepted.
 export function buildOfficialBootstrapPlan({
- room,userId,cloudMeta,cloudRows,officialRaw=null,officialCheckpointRaw=null,journalRaw=null
+ room,userId,cloudMeta,cloudRows,officialRaw=null,officialCheckpointRaw=null,journalRaw=null,
+ allowGrowingOfficialRecords=false
 }={}){
  if(journalRaw!==null)throw Error("前回の端末取り込み復旧情報が残っています");
  const report=assessOfficialCutover({
   room,userId,cloudMeta,cloudRows,
-  officialRaw,trialOfficialCheckpointRaw:officialCheckpointRaw
+  officialRaw,trialOfficialCheckpointRaw:officialCheckpointRaw,allowGrowingOfficialRecords
  });
  if(!report.safeToStage)throw Error(report.issues.join("／")||"正式同期の準備条件を満たしていません");
  const data=copy(cloudMeta),items={};

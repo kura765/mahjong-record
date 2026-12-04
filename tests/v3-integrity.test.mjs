@@ -1553,3 +1553,109 @@ test('Official automatic sync is hard locked while read-only device preflight di
  assert.match(mismatch.warnings.join(' '),/一致しません/);
  assert.match(u,/id="runOfficialSyncPreflight"/);
 });
+
+
+test('Isolated 13-match clone: two devices sync changes without touching the original snapshot',()=>{
+ const u=readFileSync(path.join(root,'v3/play-unified-sync-preview.html'),'utf8');
+ const start=u.indexOf('function comparePullData('),end=u.indexOf('function invalidatePull(',start);
+ assert.ok(start>=0&&end>start);
+ const merge=vm.runInNewContext(stableCode+validateCode+restoreCode+u.slice(start,end)+
+  '\ncomparePullData',mocks,{timeout:1000});
+ const originals=Array.from({length:13},(_,i)=>record(i===11?'suspended':'completed','clone-only-'+i,i+1));
+ const base=fixture({
+  completed:originals.filter(x=>x.payload.kind==='completed').map(x=>structuredClone(x.payload.match)),
+  suspended:originals.filter(x=>x.payload.kind==='suspended').map(x=>structuredClone(x.payload.match))
+ });
+ const untouchedOriginal=structuredClone(base);
+ const server=originals.map(x=>structuredClone(snapshot(x,1)));
+ const cp={schema:1,roomId:'room1',meta:structuredClone(meta),items:{}};
+ for(const x of originals)cp.items[x.key]={version:1,payload:structuredClone(x.payload)};
+ const pc=structuredClone(base),phone=structuredClone(base);
+ const onlyPc=pc.matches.find(m=>m.id==='clone-only-3');
+ onlyPc.hands.push({round:123,who:'pc'});
+ const edited=checkedBackup(pc).items.find(x=>x.key==='completed:clone-only-3');
+ const target=server.find(x=>x.match_key===edited.key);
+ target.payload=structuredClone(edited.payload);target.version=2;
+ const incoming=merge(checkedBackup(phone),cp,meta,server);
+ assert.equal(incoming.pulled,1);
+ assert.equal(incoming.merged.matches.length,12);
+ assert.equal(incoming.merged.suspendedMatches.length,1);
+ assert.equal(incoming.merged.matches.find(m=>m.id==='clone-only-3').hands.length,5);
+ assert.deepEqual(JSON.parse(JSON.stringify(untouchedOriginal)),base);
+ const roundtrip=merge(checkedBackup(incoming.merged),incoming.checkpoint,meta,server);
+ assert.equal(roundtrip.pulled,0);
+ assert.equal(roundtrip.conflictsResolved,0);
+ assert.equal(roundtrip.merged.matches.length,12);
+ for(const original of originals.filter(x=>x.key!=='completed:clone-only-3')){
+  const actual=checkedBackup(roundtrip.merged).items.find(x=>x.key===original.key);
+  assert.equal(stableJson(actual.payload),stableJson(original.payload),'unrelated history must remain identical: '+original.key);
+ }
+});
+test('Isolated 13-match clone: conflicting edits stop automatically; opt-in cloud choice preserves the other twelve',()=>{
+ const u=readFileSync(path.join(root,'v3/play-unified-sync-preview.html'),'utf8');
+ const start=u.indexOf('function comparePullData('),end=u.indexOf('function invalidatePull(',start);
+ const merge=vm.runInNewContext(stableCode+validateCode+restoreCode+u.slice(start,end)+
+  '\ncomparePullData',mocks,{timeout:1000});
+ const original=Array.from({length:13},(_,i)=>record('completed','clone-conflict-'+i,i+1));
+ const cp={schema:1,roomId:'room1',meta:structuredClone(meta),items:{}};
+ for(const item of original)cp.items[item.key]={version:1,payload:structuredClone(item.payload)};
+ const local=structuredClone(original);
+ local[0].payload.match.hands.push({round:101,who:'phone'});
+ const server=original.map(x=>structuredClone(snapshot(x,1)));
+ server[0].payload.match.hands.push({round:202,who:'pc'});
+ server[0].version=2;
+ rejects(()=>merge(checked(local),cp,meta,server),/両方で変更された半荘/);
+ const chosen=merge(checked(local),cp,meta,server,true);
+ assert.equal(chosen.conflictsResolved,1);
+ assert.equal(chosen.merged.matches.length,13);
+ assert.deepEqual(JSON.parse(JSON.stringify(chosen.merged.matches.find(m=>m.id==='clone-conflict-0'))),server[0].payload.match);
+ for(let i=1;i<13;i++){
+  const item=chosen.merged.matches.find(m=>m.id==='clone-conflict-'+i);
+  assert.equal(stableJson(item),stableJson(original[i].payload.match),'unrelated clone data overwritten');
+ }
+ assert.equal(local[0].payload.match.hands.at(-1).who,'phone','local source backup remains untouched');
+});
+test('Isolated 13-match clone: interrupted local commit is rolled back safely after reload',()=>{
+ const u=readFileSync(path.join(root,'v3/play-unified-sync-preview.html'),'utf8');
+ const start=u.indexOf('function commitCloudPull('),end=u.indexOf('$("applyPull").onclick=',start);
+ assert.ok(start>=0&&end>start);
+ const cpKey='mahjongV3TrialCloudCheckpoint:room1';
+ const journalKey='mahjongV3TrialCloudPullJournal';
+ const copy=fixture({completed:Array.from({length:13},(_,i)=>freshMatch('rollback-'+i,i+1))});
+ const oldRaw=JSON.stringify(copy);
+ const cp={schema:1,roomId:'room1',meta:structuredClone(meta),items:{}};
+ const prev=JSON.stringify(cp);
+ const state=new Map([['mahjongV3Trial',oldRaw],[cpKey,prev]]);
+ const storage={
+  getItem:key=>state.has(key)?state.get(key):null,
+  setItem:(key,val)=>state.set(key,val),
+  removeItem:key=>state.delete(key)
+ };
+ const next=structuredClone(copy);
+ next.matches[2].hands.push({round:33});
+ const nextCp=structuredClone(cp);
+ nextCp.items['completed:rollback-2']={version:2,payload:{kind:'completed',match:next.matches[2]}};
+ const newData=JSON.stringify(next),newCheckpoint=JSON.stringify(nextCp);
+ // Simulate browser process exit between the data write and checkpoint write.
+ state.set('mahjongV3Trial',newData);
+ state.set(journalKey,JSON.stringify({schema:1,roomId:'room1',oldData:oldRaw,oldCheckpoint:prev,newData,newCheckpoint}));
+ const recoverStart=u.indexOf('function recoverInterruptedPullOnStartup(){'),recoverEnd=u.indexOf('function load(){',recoverStart);
+ assert.ok(recoverStart>=0&&recoverEnd>recoverStart);
+ const recover=vm.runInNewContext('const KEY="mahjongV3Trial",CLOUD_PULL_JOURNAL="mahjongV3TrialCloudPullJournal";\n'+
+  u.slice(recoverStart,recoverEnd)+'\nrecoverInterruptedPullOnStartup',{localStorage:storage},{timeout:1000});
+ assert.equal(recover(),null);
+ assert.equal(storage.getItem('mahjongV3Trial'),oldRaw);
+ assert.equal(storage.getItem(cpKey),prev);
+ assert.equal(storage.getItem(journalKey),null);
+ // A fully committed write with a stale journal is preserved rather than reverted.
+ state.set('mahjongV3Trial',newData);
+ state.set(cpKey,newCheckpoint);
+ state.set(journalKey,JSON.stringify({schema:1,roomId:'room1',oldData:oldRaw,oldCheckpoint:prev,newData,newCheckpoint}));
+ assert.equal(recover(),null);
+ assert.equal(storage.getItem('mahjongV3Trial'),newData);
+ assert.equal(storage.getItem(cpKey),newCheckpoint);
+ assert.equal(storage.getItem(journalKey),null);
+ // Re-run on already recovered values: no changes.
+ assert.equal(recover(),null);
+ assert.equal(storage.getItem('mahjongV3Trial'),newData);
+});

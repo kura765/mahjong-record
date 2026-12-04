@@ -2905,7 +2905,22 @@ $("setPassword").onclick=async()=>{
  }catch(e){err(e);}finally{btn.disabled=false;$("newPassword").value="";$("confirmPassword").value="";}
 };
 $("logout").onclick=async()=>{try{stopAutoSync("ログアウトしたため停止しました。");const {error}=await sb.auth.signOut();if(error)throw error;me=null;await setSession();notice("ログアウトしました。");}catch(e){err(e);}};
-async function rpc(name,args){const {data,error}=await sb.rpc(name,args);if(error)throw error;return data;}
+const OFFICIAL_WRITE_RPCS=new Set(["mahjong_v3_transition_match","mahjong_v3_save_match","mahjong_v3_import_matches"]);
+function guardOfficialRoomWrite(name,args){
+ if(!OFFICIAL_WRITE_RPCS.has(name))return;
+ const targetId=args?.p_room_id;
+ const target=rooms.find(room=>room.id===targetId);
+ if(!target||!targetId||currentRoom?.id!==targetId)
+  throw Error("保存先ルームを確認できません。再選択してください。");
+ if(target.title===OFFICIAL_AUDIT_ROOM_TITLE&&!officialSyncAllowed(target))
+  throw Error("正式運用ルームへの書き込みは禁止されています。最終承認後に安全確認を行ってください。");
+}
+async function rpc(name,args){
+ guardOfficialRoomWrite(name,args);
+ const {data,error}=await sb.rpc(name,args);
+ if(error)throw error;
+ return data;
+}
 $("create").onclick=async()=>{try{const id=await rpc("mahjong_v3_create_room",{p_title:$("title").value.trim()});$("title").value="";await refreshRooms(id);notice("非公開ルームを作成しました。","ok");}catch(e){err(e);}};
 $("join").onclick=async()=>{try{const token=getInvite();if(!token)throw Error("有効な招待トークンがありません。");const room=await rpc("mahjong_v3_accept_invite",{p_token:token});clearInvite();pending();await refreshRooms(room);notice("ルームに参加しました（閲覧専用）。","ok");}catch(e){err(e);}};
 async function refreshRooms(chosen=null){

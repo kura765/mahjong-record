@@ -1251,3 +1251,20 @@ test('Unified sync tab has no embedded website and preserves guarded cloud UI',(
  assert.match(unified,/クラウド全体のバックアップを保存/);
  assert.doesNotMatch(production,/mahjong-v3-integrated-cloud-pull/);
 });
+
+
+test('Unified preview compiles its embedded classic and module scripts and exposes backup actions',()=>{
+ const unified=readFileSync(path.join(root,'v3/play-unified-sync-preview.html'),'utf8');
+ const scripts=[...unified.matchAll(/<script(?:\s+type="([^"]+)")?>([\s\S]*?)<\/script>/g)];
+ assert.ok(scripts.length>=2,'both app and cloud scripts must exist');
+ for(const [,type,source] of scripts){
+  // Syntax-only validation: module imports are not executed in the test runner.
+  const code=type==='module'?source.replace(/^import\s+\{[^}]+\}\s+from\s+[^;]+;/m,''):source;
+  assert.doesNotThrow(()=>new vm.Script(code));
+ }
+ assert.match(unified,/id="cloudBackupSettings"/);
+ assert.match(unified,/function exportCloudBackupFromSettings\(/);
+ assert.match(unified,/id="globalCloudStatus"/);
+ assert.match(unified,/const refreshTopAutoSyncStatus=/);
+ assert.match(unified,/const AUTO_SYNC_TEST_TITLE="V3_PCスマホ同期_専用テスト"/);
+});

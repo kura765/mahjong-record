@@ -1404,3 +1404,19 @@ test('Unified recovery: cloud choice preserves all unrelated matches, registry, 
  assert.equal(plan.checkpoint.items['completed:untouched'].version,1);
  assert.equal(plan.checkpoint.items['completed:remote-only'].version,1);
 });
+
+
+test('Unified sync copy is concise without removing recovery actions or hidden status feedback',()=>{
+ const unified=readFileSync(path.join(root,'v3/play-unified-sync-preview.html'),'utf8');
+ assert.match(unified,/<section class="card hidden" id="dashboard"><h2>共有ルーム<\/h2>/);
+ assert.match(unified,/id="guideStatus" class="hidden"/);
+ assert.match(unified,/\$\("guideStatus"\)\.classList\.remove\("hidden"\)/);
+ assert.match(unified,/classList\.toggle\("hidden",message===/);
+ assert.match(unified,/<summary>自動同期の設定<\/summary>/);
+ assert.doesNotMatch(unified,/<summary>双方向自動同期（試験機能）<\/summary>/);
+ for(const id of ['autoSyncToggle','comparePullCloudWins','restoreInitial','applyPull','scanUpdates','scanLocal','scanTrial','inspectFile','upload','export','conflictKeepDevice','conflictPreferCloud']){
+  assert.match(unified,new RegExp('id="'+id+'"'));
+ }
+ assert.match(unified,/const AUTO_SYNC_TEST_TITLE="V3_PCスマホ同期_専用テスト"/);
+ assert.match(unified,/if\(!autoSyncAllowed\(currentRoom\)\)/);
+});

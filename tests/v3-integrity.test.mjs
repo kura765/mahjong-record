@@ -1280,3 +1280,15 @@ test('Unified sync utilities are directly visible without redundant disclosures'
  assert.doesNotMatch(html,/<summary>バックアップの検査・統合（高度な操作）<\/summary>/);
  assert.match(html,/const pull=comparePullData\(checked,cp,settings\.data\?\.payload,records\)/);
 });
+
+
+test('Unified manual cloud pull refreshes in-memory data after validated commit',()=>{
+ const html=readFileSync(path.join(root,'v3/play-unified-sync-preview.html'),'utf8');
+ const start=html.indexOf('$("applyPull").onclick=async()=>');
+ const end=html.indexOf('function originalMatchId(',start);
+ assert.ok(start>=0&&end>start);
+ const handler=html.slice(start,end);
+ assert.match(handler,/commitCloudPull\(localStorage,plan\.roomId,plan\.localRaw,plan\.merged,plan\.checkpoint\)/);
+ assert.match(handler,/if\(committed\.wroteData\)window\.dispatchEvent\(new Event\("mahjong-v3-integrated-cloud-pull"\)\)/);
+ assert.match(html,/window\.addEventListener\('mahjong-v3-integrated-cloud-pull'/);
+});

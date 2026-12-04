@@ -1659,3 +1659,26 @@ test('Isolated 13-match clone: interrupted local commit is rolled back safely af
  assert.equal(recover(),null);
  assert.equal(storage.getItem('mahjongV3Trial'),newData);
 });
+
+
+test('Final release checklist stays blocked and read-only until independent verification and consent',()=>{
+ const unified=readFileSync(path.join(root,'v3/play-unified-sync-preview.html'),'utf8');
+ const begin=unified.indexOf('function officialReleaseGateStatus(){');
+ const end=unified.indexOf('function resetOfficialAudit(){',begin);
+ assert.ok(begin>=0&&end>begin);
+ const text=unified.slice(begin,end);
+ assert.match(unified,/id="officialReleaseChecklist"/);
+ assert.match(unified,/id="officialReleaseDecision"/);
+ assert.match(text,/return \{ready:false,locked:!OFFICIAL_SYNC_RELEASED\|\|!OFFICIAL_SYNC_ROOM_ID/);
+ for(const keyword of ['複製ルーム','最新バックアップ','正式公開の明示的な承認','読み取り専用点検'])
+  assert.ok(text.includes(keyword),'missing release condition: '+keyword);
+ assert.doesNotMatch(text,/\.insert\(|\.update\(|\.delete\(|\.upsert\(|localStorage\.setItem|commitCloudPull|saveCheckpoint/);
+ const status=vm.runInNewContext(text.slice(0,text.indexOf('function renderOfficialReleaseGate(){'))+
+  '\nofficialReleaseGateStatus',{OFFICIAL_SYNC_RELEASED:false,OFFICIAL_SYNC_ROOM_ID:''},{timeout:1000})();
+ assert.equal(status.ready,false);
+ assert.equal(status.locked,true);
+ assert.ok(status.pending>=5);
+ assert.ok(status.requirements.some(x=>x.name.includes('明示的な承認')&&x.state==='pending'));
+ assert.match(unified,/const OFFICIAL_SYNC_RELEASED=false;/);
+ assert.match(unified,/const OFFICIAL_SYNC_ROOM_ID="";/);
+});

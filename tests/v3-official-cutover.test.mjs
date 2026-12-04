@@ -6,6 +6,7 @@ import {fileURLToPath} from 'node:url';
 import path from 'node:path';
 import vm from 'node:vm';
 import {assessOfficialCutover,OFFICIAL_CUTOVER_TARGET as target} from '../v3/official-cutover-guards.mjs';
+import {buildOfficialBootstrapPlan,verifyOfficialBootstrapFresh} from '../v3/official-device-bootstrap.mjs';
 const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');
 const source=readFileSync(path.join(root,'v3/official-cutover-guards.mjs'),'utf8');
 const trialHtml=readFileSync(path.join(root,'v3/play-unified-sync-preview.html'),'utf8');
@@ -114,4 +115,76 @@ test('Staging scripts have valid syntax and distinct storage guards',()=>{
  const next=scripts[1].indexOf('$("create").onclick=',disabledRpc);
  assert.match(scripts[1].slice(disabledRpc,next),/OFFICIAL_STAGE_READ_ONLY/);
  assert.match(scripts[0],/if\(OFFICIAL_STAGE_LOCAL_INPUT_LOCKED\)/);
+});
+
+test('Cloud-only bootstrap creates exactly thirteen official records and a versioned baseline',()=>{
+ const plan=buildOfficialBootstrapPlan({
+  room,userId:target.ownerId,cloudMeta:meta,cloudRows:rows
+ });
+ assert.equal(plan.source,'official-cloud-only');
+ assert.equal(plan.roomId,target.roomId);
+ assert.equal(plan.dataKey,'mahjongV3Official');
+ assert.equal(plan.checkpointKey,'mahjongV3OfficialCloudCheckpoint:'+target.roomId);
+ assert.equal(plan.count,13);
+ assert.equal(plan.data.matches.length,13);
+ assert.equal(plan.data.suspendedMatches.length,0);
+ assert.equal(plan.data.active,null);
+ assert.equal(Object.keys(plan.checkpoint.items).length,13);
+ assert.equal(plan.checkpoint.roomId,target.roomId);
+ assert.equal(plan.checkpoint.schema,1);
+ for(const record of rows){
+  assert.equal(plan.checkpoint.items[record.match_key].version,1);
+  assert.deepEqual(plan.checkpoint.items[record.match_key].payload,record.payload);
+ }
+ assert.equal(verifyOfficialBootstrapFresh(plan,{
+  room,userId:target.ownerId,cloudMeta:meta,cloudRows:rows
+ }),true);
+});
+test('A new cloud edit, changed metadata, or increased version invalidates prepared bootstrap',()=>{
+ const baseline={room,userId:target.ownerId,cloudMeta:meta,cloudRows:rows};
+ const plan=buildOfficialBootstrapPlan(baseline);
+ for(const overrides of [
+  {cloudRows:[...rows.slice(0,12),{...rows[12],version:2}]},
+  {cloudRows:[...rows.slice(0,12),{...rows[12],payload:{...rows[12].payload,
+    match:{...rows[12].payload.match,points:[26000,24000,25000,25000]}}}]},
+  {cloudMeta:{...meta,selectedRuleFormat:'changed'}}
+ ]){
+  assert.throws(()=>verifyOfficialBootstrapFresh(plan,{...baseline,...overrides}),/更新されました/);
+ }
+});
+test('Bootstrap refuses an occupied official namespace, stale checkpoint, incomplete journal and wrong room',()=>{
+ const baseline={room,userId:target.ownerId,cloudMeta:meta,cloudRows:rows};
+ for(const options of [
+  {officialRaw:'{}'},{officialCheckpointRaw:'{}'},
+  {journalRaw:'interrupted'},{room:{...room,id:'different'}},
+  {userId:'viewer'}
+ ])assert.throws(()=>buildOfficialBootstrapPlan({...baseline,...options}));
+});
+test('Bootstrap plan data cannot be assembled from the fourteenth trial match',()=>{
+ const p=buildOfficialBootstrapPlan({room,userId:target.ownerId,cloudMeta:meta,cloudRows:rows});
+ const fourteen=local([...rows.map(x=>x.payload.match),item(13).payload.match]);
+ assert.equal(JSON.parse(fourteen).matches.length,14);
+ assert.equal(p.data.matches.length,13);
+ assert.ok(!JSON.stringify(p.data).includes('match13'));
+ assert.ok(!JSON.stringify(p.checkpoint).includes('match13'));
+});
+test('Staging only installs a cloud-only bootstrap that is locked until explicit release',()=>{
+ const module=readFileSync(path.join(root,'v3/official-device-bootstrap.mjs'),'utf8');
+ assert.doesNotMatch(module,/localStorage\.|sessionStorage\.|\.rpc\(|\.insert\(|\.update\(/);
+ assert.match(stage,/const OFFICIAL_DEVICE_SETUP_RELEASED=false;/);
+ assert.match(stage,/id="bootstrapOfficialDevice"[^>]*disabled/);
+ const begin=stage.indexOf('$("bootstrapOfficialDevice").onclick=');
+ const end=stage.indexOf('function compareOfficialBackupContents(',begin);
+ assert.ok(begin>0&&end>begin);
+ const handler=stage.slice(begin,end);
+ assert.match(handler,/if\(OFFICIAL_STAGE_READ_ONLY\|\|!OFFICIAL_DEVICE_SETUP_RELEASED\|\|!OFFICIAL_SYNC_RELEASED\)/);
+ assert.match(handler,/buildOfficialBootstrapPlan\(first\)/);
+ assert.match(handler,/verifyOfficialBootstrapFresh\(plan,refreshed\)/);
+ assert.match(handler,/commitCloudPull\(localStorage,room.id,null,plan.data,plan.checkpoint\)/);
+ assert.match(handler,/localStorage\.setItem\(AUTO_SYNC_PREF,"off"\)/);
+ assert.doesNotMatch(handler,/\.rpc\(|\.insert\(|\.upsert\(|\.update\(|\.delete\(/);
+ const start=stage.indexOf('function commitCloudPull(');
+ assert.match(stage.slice(start,start+300),/if\(OFFICIAL_STAGE_READ_ONLY\)throw Error/);
+ assert.match(stage,/function importData\(e\)\{\n if\(OFFICIAL_STAGE_LOCAL_INPUT_LOCKED\)/);
+ assert.match(stage,/function commitMerge\(\)\{\n if\(OFFICIAL_STAGE_LOCAL_INPUT_LOCKED\)/);
 });

@@ -1703,3 +1703,30 @@ test('Clone rehearsal room is permitted only by exact title while official room 
  assert.equal(gates.officialSyncAllowed({title:'v3.0正式運用',id:'official'}),false);
  assert.match(source,/if\(!checkpoint\)throw Error\("初回復元を済ませ/);
 });
+
+
+test('Official release lock rejects all manual record mutation RPCs while clone room stays writable',()=>{
+ const u=readFileSync(path.join(root,'v3/play-unified-sync-preview.html'),'utf8');
+ const start=u.indexOf('const OFFICIAL_WRITE_RPCS=');
+ const end=u.indexOf('$("create").onclick=',start);
+ assert.ok(start>0&&end>start);
+ const code=u.slice(start,end);
+ const official={id:'official-room',title:'v3.0正式運用'};
+ const clone={id:'clone-room',title:'V3_移行復旧テスト_複製専用'};
+ const calls=[];
+ const ctx={rooms:[official,clone],currentRoom:official,
+  OFFICIAL_AUDIT_ROOM_TITLE:'v3.0正式運用',officialSyncAllowed:()=>false,
+  sb:{rpc:async(name,args)=>{calls.push({name,args});return {data:1,error:null};}}
+ };
+ const fns=vm.runInNewContext(code+'\n({guardOfficialRoomWrite,rpc})',ctx,{timeout:1000});
+ for(const name of ['mahjong_v3_transition_match','mahjong_v3_save_match','mahjong_v3_import_matches']){
+  rejects(()=>fns.guardOfficialRoomWrite(name,{p_room_id:official.id}),/正式運用ルームへの書き込みは禁止/);
+ }
+ assert.equal(calls.length,0);
+ ctx.currentRoom=clone;
+ assert.doesNotThrow(()=>fns.guardOfficialRoomWrite('mahjong_v3_import_matches',{p_room_id:clone.id}));
+ rejects(()=>fns.guardOfficialRoomWrite('mahjong_v3_save_match',{p_room_id:official.id}),/保存先ルームを確認できません/);
+ rejects(()=>fns.guardOfficialRoomWrite('mahjong_v3_import_matches',{p_room_id:'unknown'}),/保存先ルームを確認できません/);
+ assert.doesNotThrow(()=>fns.guardOfficialRoomWrite('mahjong_v3_create_room',{p_title:'example'}));
+ assert.match(code,/guardOfficialRoomWrite\(name,args\)/);
+});

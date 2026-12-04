@@ -2702,12 +2702,14 @@ function renderConflictReview(roomId,conflicts){
  conflictReviewRoom=roomId;
  $("conflictKeepDevice").disabled=!conflicts.length;
  $("conflictPreferCloud").disabled=!conflicts.length;
- $("conflictChoiceStatus").textContent="端末版のバックアップ、またはクラウド版の採用内容を確認できます。";
+ $("conflictChoiceStatus").textContent=conflicts.length
+  ?"競合が検出されました。バックアップの保存、またはクラウド版の採用内容の確認に進めます。"
+  :"競合が0件のため、下の2つの操作は使用できません。端末とクラウドで同じ半荘が別々に変更されたかを確認し、「最新の差分を再確認」を押してください。";
  $("conflictReview").classList.remove("hidden");
  $("conflictReviewItems").replaceChildren();
  $("conflictReviewStatus").textContent=conflicts.length
   ?conflicts.length+"半荘で両端末の変更が競合しています。自動同期は停止しています。"
-  :"同時変更された半荘は見つかりませんでした。設定変更やIDの不整合など、別の停止原因の可能性があります。";
+  :"競合は0件です。設定変更・IDの不整合など、別の停止原因の可能性があります。端末版とクラウド版の両方が同じ半荘を変更している場合のみ比較・採用操作が有効になります。";
  for(const item of conflicts){
   const entry=document.createElement("section");entry.className="conflict-entry";
   const heading=document.createElement("strong");heading.textContent="半荘："+item.device.name+"（ID："+item.id+"）";

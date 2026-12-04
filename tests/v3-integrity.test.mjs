@@ -1153,3 +1153,26 @@ test('Sync UX-only preview preserves all existing cloud behavior and element IDs
  assert.equal(play.includes("const KEY='mahjongV3Trial'"),true);
  assert.equal(production.includes("cloud-sync-ux-preview.html"),false);
 });
+
+
+test('Bidirectional auto-sync prototype has safe opt-in scope, pull-first flow and preserves production',()=>{
+ const original=readFileSync(path.join(root,'v3/cloud.html'),'utf8');
+ const candidate=readFileSync(path.join(root,'v3/cloud-bidirectional-preview.html'),'utf8');
+ const app=readFileSync(path.join(root,'v3/play-bidirectional-preview.html'),'utf8');
+ const ids=x=>new Set(Array.from(x.matchAll(/\\bid="([^"]+)"/g),m=>m[1]));
+ for(const id of ids(original))assert.ok(ids(candidate).has(id),'missing control ID: '+id);
+ assert.match(candidate,/const AUTO_SYNC_TEST_TITLE="V3_PCスマホ同期_専用テスト"/);
+ assert.match(candidate,/if\(!autoSyncAllowed\(currentRoom\)\)/);
+ assert.match(candidate,/const pull=comparePullData\(checked,cp,settings\.data\?\.payload,records\)/);
+ assert.match(candidate,/const committed=commitCloudPull\(localStorage,roomId,raw,pull\.merged,pull\.checkpoint\)/);
+ assert.ok(candidate.indexOf('const pull=comparePullData(checked,cp,settings.data?.payload,records)')<
+  candidate.indexOf('const candidates=buildUpdateCandidates(checked,cp,new Map(records.map'));
+ assert.match(candidate,/stopAutoSync\("自動停止："+\(e\.message\|\|String\(e\)\)/);
+ assert.match(candidate,/if\(!autoSyncAllowed\(currentRoom\)\)/);
+ assert.match(candidate,/localStorage\.getItem\(AUTO_SYNC_PREF\)!=="off"/);
+ assert.match(app,/frame\.src='cloud-bidirectional-preview\.html\?embedded=1&_frame='/);
+ assert.match(app,/mahjong-v3-local-saved/);
+ assert.doesNotMatch(app,/mahjong-v3-stop-auto/);
+ assert.doesNotMatch(production,/cloud-bidirectional-preview\.html/);
+ assert.doesNotMatch(original,/AUTO_SYNC_TEST_TITLE/);
+});

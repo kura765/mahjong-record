@@ -4,6 +4,10 @@ on:
     paths:
       - 'tests/v3-browser-smoke.mjs'
       - 'v3/play-v241-preview.html'
+      - 'v3/play-official-release-staging.html'
+      - 'v3/official-cutover-guards.mjs'
+      - 'v3/official-device-bootstrap.mjs'
+      - 'tests/v3-official-browser-smoke.mjs'
       - '.github/workflows/v3-browser-smoke.yml'
   workflow_dispatch:
 
@@ -26,4 +30,6 @@ jobs:
           npm install --no-save --no-package-lock playwright@1.55.0 exceljs@4.4.0
           npx playwright install --with-deps chromium
       - name: Execute browser smoke test
-        run: node tests/v3-browser-smoke.mjs
+        run: |
+          node tests/v3-browser-smoke.mjs
+          node tests/v3-official-browser-smoke.mjs

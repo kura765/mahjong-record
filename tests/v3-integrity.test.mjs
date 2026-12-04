@@ -1364,3 +1364,43 @@ test('Conflict actions explain disabled state when no concurrent changes are fou
  assert.match(html,/競合が0件のため、下の2つの操作は使用できません/);
  assert.match(html,/競合は0件です。設定変更・IDの不整合など/);
 });
+
+
+test('Unified recovery: cloud choice preserves all unrelated matches, registry, rules and original hand histories',()=>{
+ const unified=readFileSync(path.join(root,'v3/play-unified-sync-preview.html'),'utf8');
+ const start=unified.indexOf('function comparePullData(');
+ const end=unified.indexOf('function invalidatePull(',start);
+ assert.ok(start>0&&end>start);
+ const currentCompare=vm.runInNewContext(
+  stableCode+validateCode+restoreCode+unified.slice(start,end)+'\ncomparePullData',
+  mocks,{timeout:1000});
+ const base=record('completed','conflict',1);
+ const device=record('completed','conflict',3);
+ const cloud=record('completed','conflict',2);
+ const untouched=record('completed','untouched',4);
+ const localEdited=record('suspended','local-only',3);
+ const originalLocalOnly=record('suspended','local-only',1);
+ const remoteOnly=record('completed','remote-only',2);
+ const cp=checkpoint(base);
+ cp.items[untouched.key]={version:1,payload:untouched.payload};
+ cp.items[originalLocalOnly.key]={version:1,payload:originalLocalOnly.payload};
+ const deviceData=checked([device,untouched,localEdited]);
+ const server=[snapshot(cloud,2),snapshot(untouched,1),snapshot(originalLocalOnly,1),snapshot(remoteOnly,1)];
+ rejects(()=>currentCompare(deviceData,cp,meta,server,false),/両方で変更された半荘/);
+ const plan=currentCompare(deviceData,cp,meta,server,true);
+ assert.equal(plan.conflictsResolved,1);
+ assert.equal(plan.pulled,2);
+ assert.deepEqual(JSON.parse(JSON.stringify(plan.merged.players)),meta.players);
+ assert.deepEqual(JSON.parse(JSON.stringify(plan.merged.playerRegistry)),meta.playerRegistry);
+ assert.deepEqual(JSON.parse(JSON.stringify(plan.merged.ruleFormats)),meta.ruleFormats);
+ assert.deepEqual(JSON.parse(JSON.stringify(plan.merged.excludedStatsMatches)),meta.excludedStatsMatches);
+ const byId=new Map(plan.merged.matches.map(m=>[m.id,m]));
+ assert.deepEqual(JSON.parse(JSON.stringify(byId.get('conflict'))),cloud.payload.match);
+ assert.deepEqual(JSON.parse(JSON.stringify(byId.get('untouched'))),untouched.payload.match);
+ assert.deepEqual(JSON.parse(JSON.stringify(byId.get('remote-only'))),remoteOnly.payload.match);
+ assert.deepEqual(JSON.parse(JSON.stringify(plan.merged.suspendedMatches[0])),localEdited.payload.match);
+ assert.deepEqual(JSON.parse(JSON.stringify(deviceData.items[0].payload.match)),device.payload.match);
+ assert.equal(plan.checkpoint.items['completed:conflict'].version,2);
+ assert.equal(plan.checkpoint.items['completed:untouched'].version,1);
+ assert.equal(plan.checkpoint.items['completed:remote-only'].version,1);
+});

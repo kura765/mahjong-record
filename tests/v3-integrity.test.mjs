@@ -1347,3 +1347,11 @@ test('Conflict choice controls prepare a guarded cloud plan or export device dat
  assert.match(html,/if\(!plan\|\|!\$\("pullBackupConfirmed"\)\.checked\)/);
  assert.match(html,/if\(stableJson\(\{records,meta:settings\?\.payload\}\)!==plan\.remoteFingerprint\)/);
 });
+
+
+test('Conflict inspection is reachable after a reload while automatic sync stays paused',()=>{
+ const html=readFileSync(path.join(root,'v3/play-unified-sync-preview.html'),'utf8');
+ assert.match(html,/<button id="openConflictReview"[^>]*>停止中の競合を確認<\/button>/);
+ assert.match(html,/\$\("openConflictReview"\)\.onclick=async\(\)=>\{try\{await refreshConflictReview\(\)/);
+ assert.match(html,/if\(!autoSyncAllowed\(currentRoom\)\)throw Error\("テスト専用ルーム以外の競合/);
+});

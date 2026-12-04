@@ -1470,3 +1470,42 @@ test('Official-room audit uses only read queries and never modifies the 13 recor
  assert.match(section,/元バックアップとの内容一致は別途確認が必要です/);
  assert.match(u,/const autoSyncAllowed=room=>room\?\.title===AUTO_SYNC_TEST_TITLE/);
 });
+
+
+test('Official JSON comparison is read only and detects exact item and metadata differences',()=>{
+ const s=readFileSync(path.join(root,'v3/play-unified-sync-preview.html'),'utf8');
+ assert.match(s,/id="officialBackupFile"/);
+ assert.match(s,/id="compareOfficialBackup"/);
+ const beginning=s.indexOf('function compareOfficialBackupContents('),end=s.indexOf('async function selectRoom(',beginning);
+ assert.ok(beginning>0&&end>beginning);
+ const source=s.slice(beginning,end);
+ assert.match(source,/checkedBackup\(fileData\)/);
+ assert.match(source,/checkedBackup\(reconstructBackup\(cloudMeta,cloudRecords\)\)/);
+ assert.match(source,/file\.items\.length===OFFICIAL_EXPECTED_MATCHES/);
+ assert.match(source,/cloud\.items\.length===OFFICIAL_EXPECTED_MATCHES/);
+ assert.match(source,/stableJson\(file\.meta\)===stableJson\(cloud\.meta\)/);
+ assert.match(source,/\.select\("match_key,payload,version"\)/);
+ assert.match(source,/\.select\("payload"\)/);
+ assert.doesNotMatch(source,/\.insert\(|\.update\(|\.delete\(|\.upsert\(|\.rpc\(|localStorage\.setItem|commitCloudPull|saveCheckpoint/);
+ const comparatorSource=source.slice(0,source.indexOf('$("compareOfficialBackup").onclick='));
+ const compare=vm.runInNewContext(stableCode+validateCode+restoreCode+comparatorSource+
+  '\ncompareOfficialBackupContents', {OFFICIAL_EXPECTED_MATCHES:13,...mocks},{timeout:1000});
+ const completed=Array.from({length:13},(_,i)=>record('completed','m'+i,i+1));
+ const b=fixture({completed:completed.map(x=>x.payload.match)});
+ const remote=completed.map(x=>snapshot(x));
+ const ok=compare(b,meta,remote);
+ assert.equal(ok.matching,true);
+ assert.equal(ok.changed.length,0);
+ const altered=structuredClone(remote);
+ altered[0].payload.match.points[0]=24000;
+ const diff=compare(b,meta,altered);
+ assert.equal(diff.matching,false);
+ assert.equal(diff.changed.length,1);
+ assert.equal(diff.changed[0],'completed:m0');
+ const removed=compare(b,meta,remote.slice(1));
+ assert.equal(removed.matching,false);
+ assert.equal(removed.missing[0],'completed:m0');
+ const settingsDiff=compare(b,{...meta,ruleFormats:[{name:'changed'}]},remote);
+ assert.equal(settingsDiff.matching,false);
+ assert.equal(settingsDiff.metaSame,false);
+});

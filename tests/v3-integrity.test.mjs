@@ -1219,3 +1219,14 @@ test('Automatic incoming sync preserves the active tab instead of forcing Home',
  assert.doesNotMatch(stable,/CLOUD_VIEW_RESTORE_KEY/);
  assert.doesNotMatch(production,/CLOUD_VIEW_RESTORE_KEY/);
 });
+
+
+test('Auto-sync status is initialized and reports paused and missing-room states',()=>{
+ const cloud=readFileSync(path.join(root,'v3/cloud-bidirectional-preview.html'),'utf8');
+ assert.match(cloud,/refreshTopAutoSyncStatus\(\);/);
+ assert.match(cloud,/new MutationObserver\(refreshTopAutoSyncStatus\)/);
+ assert.match(cloud,/自動同期OFF：前回停止した状態を保持しています/);
+ assert.match(cloud,/ルーム未選択：専用テストルームを選択してください/);
+ assert.match(cloud,/同期準備待ち：/);
+ assert.match(cloud,/この試験版は専用テストルーム以外には自動で書き込みません/);
+});

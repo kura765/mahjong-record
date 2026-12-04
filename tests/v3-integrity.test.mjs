@@ -1516,7 +1516,9 @@ test('Release readiness remains gated: production unchanged and official auto-sy
  const readiness=readFileSync(path.join(root,'v3/RELEASE_READINESS.md'),'utf8');
  assert.match(production,/<title>麻雀対局記録サイト v2\.41<\/title>/);
  assert.match(unified,/<title>麻雀対局記録サイト v3\.0<\/title>/);
- assert.match(unified,/const autoSyncAllowed=room=>room\?\.title===AUTO_SYNC_TEST_TITLE\|\|officialSyncAllowed\(room\);/);
+ assert.match(unified,/const CLONE_TEST_ROOM_TITLE="V3_移行復旧テスト_複製専用"/);
+ assert.match(unified,/room\?\.title===CLONE_TEST_ROOM_TITLE/);
+ assert.match(unified,/officialSyncAllowed\(room\);/);
  assert.match(unified,/const OFFICIAL_AUDIT_ROOM_TITLE="v3\.0正式運用";/);
  assert.ok(!/const autoSyncAllowed=room=>room\?\.title===OFFICIAL_AUDIT_ROOM_TITLE/.test(unified));
  assert.match(readiness,/ユーザーの明示的な最終承認待ち/);
@@ -1531,7 +1533,8 @@ test('Official automatic sync is hard locked while read-only device preflight di
  assert.match(u,/const OFFICIAL_SYNC_RELEASED=false;/);
  assert.match(u,/const OFFICIAL_SYNC_ROOM_ID="";/);
  assert.match(u,/room\?\.id===OFFICIAL_SYNC_ROOM_ID&&room\?\.title===OFFICIAL_AUDIT_ROOM_TITLE/);
- assert.match(u,/const autoSyncAllowed=room=>room\?\.title===AUTO_SYNC_TEST_TITLE\|\|officialSyncAllowed\(room\);/);
+ assert.match(u,/room\?\.title===CLONE_TEST_ROOM_TITLE/);
+ assert.match(u,/officialSyncAllowed\(room\);/);
  const first=u.indexOf('function officialSyncPreflight('),last=u.indexOf('function compareOfficialBackupContents(',first);
  assert.ok(first>=0&&last>first);
  const source=u.slice(first,last);
@@ -1681,4 +1684,22 @@ test('Final release checklist stays blocked and read-only until independent veri
  assert.ok(status.requirements.some(x=>x.name.includes('明示的な承認')&&x.state==='pending'));
  assert.match(unified,/const OFFICIAL_SYNC_RELEASED=false;/);
  assert.match(unified,/const OFFICIAL_SYNC_ROOM_ID="";/);
+});
+
+test('Clone rehearsal room is permitted only by exact title while official room stays locked',()=>{
+ const source=readFileSync(path.join(root,'v3/play-unified-sync-preview.html'),'utf8');
+ const start=source.indexOf('const AUTO_SYNC_TEST_TITLE='),end=source.indexOf('const PROJECT_DEFAULT_URL=',start);
+ assert.ok(start>=0&&end>start);
+ const part=source.slice(start,end).replace(/refreshTopAutoSyncStatus\(\);/g,'').replace(/new MutationObserver\(refreshTopAutoSyncStatus\)\.observe\([\s\S]*?;\n/,'');
+ // Evaluate just the static gates, not visual status wiring.
+ const gateOnly=part.slice(0,part.indexOf('const autoSyncDesired='))+
+  part.slice(part.indexOf('const autoSyncAllowed='),part.indexOf('const PROJECT_DEFAULT_URL='));
+ const gates=vm.runInNewContext(gateOnly+'\n({autoSyncAllowed,officialSyncAllowed})',{},{timeout:1000});
+ assert.equal(gates.autoSyncAllowed({title:'V3_PCスマホ同期_専用テスト',id:'test'}),true);
+ assert.equal(gates.autoSyncAllowed({title:'V3_移行復旧テスト_複製専用',id:'clone'}),true);
+ assert.equal(gates.autoSyncAllowed({title:'v3.0正式運用',id:'official'}),false);
+ assert.equal(gates.autoSyncAllowed({title:'V3_移行復旧テスト_複製専用_別',id:'other'}),false);
+ assert.equal(gates.autoSyncAllowed({title:'random',id:'any'}),false);
+ assert.equal(gates.officialSyncAllowed({title:'v3.0正式運用',id:'official'}),false);
+ assert.match(source,/if\(!checkpoint\)throw Error\("初回復元を済ませ/);
 });

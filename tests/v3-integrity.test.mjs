@@ -1202,3 +1202,20 @@ test('Automatic sync retries transport errors but never auto-retries structural 
  assert.match(c,/if\(!autoSyncAllowed\(currentRoom\)\)/);
  assert.match(c,/const pull=comparePullData\(checked,cp,settings\.data\?\.payload,records\)/);
 });
+
+
+test('Automatic incoming sync preserves the active tab instead of forcing Home',()=>{
+ const preview=readFileSync(path.join(root,'v3/play-bidirectional-preview.html'),'utf8');
+ assert.match(preview,/const CLOUD_VIEW_RESTORE_KEY='mahjongV3AutoPullReturnView'/);
+ assert.match(preview,/sessionStorage\.setItem\(CLOUD_VIEW_RESTORE_KEY,JSON\.stringify\(currentCloudReturnView\(\)\)\)/);
+ assert.match(preview,/sessionStorage\.getItem\(CLOUD_VIEW_RESTORE_KEY\)/);
+ assert.match(preview,/sessionStorage\.removeItem\(CLOUD_VIEW_RESTORE_KEY\)/);
+ assert.match(preview,/showPage\(view\.page\)/);
+ assert.match(preview,/requestAnimationFrame\(\(\)=>window\.scrollTo\(0,view\.scrollY\)\)/);
+ assert.match(preview,/active\?\.id==='edit'\?'history'/);
+ const allowed=new Set(['home','record','history','stats','settings','sync']);
+ for(const page of allowed) assert.ok(preview.includes("'"+page+"'"));
+ const stable=readFileSync(path.join(root,'v3/play-v241-preview.html'),'utf8');
+ assert.doesNotMatch(stable,/CLOUD_VIEW_RESTORE_KEY/);
+ assert.doesNotMatch(production,/CLOUD_VIEW_RESTORE_KEY/);
+});

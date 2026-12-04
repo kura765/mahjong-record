@@ -1420,3 +1420,35 @@ test('Unified sync copy is concise without removing recovery actions or hidden s
  assert.match(unified,/const AUTO_SYNC_TEST_TITLE="V3_PCスマホ同期_専用テスト"/);
  assert.match(unified,/if\(!autoSyncAllowed\(currentRoom\)\)/);
 });
+
+
+test('v2.41 recording, history, stats, rules and Excel core logic remain identical in unified v3',()=>{
+ const latest=readFileSync(path.join(root,'v3/play-unified-sync-preview.html'),'utf8');
+ function segment(source,name){
+  const start=source.indexOf('function '+name+'(');
+  assert.ok(start>=0,'missing function '+name);
+  const ends=[source.indexOf('\nfunction ',start+1),source.indexOf('\nasync function ',start+1)].filter(x=>x>start);
+  assert.ok(ends.length,'missing end for '+name);
+  return source.slice(start,Math.min(...ends));
+ }
+ const keep=[
+  'renderRecord','renderHistory','renderStats','renderRuleSettings',
+  'renderPlayers','statsMatchData','ruleDefaults',
+  'xlsLoad','xlsRowsForMatch','xlsReadRows','xlsSheetName'
+ ];
+ for(const name of keep)assert.equal(segment(latest,name),segment(production,name),'v2.41 parity changed in '+name);
+ const beforeIds=new Set([...production.matchAll(/\\bid="([^"]+)"/g)].map(m=>m[1]));
+ const afterIds=new Set([...latest.matchAll(/\\bid="([^"]+)"/g)].map(m=>m[1]));
+ for(const id of beforeIds)assert.ok(afterIds.has(id),'v2.41 control missing: '+id);
+});
+test('Unified app update and reload keep the unified preview rather than switching to the older test page',()=>{
+ const latest=readFileSync(path.join(root,'v3/play-unified-sync-preview.html'),'utf8');
+ assert.equal((latest.match(/new URL\('\.\/play-unified-sync-preview\.html',window\.location\.href\)/g)||[]).length,2);
+ assert.doesNotMatch(latest,/new URL\('\.\/play-v241-preview\.html',window\.location\.href\)/);
+ const meta=latest.match(/<meta name="mahjong-build" content="([^"]+)"/);
+ const js=latest.match(/const APP_BUILD='([^']+)'/);
+ assert.ok(meta&&js);
+ assert.equal(meta[1],js[1],'meta and JS build markers must agree');
+ assert.match(latest,/const KEY='mahjongV3Trial'/);
+ assert.match(production,/const KEY='mahjongPrototypeV1'/);
+});

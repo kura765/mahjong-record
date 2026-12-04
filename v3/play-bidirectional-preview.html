@@ -794,9 +794,19 @@ function reloadCloudFrame(){
  if(frame)frame.src='cloud-bidirectional-preview.html?embedded=1&_frame='+Date.now();
 }
 let cloudFrameInitialized=true;
+const CLOUD_VIEW_RESTORE_KEY='mahjongV3AutoPullReturnView';
+function currentCloudReturnView(){
+ const active=document.querySelector('.page.active');
+ // Editing a hand keeps transient input state in memory; do not reopen that editor after a refresh.
+ const page=active?.id==='edit'?'history':active?.id||'home';
+ const allowed=new Set(['home','record','history','stats','settings','sync']);
+ return {page:allowed.has(page)?page:'home',scrollY:window.scrollY||0};
+}
 window.addEventListener('storage',event=>{
  if(event.key==='mahjongV3Trial'&&event.newValue!==event.oldValue){
-  // Cloud pull in an embedded frame changed the persisted state; never overwrite stale in-memory data.
+  // The cloud frame has replaced persisted data. Reload to avoid overwriting it with stale in-memory db.
+  // Keep the visible tab instead of sending the user back to Home after every automatic pull.
+  try{sessionStorage.setItem(CLOUD_VIEW_RESTORE_KEY,JSON.stringify(currentCloudReturnView()));}catch(e){}
   window.location.reload();
  }
 });
@@ -2501,4 +2511,18 @@ async function exportExcel(){
 }
 
 renderHome();toggleResult();if(migratedPausedMatch&&!storageReadError)save();showStorageNotice();
+(function restoreViewAfterAutomaticPull(){
+ let view=null;
+ try{
+  const raw=sessionStorage.getItem(CLOUD_VIEW_RESTORE_KEY);
+  sessionStorage.removeItem(CLOUD_VIEW_RESTORE_KEY);
+  if(raw)view=JSON.parse(raw);
+ }catch(e){}
+ if(!view||storageReadError)return;
+ const allowed=new Set(['home','record','history','stats','settings','sync']);
+ if(!allowed.has(view.page))return;
+ showPage(view.page);
+ if(Number.isFinite(view.scrollY)&&view.scrollY>=0)
+  requestAnimationFrame(()=>window.scrollTo(0,view.scrollY));
+})();
 </script></body></html>

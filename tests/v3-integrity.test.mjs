@@ -1245,7 +1245,7 @@ test('Unified sync tab has no embedded website and preserves guarded cloud UI',(
  assert.match(unified,/window\.dispatchEvent\(new Event\('mahjong-v3-local-saved'\)\)/);
  assert.match(unified,/window\.addEventListener\("mahjong-v3-local-saved"/);
  assert.match(unified,/mahjong-v3-integrated-cloud-pull/);
- assert.match(unified,/const pull=comparePullData\(checked,cp,settings\.data\?\.payload,records\)/);
+ assert.match(unified,/pull=comparePullData\(checked,cp,settings\.data\?\.payload,records\)/);
  assert.match(unified,/const AUTO_SYNC_TEST_TITLE="V3_PCスマホ同期_専用テスト"/);
  assert.match(unified,/バックアップの検査・統合/);
  assert.match(unified,/クラウド全体のバックアップを保存/);

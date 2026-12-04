@@ -1259,7 +1259,7 @@ test('Unified preview compiles its embedded classic and module scripts and expos
  assert.ok(scripts.length>=2,'both app and cloud scripts must exist');
  for(const [,type,source] of scripts){
   // Syntax-only validation: module imports are not executed in the test runner.
-  const code=type==='module'?source.replace(/^import\s+\{[^}]+\}\s+from\s+[^;]+;/m,''):source;
+  const code=type==='module'?source.replace(/^import\s+\{[^}]+\}\s+from\s+[^;]+;/gm,''):source;
   assert.doesNotThrow(()=>new vm.Script(code));
  }
  assert.match(unified,/id="cloudBackupSettings"/);

@@ -572,7 +572,7 @@ html,body{width:100%;max-width:100%;overflow-x:hidden;overscroll-behavior-x:none
 <section><h3>v2.0</h3><p>半荘の自動終了、西入、ウマ・オカを含む精算を追加。</p></section>
 </div></details></div></div></div></details>
 <details class="card settings-accordion" id="settingsStorage"><summary class="settings-accordion-summary"><span>保存状態の診断</span><span class="settings-chevron" aria-hidden="true"></span></summary><div class="settings-accordion-body"><p class="small muted">保存・読み込みの状態を記録します。プレイヤー名や対局の詳細は診断ログには含めません。Safariの保存領域が丸ごと消えると診断ログも消えます。</p><pre id="storageDiagSummary" style="font-size:12px;white-space:pre-wrap;line-height:1.8"></pre><div class="actions"><button class="btn secondary" onclick="refreshStorageDiagnostics()">状態を更新</button><button class="btn ghost" onclick="copyStorageDiagnostics()">診断結果をコピー</button></div><details style="margin-top:12px"><summary>最近の診断履歴を見る</summary><pre id="storageDiagEvents" style="font-size:11px;white-space:pre-wrap;overflow-wrap:anywhere;max-height:300px;overflow:auto"></pre></details></div></details>
-<div class="notice">v3.0 正式版です。クラウド同期は「同期」タブから操作します。正式利用前の検証用です。</div></section>
+<div class="notice">v3.0正式版です。「同期」タブが「同期済み」なら、通常は特別な操作は必要ありません。</div></section>
 <section class="page cloud-section" id="sync"><div class="h1">同期</div><p class="lead">端末とクラウドの状態を確認・管理します。</p><div class="sync-native">
 <section class="card" id="syncBeginnerCard">
 <h2>この端末の同期状況</h2><p id="syncEasyStatus" role="status" aria-live="polite" style="font-size:19px;font-weight:800">● 接続確認中</p>
@@ -608,7 +608,7 @@ html,body{width:100%;max-width:100%;overflow-x:hidden;overscroll-behavior-x:none
 <label style="display:flex;align-items:center;gap:8px;font-weight:normal;font-size:13px"><input type="checkbox" id="pullBackupConfirmed" style="width:auto;margin:0"><span id="pullBackupLabel">バックアップファイルを保存・確認しました</span></label>
 <button id="applyPull" disabled>クラウド → この端末へ取り込む</button></div><div id="updateReview" class="hidden"><p id="updateStatus"></p><label for="updateTarget">クラウドへ反映する半荘</label><select id="updateTarget"></select><p id="updateTargetDetails" class="small" aria-live="polite"></p><button id="applyUpdate">この端末 → クラウドへ保存</button></div></div><small>手動で取り込む場合はバックアップと変更内容の確認が必要です。</small></div><details class="cloud-details" id="advancedSync"><summary>詳細設定・トラブル対応</summary><div class="cloud-details-body"><p class="small">招待・初回移行・競合時の復旧など、通常は操作しない項目です。</p><details class="cloud-details"><summary>ルームの招待・管理</summary><div class="cloud-details-body"><div id="ownerInvite"><h2>招待リンク</h2><button id="invite">招待リンクを作成（24時間・1回限り）</button><p id="inviteOutput" class="small"></p></div></div></details><div id="syncOverview" class="sync-overview" role="status" aria-live="polite" data-state="unknown"><strong id="syncOverviewTitle">同期状況：未確認</strong><p id="syncOverviewDetails" class="small">確認しても記録は変更されません。</p><ul id="syncChangeList" class="sync-change-list" aria-label="未送信の半荘一覧"></ul><button id="checkSyncOverview" class="secondary">同期状況を確認</button></div><h2>クラウド側の保存記録</h2><p id="metaStatus" class="small"></p><ul id="matches"></ul><button class="secondary" id="export" disabled>クラウド全体のバックアップを保存</button>
 <details class="cloud-details"><summary>初回復元・競合時の復旧（注意して操作）</summary><div class="cloud-details-body"><div id="ownerPull" style="border:1px solid #dce4ee;border-radius:12px;padding:12px;margin:12px 0">
-<h2>クラウドから試験入力へ取り込む</h2>
+<h2>クラウドからこの端末へ取り込む</h2>
 <p class="small">ローカルとクラウドを比較します。競合する半荘は通常取り込みません。明示的に選択した場合のみ、競合した半荘に限りクラウドの記録を採用します。端末の元記録は事前にJSON保存してください。設定の不一致や未追跡のID重複は拒否します。</p>
 <button id="comparePull" class="secondary">クラウドからの受信候補を調べる</button>
 <button id="restoreInitial" class="secondary" type="button">新しい端末に初回復元（端末側を置き換える）</button>
@@ -622,7 +622,7 @@ html,body{width:100%;max-width:100%;overflow-x:hidden;overscroll-behavior-x:none
 <details class="cloud-details"><summary>自動同期の設定</summary><div class="cloud-details-body"><div class="auto-sync-settings">
 <p class="small">正式ルームでは初回セットアップと記録の確認後に自動同期を利用できます。初期状態はOFFです。保存時と約15秒ごとに確認し、競合時は停止します。</p>
 <button id="autoSyncToggle" class="secondary">自動同期をオンにする</button>
-<p id="autoSyncStatus" class="small" role="status" aria-live="polite">未接続：試験用ルームと端末の同期基準を確認してください。</p>
+<p id="autoSyncStatus" class="small" role="status" aria-live="polite">未接続：ログイン・ルーム・端末の同期基準を確認してください。</p>
 </div>
 
 </div></details><details class="cloud-details"><summary>初回移行・JSONからの復元</summary><div class="cloud-details-body"><h2>バックアップの取り込み</h2>
@@ -637,7 +637,7 @@ html,body{width:100%;max-width:100%;overflow-x:hidden;overscroll-behavior-x:none
 <p class="small">新しいルームへの初回取り込みを想定しています。設定または記録に差異があればサーバー側で全件を拒否します。取り込み後は元データの保存も続けてください。</p>
 <button id="upload" disabled>確認したデータをクラウドに保存</button>
 </div></div></details></div></div></details></div>
-</section><section class="card"><h2>安全性について</h2><p class="small">招待リンクは第三者に公開しないでください。ルーム作成者だけが編集でき、参加者は閲覧専用です。試験専用ルームでのみ自動同期し、競合した場合は自動停止します。</p>
+</section><section class="card"><h2>安全性について</h2><p class="small">招待リンクは第三者に公開しないでください。ルーム作成者だけが編集でき、参加者は閲覧専用です。正式運用ルームでは、端末の初回設定後に自動同期を利用できます。競合時は自動停止します。</p>
 <div class="sync-utility-links"><h3>バックアップの検査・統合</h3><p class="small">必要に応じて使う補助機能です。いずれも確認だけでは端末の記録やクラウドを書き換えません。</p><p><a href="v3/migration-check.html">移行前チェック</a>：バックアップJSONの形式・重複を検査</p><p><a href="v3/import-preview.html">ローカル統合プレビュー</a>：2つのバックアップを比較して統合JSONを作成</p></div></section>
 </div></section>
 </main></div>
@@ -3508,7 +3508,7 @@ async function selectRoom(id){
  if(owner&&autoSyncAllowed(currentRoom)&&autoSyncDesired()&&!autoSyncEnabled&&!autoSyncBusy){
   try{startAutoSync();queueMicrotask(()=>checkAutoSync());}catch(e){$("autoSyncStatus").textContent="同期準備待ち："+e.message;}
  }else if(!autoSyncAllowed(currentRoom)){
-  $("autoSyncStatus").textContent="保護中：この試験版は専用テストルーム以外には自動で書き込みません。";
+  $("autoSyncStatus").textContent="保護中：このルームでは自動同期を利用できません。";
   setSyncDisplayState("disconnected");
  }else if(!owner){
   $("autoSyncStatus").textContent="閲覧専用：このアカウントでは自動同期を実行できません。";
@@ -3601,7 +3601,7 @@ function startAutoSync(){
  if(!me||!currentRoom||currentRoom.owner_id!==me.id)
   throw Error("ルーム作成者としてログインし、ルームを選択してください。");
  if(!autoSyncAllowed(currentRoom))
-  throw Error("この検証版では専用テストルームまたは複製検証ルーム以外の自動同期は禁止しています。");
+  throw Error("正式運用ルーム以外では自動同期を開始できません。");
  if(window.__mahjongV3RecoveryError||localStorage.getItem(CLOUD_PULL_JOURNAL))
   throw Error("取り込み復旧が未完了です。先に復旧状態を確認してください。");
  const checkpoint=loadCheckpoint(currentRoom.id);

@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<meta name="theme-color" content="#f7f8fa"><meta name="mahjong-build" content="20261205-222000-v30-sync-node-cache"><title>麻雀対局記録サイト v3.0</title>
+<meta name="theme-color" content="#f7f8fa"><meta name="mahjong-build" content="20261205-225000-v30-sync-ui-tidy"><title>麻雀対局記録サイト v3.0</title>
 <style>
 :root{--bg:#f5f6f8;--card:#fff;--ink:#18212f;--muted:#6b7280;--line:#e5e7eb;--accent:#2563eb;--accent2:#eaf1ff;--green:#16834a;--red:#c24141;--shadow:0 5px 20px rgba(25,35,55,.06)}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Noto Sans JP",sans-serif;font-size:15px}button,input,select{font:inherit}input:not([type=checkbox]):not([type=radio]):not([type=hidden]),select,textarea{font-size:16px}button{cursor:pointer}.app{max-width:1080px;margin:auto;padding-bottom:88px}.top{padding:20px 18px 12px;display:flex;align-items:center;justify-content:space-between}.brand{font-size:20px;font-weight:800;letter-spacing:.02em}.sub{font-size:12px;color:var(--muted);margin-top:3px}.status{font-size:11px;color:var(--green);background:#e8f6ed;padding:6px 9px;border-radius:99px}.content{padding:8px 14px 24px}.page{display:none}.page.active{display:block}.h1{font-size:23px;font-weight:800;margin:10px 4px 5px}.lead{color:var(--muted);font-size:13px;margin:0 4px 18px}.card{background:var(--card);border:1px solid var(--line);border-radius:17px;padding:16px;margin-bottom:13px;box-shadow:var(--shadow)}.card h2{font-size:16px;margin:0 0 13px}.row{display:flex;gap:10px;align-items:center}.between{justify-content:space-between}.muted{color:var(--muted)}.small{font-size:12px}.btn{border:0;border-radius:12px;padding:13px 16px;font-weight:700;background:var(--accent);color:#fff;min-height:46px}.btn.secondary{background:var(--accent2);color:var(--accent)}.btn.ghost{background:#f1f3f6;color:#374151}.btn.danger{background:#fff0f0;color:var(--red)}.btn.full{width:100%}.btn:active,.nav button:active{transform:scale(.98)}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}.stat{background:#f7f8fa;border-radius:12px;padding:12px}.stat strong{display:block;font-size:20px}.stat span{font-size:11px;color:var(--muted)}.players{display:grid;grid-template-columns:repeat(2,1fr);gap:9px}.player{border:1px solid var(--line);border-radius:13px;padding:12px}.seat{font-size:11px;color:var(--muted);font-weight:700}.pname{font-weight:750;margin:4px 0}.points{font-size:21px;font-weight:800;font-variant-numeric:tabular-nums}.field{margin:12px 0}.field label{display:block;font-size:12px;color:var(--muted);font-weight:700;margin-bottom:6px}.field input,.field select{width:100%;height:46px;border:1px solid #d9dee7;border-radius:11px;background:#fff;padding:0 12px;color:var(--ink)}.field input:focus,.field select:focus{outline:2px solid #c9d9ff;border-color:var(--accent)}.seat-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:9px}.handhead{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}.round{font-size:21px;font-weight:850}.chip{background:#eef2f7;border-radius:99px;padding:5px 9px;font-size:11px;color:#475569}.choice{display:flex;gap:8px;flex-wrap:wrap}.choice label{flex:1;min-width:85px}.choice input{position:absolute;opacity:0}.choice span{display:block;text-align:center;padding:12px 8px;border:1px solid var(--line);border-radius:11px;background:#fff;font-weight:700}.choice input:checked+span{border-color:var(--accent);background:var(--accent2);color:var(--accent)}.checklist{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}.check{display:flex;align-items:center;gap:9px;padding:11px;border:1px solid var(--line);border-radius:11px;background:#fff}.check input{width:19px;height:19px;accent-color:var(--accent)}.divider{height:1px;background:var(--line);margin:14px 0}.logitem{padding:12px 0;border-bottom:1px solid var(--line)}.logitem:last-child{border:0}.logtitle{font-weight:700}.positive{color:var(--green)}.negative{color:var(--red)}.empty{text-align:center;padding:25px;color:var(--muted);font-size:13px}.nav{position:fixed;bottom:0;left:0;right:0;background:rgba(255,255,255,.96);backdrop-filter:blur(12px);border-top:1px solid var(--line);display:flex;justify-content:center;z-index:5;padding:7px max(8px,env(safe-area-inset-right)) calc(7px + env(safe-area-inset-bottom))}.navin{display:flex;max-width:600px;width:100%;justify-content:space-around}.nav button{border:0;background:transparent;color:#7b8492;font-size:10px;padding:6px 12px;display:flex;flex-direction:column;align-items:center;gap:3px;border-radius:10px}.nav button b{font-size:19px;font-weight:500}.nav-icon{width:21px;height:21px;display:block;flex-shrink:0}.match-activity{margin:12px 0 14px;padding:11px 10px;border:1px solid var(--line);border-radius:12px;background:#fafbfd}
 .match-activity-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
@@ -732,13 +732,9 @@ html,body{width:100%;max-width:100%;overflow-x:hidden;overscroll-behavior-x:none
  createBody.append(help,byId('roomCreateDetails'),byId('pending'),byId('join'),byId('ownerInvite'));room.append(createFold);
  const roomDetails=byId('roomDetails');
  const roomInfo=byId('roomInfo'),deleteDetails=byId('roomDeletionDetails'),audit=byId('officialReadOnlyAudit'),viewer=byId('cloudViewerDetails'),guide=byId('syncGuide'),advancedDetails=byId('advancedSync');
- const [adminFold,adminBody]=details('ルームの削除・詳細点検（通常は不要）');
- const originalBody=deleteDetails.querySelector('.cloud-details-body');
- const section=document.createElement('div');section.id='roomDeletionDetails';section.className='sync-admin-delete hidden';
- const caption=document.createElement('h3');caption.textContent='このルームを削除する（作成者のみ）';section.append(caption);
- while(originalBody.firstChild)section.append(originalBody.firstChild);
- adminBody.append(section,audit);deleteDetails.remove();
- roomDetails.replaceChildren(roomInfo,viewer,adminFold);
+ // Keep the existing deletion and audit accordions directly in the room section.
+ // This avoids a redundant outer accordion and preserves their event-handler IDs.
+ roomDetails.replaceChildren(roomInfo,viewer,deleteDetails,audit);
  room.append(roomDetails);
  const routine=card('syncRoutineCard','STEP 3 / 同期','同期状態の確認','「同期済み」の表示なら通常は操作不要です。変更が反映されない場合に確認してください。');
  routine.append(guide);
@@ -756,7 +752,12 @@ html,body{width:100%;max-width:100%;overflow-x:hidden;overscroll-behavior-x:none
  const fold=button.closest('details');
  const send=document.createElement('div');send.className='sync-send-section';
  const sendHeading=document.createElement('h3');sendHeading.textContent='個別に送信内容を確認する（復旧時のみ）';
- send.append(sendHeading,button,review);if(fold)fold.replaceWith(send);
+ const inlineStatus=document.createElement('p');
+ inlineStatus.id='scanUpdatesInlineStatus';
+ inlineStatus.className='small';
+ inlineStatus.setAttribute('role','status');
+ inlineStatus.setAttribute('aria-live','polite');
+ send.append(sendHeading,button,inlineStatus,review);if(fold)fold.replaceWith(send);
  const migration=[...actions.querySelectorAll('details')].find(x=>x.querySelector('summary')?.textContent.includes('初回移行・JSONからの復元'));
  if(migration){
   const inner=migration.querySelector(':scope > .cloud-details-body');
@@ -790,7 +791,7 @@ html,body{width:100%;max-width:100%;overflow-x:hidden;overscroll-behavior-x:none
 })();
 </script>
 <script>
-const APP_BUILD='20261205-222000-v30-sync-node-cache';
+const APP_BUILD='20261205-225000-v30-sync-ui-tidy';
 const APP_VERSION='3.0';
 let updateCheckBusy=false,lastUpdateCheckAt=0;
 function updateStatus(message){
@@ -4411,6 +4412,8 @@ function buildUpdateCandidates(checked,checkpoint,remote,roomId){
 $("scanUpdates").onclick=async()=>{
  try{
   updateCandidates=[];$("updateReview").classList.add("hidden");
+  const inlineStatus=$("scanUpdatesInlineStatus");
+  inlineStatus.textContent="クラウドとの差分を確認しています…";
   if(!currentRoom||currentRoom.owner_id!==me?.id)throw Error("ルーム作成者のみ更新できます。");
   const raw=localStorage.getItem("mahjongV3Official");
   if(!raw)throw Error("このブラウザにv3.0試験入力の記録がありません。");
@@ -4424,15 +4427,27 @@ $("scanUpdates").onclick=async()=>{
   if(currentRoom?.id!==selectedRoomId)throw Error("ルームが切り替わりました。");
   const remote=new Map((data||[]).map(x=>[x.match_key,x]));
   updateCandidates=buildUpdateCandidates(checked,checkpoint,remote,selectedRoomId);
-  $("updateReview").classList.remove("hidden");
-  $("updateStatus").textContent=updateCandidates.length+"件の反映候補があります。1件ずつ確認して反映できます。";
-  $("updateTarget").replaceChildren(...updateCandidates.map((x,i)=>new Option(describeChange(x.item,x.oldKey?checkpoint.items[x.oldKey]:checkpoint.items[x.item.key]).title+"： "+x.kind,i)));
-  $("applyUpdate").disabled=updateCandidates.length===0;
-  showUpdateTargetDetails();
-  document.querySelectorAll('#syncAdvancedCard details').forEach(d=>{if(d.contains($("updateReview")))d.open=true;});
-  if(updateCandidates.length)requestAnimationFrame(()=>$("updateReview").scrollIntoView({behavior:'smooth',block:'nearest'}));
+  if(updateCandidates.length===0){
+   $("updateReview").classList.add("hidden");
+   $("updateTarget").replaceChildren();
+   $("applyUpdate").disabled=true;
+   inlineStatus.textContent="送信候補はありません（0件）。クラウドへの変更は不要です。";
+  }else{
+   $("updateReview").classList.remove("hidden");
+   $("updateStatus").textContent=updateCandidates.length+"件の反映候補があります。1件ずつ確認して反映できます。";
+   $("updateTarget").replaceChildren(...updateCandidates.map((x,i)=>new Option(describeChange(x.item,x.oldKey?checkpoint.items[x.oldKey]:checkpoint.items[x.item.key]).title+"： "+x.kind,i)));
+   $("applyUpdate").disabled=false;
+   showUpdateTargetDetails();
+   inlineStatus.textContent="送信候補が"+updateCandidates.length+"件見つかりました。下で確認できます。";
+   document.querySelectorAll('#syncAdvancedCard details').forEach(d=>{if(d.contains($("updateReview")))d.open=true;});
+   requestAnimationFrame(()=>$("updateReview").scrollIntoView({behavior:'smooth',block:'nearest'}));
+  }
   notice("同期候補の比較が完了しました。クラウドへの変更はまだありません。","ok");
- }catch(e){updateCandidates=[];$("updateReview").classList.add("hidden");err(e);}
+ }catch(e){
+  updateCandidates=[];$("updateReview").classList.add("hidden");
+  $("scanUpdatesInlineStatus").textContent="比較できませんでした："+(e?.message||String(e));
+  err(e);
+ }
 };
 function showUpdateTargetDetails(){
  const candidate=updateCandidates[Number($("updateTarget").value)];

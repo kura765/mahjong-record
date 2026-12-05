@@ -46,3 +46,18 @@ test("public mock preview is isolated and its script parses",()=>{
  assert.equal(result.status,0,result.stderr);
  assert.match(mock,/改善案プレビュー/);
 });
+
+test("per-seat preview choices and exact top-alignment behavior",()=>{
+ const mock=readFileSync(path.join(root,"v3/previews/ux-improvements-20261205.html"),"utf8");
+ assert.doesNotMatch(mock,/id="choosePeople"/);
+ assert.match(mock,/class="seat-grid"/);
+ assert.match(mock,/data-open-seat/);
+ assert.match(mock,/data-seat-choice/);
+ assert.match(mock,/state\.selected\.findIndex\(/);
+ assert.match(mock,/scrollToVeryTop\(button\)/);
+ assert.match(mock,/scrollToVeryTop\(byId\("startRules"\)\.querySelector\("summary"\)\)/);
+ assert.match(mock,/#home\.scroll-target-open::after/);
+ assert.match(candidate,/#startRulesDetails>summary,\.start-player-choose\{scroll-margin-top:0\}/);
+ assert.match(candidate,/button\?\.scrollIntoView/);
+ assert.match(candidate,/detail\.querySelector\('summary'\)\?\.scrollIntoView/);
+});

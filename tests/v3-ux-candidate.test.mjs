@@ -1,0 +1,38 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import {readFileSync} from "node:fs";
+import {spawnSync} from "node:child_process";
+import {fileURLToPath} from "node:url";
+import path from "node:path";
+const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),"..");
+const official=readFileSync(path.join(root,"index.html"),"utf8");
+const candidate=readFileSync(path.join(root,"v3/candidates/ux-match-deletion-and-scroll.html"),"utf8");
+test("production stays unchanged and candidate is isolated",()=>{
+ assert.match(official,/<title>麻雀対局記録サイト v3\.0<\/title>/);
+ assert.doesNotMatch(official,/function createDeletedTombstone\(/);
+ assert.match(candidate,/function createDeletedTombstone\(/);
+ assert.match(candidate,/function deleteInvalidMatch\(id\)/);
+});
+test("feature candidate contains both scroll behaviors and safe delete actions",()=>{
+ assert.match(candidate,/scrollIntoView\(\{behavior:window\.matchMedia/);
+ assert.match(candidate,/startRulesDetails'\)\?\.addEventListener\('toggle'/);
+ assert.match(candidate,/id="deleteEmptyMatch"/);
+ assert.match(candidate,/status:'削除済み'/);
+ assert.match(candidate,/const visibleMatches=db\.matches\.filter/);
+ assert.match(candidate,/const viewable=snapshots\.filter/);
+ assert.match(candidate,/m\.status!=='無効'&&m\.status!=='削除済み'/);
+ assert.match(candidate,/db\.matches=oldMatches/);
+ assert.match(candidate,/firstAvailableMatchName|automaticMatchTitle/);
+});
+test("all inline candidate scripts are syntactically valid",()=>{
+ const scripts=[...candidate.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/g)];
+ assert.ok(scripts.length>=2);
+ for(const m of scripts){
+  if(!m[2].trim())continue;
+  const isModule=/\btype=["']module["']/.test(m[1]);
+  const result=spawnSync(process.execPath,["--check",...(isModule?["--input-type=module"]:[])],{
+   input:m[2],encoding:"utf8",maxBuffer:2000000
+  });
+  assert.equal(result.status,0,"Script parse failed ("+(isModule?"module":"classic")+"): "+result.stderr.slice(0,900));
+ }
+});

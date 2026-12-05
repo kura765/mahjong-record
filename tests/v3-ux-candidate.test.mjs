@@ -36,3 +36,13 @@ test("all inline candidate scripts are syntactically valid",()=>{
   assert.equal(result.status,0,"Script parse failed ("+(isModule?"module":"classic")+"): "+result.stderr.slice(0,900));
  }
 });
+
+test("public mock preview is isolated and its script parses",()=>{
+ const mock=readFileSync(path.join(root,"v3/previews/ux-improvements-20261205.html"),"utf8");
+ const scripts=[...mock.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/g)];
+ assert.equal(scripts.length,1);
+ assert.doesNotMatch(scripts[0][2],/localStorage|sessionStorage|supabase-js|fetch\s*\(|XMLHttpRequest/);
+ const result=spawnSync(process.execPath,["--check"],{input:scripts[0][2],encoding:"utf8"});
+ assert.equal(result.status,0,result.stderr);
+ assert.match(mock,/改善案プレビュー/);
+});

@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<meta name="theme-color" content="#f7f8fa"><meta name="mahjong-build" content="20261205-203000-v30-active-delete"><title>麻雀対局記録サイト v3.0</title>
+<meta name="theme-color" content="#f7f8fa"><meta name="mahjong-build" content="20261205-201500-v30-sync-layout"><title>麻雀対局記録サイト v3.0</title>
 <style>
 :root{--bg:#f5f6f8;--card:#fff;--ink:#18212f;--muted:#6b7280;--line:#e5e7eb;--accent:#2563eb;--accent2:#eaf1ff;--green:#16834a;--red:#c24141;--shadow:0 5px 20px rgba(25,35,55,.06)}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Noto Sans JP",sans-serif;font-size:15px}button,input,select{font:inherit}input:not([type=checkbox]):not([type=radio]):not([type=hidden]),select,textarea{font-size:16px}button{cursor:pointer}.app{max-width:1080px;margin:auto;padding-bottom:88px}.top{padding:20px 18px 12px;display:flex;align-items:center;justify-content:space-between}.brand{font-size:20px;font-weight:800;letter-spacing:.02em}.sub{font-size:12px;color:var(--muted);margin-top:3px}.status{font-size:11px;color:var(--green);background:#e8f6ed;padding:6px 9px;border-radius:99px}.content{padding:8px 14px 24px}.page{display:none}.page.active{display:block}.h1{font-size:23px;font-weight:800;margin:10px 4px 5px}.lead{color:var(--muted);font-size:13px;margin:0 4px 18px}.card{background:var(--card);border:1px solid var(--line);border-radius:17px;padding:16px;margin-bottom:13px;box-shadow:var(--shadow)}.card h2{font-size:16px;margin:0 0 13px}.row{display:flex;gap:10px;align-items:center}.between{justify-content:space-between}.muted{color:var(--muted)}.small{font-size:12px}.btn{border:0;border-radius:12px;padding:13px 16px;font-weight:700;background:var(--accent);color:#fff;min-height:46px}.btn.secondary{background:var(--accent2);color:var(--accent)}.btn.ghost{background:#f1f3f6;color:#374151}.btn.danger{background:#fff0f0;color:var(--red)}.btn.full{width:100%}.btn:active,.nav button:active{transform:scale(.98)}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}.stat{background:#f7f8fa;border-radius:12px;padding:12px}.stat strong{display:block;font-size:20px}.stat span{font-size:11px;color:var(--muted)}.players{display:grid;grid-template-columns:repeat(2,1fr);gap:9px}.player{border:1px solid var(--line);border-radius:13px;padding:12px}.seat{font-size:11px;color:var(--muted);font-weight:700}.pname{font-weight:750;margin:4px 0}.points{font-size:21px;font-weight:800;font-variant-numeric:tabular-nums}.field{margin:12px 0}.field label{display:block;font-size:12px;color:var(--muted);font-weight:700;margin-bottom:6px}.field input,.field select{width:100%;height:46px;border:1px solid #d9dee7;border-radius:11px;background:#fff;padding:0 12px;color:var(--ink)}.field input:focus,.field select:focus{outline:2px solid #c9d9ff;border-color:var(--accent)}.seat-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:9px}.handhead{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}.round{font-size:21px;font-weight:850}.chip{background:#eef2f7;border-radius:99px;padding:5px 9px;font-size:11px;color:#475569}.choice{display:flex;gap:8px;flex-wrap:wrap}.choice label{flex:1;min-width:85px}.choice input{position:absolute;opacity:0}.choice span{display:block;text-align:center;padding:12px 8px;border:1px solid var(--line);border-radius:11px;background:#fff;font-weight:700}.choice input:checked+span{border-color:var(--accent);background:var(--accent2);color:var(--accent)}.checklist{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}.check{display:flex;align-items:center;gap:9px;padding:11px;border:1px solid var(--line);border-radius:11px;background:#fff}.check input{width:19px;height:19px;accent-color:var(--accent)}.divider{height:1px;background:var(--line);margin:14px 0}.logitem{padding:12px 0;border-bottom:1px solid var(--line)}.logitem:last-child{border:0}.logtitle{font-weight:700}.positive{color:var(--green)}.negative{color:var(--red)}.empty{text-align:center;padding:25px;color:var(--muted);font-size:13px}.nav{position:fixed;bottom:0;left:0;right:0;background:rgba(255,255,255,.96);backdrop-filter:blur(12px);border-top:1px solid var(--line);display:flex;justify-content:center;z-index:5;padding:7px max(8px,env(safe-area-inset-right)) calc(7px + env(safe-area-inset-bottom))}.navin{display:flex;max-width:600px;width:100%;justify-content:space-around}.nav button{border:0;background:transparent;color:#7b8492;font-size:10px;padding:6px 12px;display:flex;flex-direction:column;align-items:center;gap:3px;border-radius:10px}.nav button b{font-size:19px;font-weight:500}.nav-icon{width:21px;height:21px;display:block;flex-shrink:0}.match-activity{margin:12px 0 14px;padding:11px 10px;border:1px solid var(--line);border-radius:12px;background:#fafbfd}
 .match-activity-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
@@ -438,7 +438,28 @@ html,body{width:100%;max-width:100%;overflow-x:hidden;overscroll-behavior-x:none
 @media(max-width:560px){#sync .conflict-columns{grid-template-columns:1fr}}
 #startRulesDetails>summary,.start-player-choose{scroll-margin-top:0}
 #home.scroll-target-open::after{content:"";display:block;height:100dvh;min-height:650px;pointer-events:none}
-</style></head>
+</style><style id="syncLayoutV2Styles">
+/* v3.0 sync-tab information architecture: existing controls retain their IDs and handlers. */
+#sync .sync-layout-step{font-size:11px;font-weight:800;letter-spacing:.04em;color:#2563eb;margin:0 0 7px}
+#sync .sync-layout-card>h2{margin:0 0 8px;font-size:17px}
+#sync .sync-layout-card>.small{line-height:1.65}
+#sync .sync-layout-inner{background:#fafbfd;border:1px solid #e5e7eb;border-radius:12px;padding:12px;margin:12px 0}
+#sync .sync-layout-inner>h3{font-size:14px;margin:0 0 7px}
+#sync .sync-layout-card #syncGuide{background:transparent;border:0;padding:0;margin:0}
+#sync .sync-layout-card #syncGuide>h2{font-size:16px;color:var(--ink);margin:0 0 8px}
+#sync .sync-layout-card #roomDetails>p#roomInfo{background:transparent;border:0;padding:6px 0;margin:5px 0 9px;font-weight:650;overflow-wrap:anywhere}
+#sync .sync-layout-card #roomViewer{margin:0;background:transparent;border:0;padding:0}
+#sync .sync-layout-card .cloud-details{margin:10px 0}
+#sync .sync-layout-card .cloud-details .cloud-details-body{padding:12px}
+#sync #roomDeletionDetails label:has(#roomDeletionBackupConfirmed){display:flex;align-items:flex-start;gap:9px;line-height:1.55;margin:13px 0;font-size:13px}
+#sync .sync-native #roomDeletionBackupConfirmed{display:block;flex:0 0 19px;width:19px;height:19px;min-width:19px;margin:1px 0 0;padding:0;accent-color:#2563eb}
+#sync .sync-native #dashboard{border:0;padding:0;margin:0;background:transparent}
+#sync .sync-layout-card #rooms{width:100%;margin:9px 0;min-height:44px;background:#fff}
+#sync .sync-layout-card #ownerInvite{margin-top:12px}
+#sync .sync-layout-card #ownerInvite h2{margin:0 0 8px}
+#sync #syncGuide #autoSyncTopStatus{margin:8px 0}
+</style>
+</head>
 <body><div class="app">
 <header class="top"><div><div class="brand">麻雀対局記録サイト <span id="siteVersion" style="font-size:11px;font-weight:500;color:var(--muted)">v3.0 正式版</span></div></div><div class="status" id="saveStatus">● この端末に保存</div><span id="globalCloudStatus" role="status" aria-live="polite" title="同期状態：確認中">クラウド確認中</span></header>
 <main class="content">
@@ -642,8 +663,55 @@ html,body{width:100%;max-width:100%;overflow-x:hidden;overscroll-behavior-x:none
 </div></section>
 </main></div>
 <nav class="nav"><div class="navin"><button class="active" data-page="home" onclick="showPage('home')"><b>⌂</b>ホーム</button><button data-page="record" onclick="showPage('record')"><b>＋</b>記録</button><button data-page="history" onclick="showPage('history')"><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 2.64-6.36L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l3 2"/></svg>履歴</button><button data-page="stats" onclick="showPage('stats')"><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V12h4v8"/><path d="M10 20V4h4v16"/><path d="M16 20v-9h4v9"/><path d="M3 20h18"/></svg>成績</button><button data-page="sync" onclick="showPage('sync')"><b>☁</b>同期</button><button data-page="settings" onclick="showPage('settings')"><b>⚙</b>設定</button></div></nav>
+<script id="syncLayoutBootstrap">
+(function(){
+ 'use strict';
+ const byId=id=>document.getElementById(id);
+ const dash=byId('dashboard');
+ if(!dash||dash.dataset.layoutV2)return;
+ dash.dataset.layoutV2='yes';
+ const card=(id,step,heading,help)=>{
+  const e=document.createElement('section');
+  e.className='card sync-layout-card';e.id=id;
+  const stepEl=document.createElement('p');stepEl.className='sync-layout-step';stepEl.textContent=step;
+  const title=document.createElement('h2');title.textContent=heading;
+  const desc=document.createElement('p');desc.className='small muted';desc.textContent=help;
+  e.append(stepEl,title,desc);return e;
+ };
+ const details=(heading)=>{
+  const e=document.createElement('details');e.className='cloud-details';
+  const summary=document.createElement('summary');summary.textContent=heading;
+  const body=document.createElement('div');body.className='cloud-details-body';
+  e.append(summary,body);return [e,body];
+ };
+ const account=card('syncAccountCard','STEP 1 / アカウント','アカウント・接続','ログイン中のアカウントを確認します。パスワード変更やログアウトは必要なときだけ行います。');
+ const accountBox=document.createElement('div');accountBox.className='sync-layout-inner';
+ const accountHeading=document.createElement('h3');accountHeading.textContent='ログイン中のアカウント';
+ accountBox.append(accountHeading,byId('who'),byId('logout'),byId('passwordSettings'));account.append(accountBox);
+ const room=card('syncRoomCard','STEP 2 / 共有ルーム','同期先のルーム','ルーム選択は通常の操作です。作成・招待・削除は必要な場合だけ開いてください。');
+ const selector=document.createElement('div');selector.className='sync-layout-inner';
+ const selectTitle=document.createElement('h3');selectTitle.textContent='共有ルームを選ぶ';
+ selector.append(selectTitle,byId('refresh'),byId('rooms'));room.append(selector);
+ const [createFold,createBody]=details('ルームの作成・招待');
+ const help=document.createElement('p');help.className='small';help.textContent='新しくルームを作る、招待リンクで参加・招待するときに使用します。';
+ createBody.append(help,byId('roomCreateDetails'),byId('pending'),byId('join'),byId('ownerInvite'));room.append(createFold);
+ const roomDetails=byId('roomDetails');
+ const roomInfo=byId('roomInfo'),deleteDetails=byId('roomDeletionDetails'),audit=byId('officialReadOnlyAudit'),viewer=byId('cloudViewerDetails');
+ const [adminFold,adminBody]=details('ルームの削除・詳細点検（通常は不要）');
+ adminBody.append(deleteDetails,audit);
+ roomDetails.replaceChildren(roomInfo,viewer,adminFold);
+ room.append(roomDetails);
+ const routine=card('syncRoutineCard','STEP 3 / 同期','同期状態の確認','「同期済み」の表示なら通常は操作不要です。変更が反映されない場合に確認してください。');
+ routine.append(byId('syncGuide'));
+ const advanced=card('syncAdvancedCard','必要な場合のみ','初回セットアップ・復旧・高度な管理','バックアップ、初回移行、競合の手動対応など、通常は操作しない項目です。');
+ advanced.append(byId('advancedSync'));
+ const oldHeading=Array.from(dash.children).filter(e=>e.tagName==='H2'||(e.tagName==='P'&&e.classList.contains('small')));
+ oldHeading.forEach(e=>e.remove());
+ dash.append(account,room,routine,advanced);
+})();
+</script>
 <script>
-const APP_BUILD='20261205-182500-v30-ux-release';
+const APP_BUILD='20261205-201500-v30-sync-layout';
 const APP_VERSION='3.0';
 let updateCheckBusy=false,lastUpdateCheckAt=0;
 function updateStatus(message){
@@ -3494,6 +3562,8 @@ async function selectRoom(id){
  $("roomDeletionBackupConfirmed").checked=false;
  $("roomDeletionStatus").textContent="";
  $("syncGuide").classList.toggle("hidden",!owner);
+ $("syncRoutineCard")?.classList.toggle("hidden",!owner);
+ $("syncAdvancedCard")?.classList.toggle("hidden",!owner);
  $("advancedSync").classList.toggle("hidden",!owner);
  $("ownerInvite").classList.toggle("hidden",!owner);$("invite").classList.toggle("hidden",!owner);$("ownerActions").classList.toggle("hidden",!owner);$("ownerPull").classList.toggle("hidden",!owner);
  $("roomInfo").textContent=currentRoom.title+" ／ "+(owner?"作成者（編集可能）":"参加者（閲覧専用）");

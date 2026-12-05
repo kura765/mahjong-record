@@ -71,7 +71,7 @@ try{
  await page.locator('.nav button[data-page="history"]').click();
  await page.locator('.history-entry[data-match-id="102"] > summary').click();
  await page.locator('button[onclick="deleteInvalidMatch(102)"]').click();
- const hist=await page.evaluate(()=>({deleted:db.matches.filter(m=>m.status==="削除済み").length,visible:[...document.querySelectorAll(".history-entry")].map(x=>x.dataset.matchId),checkpoint:!!localStorage.getItem("mahjongV3OfficialCloudCheckpoint:"+OFFICIAL_AUDIT_ROOM_ID)}));
+ const hist=await page.evaluate(rid=>({deleted:db.matches.filter(m=>m.status==="削除済み").length,visible:[...document.querySelectorAll(".history-entry")].map(x=>x.dataset.matchId),checkpoint:!!localStorage.getItem("mahjongV3OfficialCloudCheckpoint:"+rid)}),rid);
  assert.equal(hist.deleted,2);assert.deepEqual(hist.visible,["101"]);assert.equal(hist.checkpoint,true);
  await page.locator('.nav button[data-page="sync"]').click();
  assert.equal(await page.locator("#roomDeletionDetails").evaluate(e=>e.classList.contains("hidden")),true);

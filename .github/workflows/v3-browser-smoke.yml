@@ -8,6 +8,8 @@ on:
       - 'v3/official-cutover-guards.mjs'
       - 'v3/official-device-bootstrap.mjs'
       - 'tests/v3-official-browser-smoke.mjs'
+      - 'tests/v3-ux-browser-smoke.mjs'
+      - 'index.html'
       - '.github/workflows/v3-browser-smoke.yml'
   workflow_dispatch:
 
@@ -33,3 +35,4 @@ jobs:
         run: |
           node tests/v3-browser-smoke.mjs
           node tests/v3-official-browser-smoke.mjs
+          node tests/v3-ux-browser-smoke.mjs

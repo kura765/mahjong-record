@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<meta name="theme-color" content="#f7f8fa"><meta name="mahjong-build" content="20261202-030500-v241-quick-riichi-payment-period"><title>麻雀対局記録サイト v2.41</title>
+<meta name="theme-color" content="#f7f8fa"><meta name="mahjong-build" content="20261205-v30-official-release"><title>麻雀対局記録サイト v3.0</title>
 <style>
 :root{--bg:#f5f6f8;--card:#fff;--ink:#18212f;--muted:#6b7280;--line:#e5e7eb;--accent:#2563eb;--accent2:#eaf1ff;--green:#16834a;--red:#c24141;--shadow:0 5px 20px rgba(25,35,55,.06)}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Noto Sans JP",sans-serif;font-size:15px}button,input,select{font:inherit}input:not([type=checkbox]):not([type=radio]):not([type=hidden]),select,textarea{font-size:16px}button{cursor:pointer}.app{max-width:1080px;margin:auto;padding-bottom:88px}.top{padding:20px 18px 12px;display:flex;align-items:center;justify-content:space-between}.brand{font-size:20px;font-weight:800;letter-spacing:.02em}.sub{font-size:12px;color:var(--muted);margin-top:3px}.status{font-size:11px;color:var(--green);background:#e8f6ed;padding:6px 9px;border-radius:99px}.content{padding:8px 14px 24px}.page{display:none}.page.active{display:block}.h1{font-size:23px;font-weight:800;margin:10px 4px 5px}.lead{color:var(--muted);font-size:13px;margin:0 4px 18px}.card{background:var(--card);border:1px solid var(--line);border-radius:17px;padding:16px;margin-bottom:13px;box-shadow:var(--shadow)}.card h2{font-size:16px;margin:0 0 13px}.row{display:flex;gap:10px;align-items:center}.between{justify-content:space-between}.muted{color:var(--muted)}.small{font-size:12px}.btn{border:0;border-radius:12px;padding:13px 16px;font-weight:700;background:var(--accent);color:#fff;min-height:46px}.btn.secondary{background:var(--accent2);color:var(--accent)}.btn.ghost{background:#f1f3f6;color:#374151}.btn.danger{background:#fff0f0;color:var(--red)}.btn.full{width:100%}.btn:active,.nav button:active{transform:scale(.98)}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}.stat{background:#f7f8fa;border-radius:12px;padding:12px}.stat strong{display:block;font-size:20px}.stat span{font-size:11px;color:var(--muted)}.players{display:grid;grid-template-columns:repeat(2,1fr);gap:9px}.player{border:1px solid var(--line);border-radius:13px;padding:12px}.seat{font-size:11px;color:var(--muted);font-weight:700}.pname{font-weight:750;margin:4px 0}.points{font-size:21px;font-weight:800;font-variant-numeric:tabular-nums}.field{margin:12px 0}.field label{display:block;font-size:12px;color:var(--muted);font-weight:700;margin-bottom:6px}.field input,.field select{width:100%;height:46px;border:1px solid #d9dee7;border-radius:11px;background:#fff;padding:0 12px;color:var(--ink)}.field input:focus,.field select:focus{outline:2px solid #c9d9ff;border-color:var(--accent)}.seat-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:9px}.handhead{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}.round{font-size:21px;font-weight:850}.chip{background:#eef2f7;border-radius:99px;padding:5px 9px;font-size:11px;color:#475569}.choice{display:flex;gap:8px;flex-wrap:wrap}.choice label{flex:1;min-width:85px}.choice input{position:absolute;opacity:0}.choice span{display:block;text-align:center;padding:12px 8px;border:1px solid var(--line);border-radius:11px;background:#fff;font-weight:700}.choice input:checked+span{border-color:var(--accent);background:var(--accent2);color:var(--accent)}.checklist{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}.check{display:flex;align-items:center;gap:9px;padding:11px;border:1px solid var(--line);border-radius:11px;background:#fff}.check input{width:19px;height:19px;accent-color:var(--accent)}.divider{height:1px;background:var(--line);margin:14px 0}.logitem{padding:12px 0;border-bottom:1px solid var(--line)}.logitem:last-child{border:0}.logtitle{font-weight:700}.positive{color:var(--green)}.negative{color:var(--red)}.empty{text-align:center;padding:25px;color:var(--muted);font-size:13px}.nav{position:fixed;bottom:0;left:0;right:0;background:rgba(255,255,255,.96);backdrop-filter:blur(12px);border-top:1px solid var(--line);display:flex;justify-content:center;z-index:5;padding:7px max(8px,env(safe-area-inset-right)) calc(7px + env(safe-area-inset-bottom))}.navin{display:flex;max-width:600px;width:100%;justify-content:space-around}.nav button{border:0;background:transparent;color:#7b8492;font-size:10px;padding:6px 12px;display:flex;flex-direction:column;align-items:center;gap:3px;border-radius:10px}.nav button b{font-size:19px;font-weight:500}.nav-icon{width:21px;height:21px;display:block;flex-shrink:0}.match-activity{margin:12px 0 14px;padding:11px 10px;border:1px solid var(--line);border-radius:12px;background:#fafbfd}
 .match-activity-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
@@ -372,9 +372,73 @@ html,body{width:100%;max-width:100%;overflow-x:hidden;overscroll-behavior-x:none
 #scorePlayers .quick-riichi.is-riichi{background:#b91c1c;border-color:#b91c1c;color:white}
 .score-preview .pay-line{font-weight:700;color:#a32f2f}
 #xlsPeriodDates input{min-width:0;max-width:100%}
+.cloud-frame{display:block;width:100%;height:min(78vh,900px);min-height:520px;border:1px solid var(--line);border-radius:12px;background:#fff}
+.cloud-embed-help{font-size:12px;line-height:1.7;color:var(--muted)}
+.cloud-embed-actions{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+.cloud-embed-actions .btn{flex:1 1 150px}
+.navin button{min-width:0;flex:1;padding-left:3px;padding-right:3px}
+@media(max-width:480px){.cloud-frame{height:calc(100dvh - 200px);min-height:490px}.cloud-section .card{padding:10px}}
+</style><style id="integratedSyncStyle">
+#sync .sync-native{font-family:system-ui,-apple-system,"Noto Sans JP",sans-serif;background:#f5f7fa;color:#162335}#sync .sync-native *{box-sizing:border-box}#sync .sync-native{margin:0}#sync .sync-native{max-width:810px;margin:auto;padding:18px 14px 90px}#sync .sync-native h1{font-size:24px}#sync .sync-native h2{font-size:18px;margin-top:0}#sync .sync-native .card{background:white;border:1px solid #dce4ee;border-radius:16px;padding:18px;margin:15px 0}#sync .sync-native p,#sync .sync-native li{line-height:1.65}#sync .sync-native .small{font-size:13px;color:#667085}#sync .sync-native input,#sync .sync-native button{font:inherit}#sync .sync-native input{display:block;width:100%;padding:12px;border:1px solid #cbd5e1;border-radius:10px;margin:7px 0 13px}#sync .sync-native button{background:#2563eb;color:white;padding:12px 16px;border:0;border-radius:10px;font-weight:700;cursor:pointer;margin:4px 4px 4px 0}#sync .sync-native button:disabled{background:#aab4c5;cursor:not-allowed}#sync .sync-native .secondary{background:#e8f0ff;color:#1d4ed8}#sync .sync-native .warn{color:#a65b00}#sync .sync-native .error{color:#b42318}#sync .sync-native .ok{color:#0e7543}#sync .sync-native .hidden{display:none!important}#sync .sync-native pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#f1f5f9;border-radius:10px;padding:12px}#sync .sync-native select{font:inherit;max-width:100%;padding:12px;border:1px solid #cbd5e1;border-radius:10px}#sync .sync-native label{font-weight:700}#sync .sync-native a{color:#2456c2}#sync .sync-native #message{position:static;background:#eff6ff;padding:10px;border:1px solid #bbd2f9;border-radius:10px;overflow-wrap:anywhere;margin:10px 0}#sync .sync-native #message:empty{display:none}#sync .sync-native #message.error{background:#fff1f2;border-color:#fecdd3}#sync .sync-native #message.ok{background:#ecfdf5;border-color:#a7f3d0}#sync .sync-native main{padding:8px 7px 20px}#sync .sync-native main>.cloud-back,#sync .sync-native main>.cloud-heading,#sync .sync-native main>.cloud-intro{display:none}#sync .sync-native .card{padding:12px;margin:10px 0}#sync .sync-native button{font-size:14px;padding:10px}#sync .sync-native h2{font-size:16px}#sync .sync-native .sync-overview{border:1px solid #cbd5e1;border-radius:12px;padding:12px;margin:12px 0;background:#f8fafc}#sync .sync-native .sync-overview strong{display:block;font-size:17px}#sync .sync-native .sync-overview[data-state="ok"]{border-color:#8acfa9}#sync .sync-native .sync-overview[data-state="conflict"]{border-color:#ed9595}#sync .sync-native .sync-overview[data-state="pending"]{border-color:#e2bf73}#sync .sync-native .sync-change-list{margin:8px 0;padding:0;list-style:none}#sync .sync-native .sync-change-list li{padding:9px 10px;margin:6px 0;border-radius:9px;background:#fff;border:1px solid #e2e8f0;font-size:13px;line-height:1.55;overflow-wrap:anywhere}#sync .sync-native .sync-change-list li strong{display:block;font-size:13px;margin:0}#sync .sync-native .sync-guide{border:1px solid #b9ccec;background:#f5f9ff;border-radius:12px;padding:12px;margin:10px 0}#sync .sync-native .sync-guide h2{font-size:17px;margin:0 0 8px}#sync .sync-native .sync-guide p{font-size:13px;line-height:1.6;margin:6px 0}#sync .sync-native .sync-guide .hidden{display:none!important}#sync .sync-native .sync-guide .primary{width:100%;font-size:16px}#sync .sync-native .sync-guide .sync-guide-actions{display:flex;flex-wrap:wrap;gap:6px}#sync .sync-native .sync-guide #guideReview{margin-top:10px}#sync .sync-native .sync-guide #guideReview>div:not(.hidden){margin-top:10px;padding:12px;border:1px solid #b9ccec;border-radius:10px;background:#fff}#sync .sync-native .sync-guide #guideReview button{width:100%;margin:6px 0}#sync .sync-native .sync-guide #guideReview select{max-width:100%}#sync .sync-native .sync-guide small{font-size:12px;color:#566176}#sync .sync-native .cloud-details{border:1px solid #d8e2ef;border-radius:12px;margin:12px 0;background:#fff;overflow:hidden}#sync .sync-native .cloud-details>summary{cursor:pointer;padding:13px 14px;font-weight:700;list-style-position:inside;color:#234b82;touch-action:manipulation}#sync .sync-native .cloud-details[open]>summary{border-bottom:1px solid #d8e2ef;background:#f7faff}#sync .sync-native .cloud-details-body{padding:12px}#sync .sync-native .cloud-details-body>h2{margin-top:12px}#sync .sync-native .cloud-details-body>h2:first-child{margin-top:0}#sync .sync-native .viewer-panel{border:1px solid #dce4ee;border-radius:12px;padding:12px;margin:12px 0;background:#fff}#sync .sync-native .viewer-panel h2{margin:0 0 8px}#sync .sync-native .viewer-list{display:grid;gap:9px}#sync .sync-native .viewer-match{border:1px solid #d5dfea;border-radius:10px;overflow:hidden}#sync .sync-native .viewer-match>summary{padding:12px;cursor:pointer;list-style-position:inside;touch-action:manipulation}#sync .sync-native .viewer-match[open]>summary{background:#f5f9ff;border-bottom:1px solid #d5dfea}#sync .sync-native .viewer-match>summary strong{display:inline-block;margin-right:6px}#sync .sync-native .viewer-match-content{padding:11px}#sync .sync-native .viewer-caption{font-size:12px;color:#667085;margin:4px 0 9px}#sync .sync-native .viewer-data{width:100%;border-collapse:collapse;font-size:13px;margin:8px 0}#sync .sync-native .viewer-data th,#sync .sync-native .viewer-data td{border-bottom:1px solid #e2e8f0;padding:7px 5px;text-align:left}#sync .sync-native .viewer-data td.num{text-align:right;font-variant-numeric:tabular-nums}#sync .sync-native .viewer-hands{margin:0;padding:0;list-style:none}#sync .sync-native .viewer-hands li{padding:7px 0;border-bottom:1px solid #e2e8f0;font-size:13px}#sync .sync-native .viewer-hands li:last-child{border:0}#sync .sync-native .viewer-filter{width:100%;margin:5px 0 12px}#sync .sync-native .viewer-result{white-space:normal;overflow-wrap:anywhere}#sync .sync-native .viewer-score-table .viewer-name{white-space:nowrap}#sync .sync-native .viewer-score-table .viewer-points{white-space:nowrap}#sync .sync-native .viewer-score-table .viewer-rank{white-space:nowrap}@media(max-width:600px){
+ .viewer-match-content{padding:10px 8px}#sync .sync-native .viewer-score-table{display:block;margin:10px 0}#sync .sync-native .viewer-score-table tbody{display:block}#sync .sync-native .viewer-score-table tr{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:10px;padding:8px 2px;border-bottom:1px solid #e2e8f0}#sync .sync-native .viewer-score-table tr:first-child{display:none}#sync .sync-native .viewer-score-table td{border:0;padding:2px 3px}#sync .sync-native .viewer-score-table .viewer-name{font-weight:700;min-width:0;overflow-wrap:anywhere;white-space:normal}#sync .sync-native .viewer-score-table .viewer-points{text-align:right}#sync .sync-native .viewer-score-table .viewer-points::before{content:"持ち点：";font-size:11px;color:#667085;font-weight:400}#sync .sync-native .viewer-score-table .viewer-rank{grid-column:1/-1;text-align:right;color:#344054}#sync .sync-native .viewer-score-table .viewer-rank::before{content:"順位・収支：";font-size:11px;color:#667085}#sync .sync-native .viewer-match>summary{padding:10px}#sync .sync-native .viewer-match>summary strong{overflow-wrap:anywhere}
+}
+
+/* Sync UX redesign preview, read-only organization of existing actions */
+#syncGuide{border:2px solid #9dbbf0;background:#f7faff;border-radius:15px;padding:17px;margin:18px 0}#sync .sync-native #syncGuide>h2{color:#17499b;margin:0 0 5px;font-size:20px}#sync .sync-native #guideSync{display:block;width:100%;font-size:17px;padding:15px;margin:12px 0}#sync .sync-native #guideReview button{max-width:100%}#sync .sync-native #dashboard .cloud-details{margin-top:12px}#sync .sync-native #dashboard .cloud-details>summary{padding:12px;font-size:15px}#sync .sync-native #dashboard .cloud-details .cloud-details-body{padding:10px}#sync .sync-native #roomDetails>p#roomInfo{font-weight:600;background:#edf5ff;border-radius:8px;padding:10px}#sync .sync-native #roomViewer{margin:0}#sync .sync-native #guideStatus{font-weight:600}@media(max-width:600px){#syncGuide{padding:12px}#sync .sync-native #guideSync{font-size:16px}#sync .sync-native #dashboard button{white-space:normal}}
+
+#sync .sync-native{font-family:inherit;color:inherit;max-width:100%;background:transparent}
+#sync .sync-native main{padding:0}
+#sync .sync-native .card{box-shadow:none;border:1px solid var(--line,#dce4ee);border-radius:14px;background:var(--surface,#fff);padding:14px;margin:12px 0}
+#sync .sync-native #dashboard{border:0;padding:0;background:transparent}
+#sync .sync-native #syncGuide{margin:12px 0}
+#sync .sync-native button{width:auto;max-width:100%;font-size:14px;border-radius:10px}
+#sync .sync-native #guideSync{width:100%}
+#sync .sync-native #autoSyncTopStatus{border:0!important;background:transparent!important;padding:2px 0!important;font-size:15px}
+#sync .sync-native #setup,#sync .sync-native #auth{max-width:600px}
+#sync .sync-native .cloud-details{box-shadow:none}
+#sync .sync-native #message{position:static}
+#sync .sync-native #export{display:none!important}
+#globalCloudStatus{flex-shrink:0;white-space:nowrap;font-size:11px;font-weight:700}
+#globalCloudStatus[data-sync-state="synced"]{color:#168454}
+#globalCloudStatus[data-sync-state="offline"],#globalCloudStatus[data-sync-state="retry"],#globalCloudStatus[data-sync-state="conflict"]{color:#b45309}
+#globalCloudStatus[data-sync-state="pending"],#globalCloudStatus[data-sync-state="checking"]{color:#2563eb}
+#sync .sync-direct-action{display:flex;flex-direction:column;align-items:flex-start;gap:5px;margin:12px 0}
+#sync .sync-direct-action p{margin:0}
+#sync .auto-sync-settings{padding:8px 2px}
+#sync #officialReadOnlyAudit{border:1px solid #cddbe8;border-radius:12px;padding:12px;margin:12px 0}
+#sync #officialReadOnlyAudit h3{font-size:16px;margin:0 0 7px}
+#sync #officialAuditResults p{margin:5px 0;font-size:13px}
+#sync #officialAuditResults .audit-alert{font-weight:700}
+#sync .official-release-status{margin-top:15px;padding-top:12px;border-top:1px solid #cfdae6}
+#sync .official-release-status h4{margin:0 0 8px;font-size:14px}
+#sync #officialReleaseChecklist{font-size:13px;padding-left:22px;margin:6px 0}
+#sync #officialReleaseChecklist li{margin:5px 0}
+#sync .official-sync-preflight{margin-top:15px;padding-top:12px;border-top:1px solid #cfdae6}
+#sync .official-sync-preflight h4{margin:0 0 8px;font-size:14px}
+#sync #officialSyncPreflightResults p{margin:5px 0;font-size:13px;overflow-wrap:anywhere}
+#sync .official-backup-compare{margin-top:15px;padding-top:12px;border-top:1px solid #cfdae6}
+#sync .official-backup-compare h4{margin:0 0 8px;font-size:14px}
+#sync #officialBackupCompareResults p{margin:6px 0;font-size:13px;overflow-wrap:anywhere}
+#sync #officialBackupCompareResults .audit-alert{font-weight:700}
+#sync #guideStatus.hidden{display:none!important}
+#sync #guideStatus:not(.hidden){padding:9px 11px;border:1px solid #d8e2ef;border-radius:9px;background:#f8fafc}
+#sync .sync-utility-links{border-top:1px solid var(--line,#e5e7eb);margin-top:14px;padding-top:12px}
+#sync .sync-utility-links h3{font-size:15px;margin:0 0 8px}
+#sync .sync-utility-links p{margin:7px 0}
+#sync #conflictReview{border:1px solid #f0bd91;background:#fffbf5;border-radius:12px;padding:12px;margin:12px 0}
+#sync #conflictReview h3{margin:0 0 9px;font-size:16px}
+#sync .conflict-entry{padding:12px 0;border-top:1px solid #e9d5b5}
+#sync .conflict-columns{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:8px}
+#sync .conflict-version{padding:10px;border:1px solid #dfded9;border-radius:9px;background:white;overflow-wrap:anywhere;min-width:0}
+#sync .conflict-version b{display:block;margin-bottom:5px}
+#sync .conflict-version p{font-size:13px;margin:5px 0}
+#sync .conflict-choices{border-top:1px solid #e9d5b5;margin-top:12px;padding-top:12px}
+#sync .conflict-choices h4{margin:0 0 8px;font-size:14px}
+#sync .conflict-choices button{margin:4px 6px 4px 0}
+@media(max-width:560px){#sync .conflict-columns{grid-template-columns:1fr}}
 </style></head>
 <body><div class="app">
-<header class="top"><div><div class="brand">麻雀対局記録サイト <span id="siteVersion" style="font-size:11px;font-weight:500;color:var(--muted)">v2.41</span></div></div><div class="status" id="saveStatus">● この端末に保存</div></header>
+<header class="top"><div><div class="brand">麻雀対局記録サイト <span id="siteVersion" style="font-size:11px;font-weight:500;color:var(--muted)">v3.0 正式版</span></div></div><div class="status" id="saveStatus">● この端末に保存</div><span id="globalCloudStatus" role="status" aria-live="polite" title="同期状態：確認中">クラウド確認中</span></header>
 <main class="content">
 <section class="page active" id="home"><div class="h1">ホーム</div><p class="lead">対局の開始・続きの記録</p><div class="card"><div class="row between"><div><div class="small muted">現在の対局</div><div style="font-size:19px;font-weight:800;margin-top:3px" id="homeCurrent">対局はありません</div></div><span class="tag" id="homeTag">待機中</span></div><div class="divider"></div><div class="actions"><button class="btn full" onclick="showStartForm()">＋ 新しい半荘を始める</button><button class="btn secondary full hidden" id="resumeBtn" onclick="showPage('record')">対局を再開する</button></div>
 <div id="startForm" class="hidden" style="margin-top:14px">
@@ -459,7 +523,7 @@ html,body{width:100%;max-width:100%;overflow-x:hidden;overscroll-behavior-x:none
 <div class="actions" style="margin-top:10px"><button class="btn secondary" onclick="saveRuleSettings()">ルール設定を保存</button><button class="btn ghost" onclick="resetRuleSettings()">初期設定に戻す</button></div>
 <p class="small muted">開始点数・返し点とオカの整合性、およびウマの合計が0になることを確認します。対局形式・終了条件・切り上げ満貫は「その他の設定」で変更できます。</p>
 </div></details>
-<details class="card settings-accordion" id="settingsData"><summary class="settings-accordion-summary"><span>データ管理</span><span class="settings-chevron" aria-hidden="true"></span></summary><div class="settings-accordion-body"><p class="small muted">この端末に記録を保存します。Safariの「共有」→「ホーム画面に追加」から開く方法を推奨します。ホーム画面版はSafariと保存領域が別になる場合があるため、移行前にSafari側でバックアップを保存し、ホーム画面版で読み込んでください。</p><p class="small muted">バックアップはiCloud Driveなどブラウザ外に保存し、保存先を確認してください。</p><div class="field backup-name-field"><label for="backupFileName">バックアップのファイル名</label><div class="backup-name-row"><input id="backupFileName" type="text" maxlength="120" autocomplete="off" placeholder="未入力の場合は日付付きの名前"><span class="small muted">.json</span></div></div><div class="actions compact-stack"><button class="btn secondary" onclick="exportData('settings')">バックアップを書き出す</button><button class="btn ghost" onclick="document.getElementById('importFile').click()">バックアップを上書き復元</button><input type="file" id="importFile" accept="application/json" class="hidden" onchange="importData(event)"><button class="btn secondary" onclick="document.getElementById('mergeFile').click()">バックアップを統合する</button><input type="file" id="mergeFile" accept="application/json" class="hidden" onchange="readMergeBackup(event)"></div><div id="mergePanel" class="hidden"></div><div class="divider"></div><button class="btn danger full" onclick="clearData()">すべての試作データを削除</button></div></details>
+<details class="card settings-accordion" id="settingsData"><summary class="settings-accordion-summary"><span>データ管理</span><span class="settings-chevron" aria-hidden="true"></span></summary><div class="settings-accordion-body"><p class="small muted">この端末に記録を保存します。Safariの「共有」→「ホーム画面に追加」から開く方法を推奨します。ホーム画面版はSafariと保存領域が別になる場合があるため、移行前にSafari側でバックアップを保存し、ホーム画面版で読み込んでください。</p><p class="small muted">バックアップはiCloud Driveなどブラウザ外に保存し、保存先を確認してください。</p><div class="field backup-name-field"><label for="backupFileName">バックアップのファイル名</label><div class="backup-name-row"><input id="backupFileName" type="text" maxlength="120" autocomplete="off" placeholder="未入力の場合は日付付きの名前"><span class="small muted">.json</span></div></div><div class="actions compact-stack"><button class="btn secondary" onclick="exportData('settings')">この端末の全データを保存</button><button type="button" id="cloudBackupSettings" class="btn secondary" onclick="exportCloudBackupFromSettings()">クラウドの全データを保存</button><button class="btn ghost" onclick="document.getElementById('importFile').click()">バックアップを上書き復元</button><input type="file" id="importFile" accept="application/json" class="hidden" onchange="importData(event)"><button class="btn secondary" onclick="document.getElementById('mergeFile').click()">バックアップを統合する</button><input type="file" id="mergeFile" accept="application/json" class="hidden" onchange="readMergeBackup(event)"></div><div id="mergePanel" class="hidden"></div><div class="divider"></div><button class="btn danger full" onclick="clearData()">すべての試作データを削除</button></div></details>
 <details class="card settings-accordion" id="settingsExcel"><summary class="settings-accordion-summary"><span>Excel出力</span><span class="settings-chevron" aria-hidden="true"></span></summary><div class="settings-accordion-body"><div class="field"><label for="xlsFile">既存Excel（任意）</label><input type="file" id="xlsFile" accept=".xlsx" class="hidden" onchange="syncXlsFileSelection()"><div class="xls-file-row"><button type="button" class="btn secondary" onclick="document.getElementById('xlsFile').click()">ファイルを選択</button><span id="xlsFileName" aria-live="polite">ファイル未選択</span><button type="button" class="btn ghost hidden" id="xlsFileClear" onclick="clearXlsFileSelection()" aria-label="選択したExcelファイルを解除">解除</button></div><p class="small muted">未選択なら新規作成。既存ファイルは変更せずコピーを保存します。</p></div><div class="field"><label for="xlsPeriod">出力対象期間</label><select id="xlsPeriod" onchange="refreshXlsPeriod()"><option value="all">全期間</option><option value="month">月指定</option><option value="year">年指定</option><option value="custom">期間指定</option></select></div><div id="xlsPeriodYM" class="stats-filter-row hidden"><div class="field"><label for="xlsYear">年</label><select id="xlsYear"></select></div><div class="field" id="xlsMonthField"><label for="xlsMonth">月</label><select id="xlsMonth"></select></div></div><div id="xlsPeriodDates" class="stats-filter-row hidden"><div class="field"><label for="xlsFrom">開始日（任意）</label><input type="date" id="xlsFrom"></div><div class="field"><label for="xlsTo">終了日（任意）</label><input type="date" id="xlsTo"></div></div><div class="field"><label for="xlsMode">ポイント記録の分類</label><select id="xlsMode" onchange="document.getElementById('xlsCustomField').classList.toggle('hidden',this.value!=='custom')"><option value="month">月別</option><option value="day">日付別</option><option value="year">年別</option><option value="custom">任意のシート名</option></select></div><div class="field hidden" id="xlsCustomField"><label for="xlsCustom">シート名</label><input id="xlsCustom" maxlength="31"></div><div class="field"><label for="xlsName">出力ファイル名（任意）</label><input id="xlsName" placeholder="未入力の場合は自動命名"></div><button class="btn secondary full" id="xlsExport" onclick="exportExcel()">Excelを書き出す</button><p class="small muted" id="xlsStatus">指定期間の完了済み対局を出力します。追記時は期間外の既存記録も保持して集計します。</p></div></details><details class="card settings-accordion" id="settingsOther"><summary class="settings-accordion-summary"><span>その他</span><span class="settings-chevron" aria-hidden="true"></span></summary><div class="settings-accordion-body"><label class="row" style="gap:12px;align-items:center"><input type="checkbox" id="preventZoomSetting" style="width:21px;height:21px;flex-shrink:0" onchange="setPreventZoom(this.checked)"><span>ピンチ拡大を抑制する</span></label><p class="small muted">通常はオンです。文字が小さいなど、拡大が必要な場合はオフにしてください。ブラウザやアクセシビリティ機能によっては拡大できることがあります。</p></div></details>
 <details class="card settings-accordion" id="settingsUpdate"><summary class="settings-accordion-summary"><span>アプリの更新</span><span class="settings-chevron" aria-hidden="true"></span></summary><div class="settings-accordion-body"><p class="small muted">ホーム画面版で変更が反映されない場合は、ここから最新版を確認できます。対局の入力途中は、更新前に局を保存してください。</p><p id="appUpdateStatus" class="small muted" role="status">更新状態を確認できます。</p><div class="actions"><button class="btn secondary" id="checkAppUpdateButton" onclick="checkAppUpdate(true)">最新版を確認する</button><button class="btn ghost" onclick="reloadFreshApp()">最新版を読み込む</button></div><div class="settings-update-history"><div class="card patch-card"><details><summary><span>更新履歴 <span class="patch-version">v2.41</span></span><span class="patch-expand" aria-hidden="true">＋</span></summary><div class="patch-entries">
 <section><h3>v2.41</h3><p>持ち点欄から立直を入力・解除。和了点入力時に他家の支払いを表示。Excel出力に月・年・任意期間の指定を追加。</p></section>
@@ -506,12 +570,63 @@ html,body{width:100%;max-width:100%;overflow-x:hidden;overscroll-behavior-x:none
 <section><h3>v2.0</h3><p>半荘の自動終了、西入、ウマ・オカを含む精算を追加。</p></section>
 </div></details></div></div></div></details>
 <details class="card settings-accordion" id="settingsStorage"><summary class="settings-accordion-summary"><span>保存状態の診断</span><span class="settings-chevron" aria-hidden="true"></span></summary><div class="settings-accordion-body"><p class="small muted">保存・読み込みの状態を記録します。プレイヤー名や対局の詳細は診断ログには含めません。Safariの保存領域が丸ごと消えると診断ログも消えます。</p><pre id="storageDiagSummary" style="font-size:12px;white-space:pre-wrap;line-height:1.8"></pre><div class="actions"><button class="btn secondary" onclick="refreshStorageDiagnostics()">状態を更新</button><button class="btn ghost" onclick="copyStorageDiagnostics()">診断結果をコピー</button></div><details style="margin-top:12px"><summary>最近の診断履歴を見る</summary><pre id="storageDiagEvents" style="font-size:11px;white-space:pre-wrap;overflow-wrap:anywhere;max-height:300px;overflow:auto"></pre></details></div></details>
-<div class="notice">本試作版では、クラウド同期・複数端末同期・本格的な変更履歴・全特殊ルールには未対応です。</div></section>
+<div class="notice">v3.0 正式版です。クラウド同期は「同期」タブから操作します。正式利用前の検証用です。</div></section>
+<section class="page cloud-section" id="sync"><div class="h1">同期</div><p class="lead">端末とクラウドの状態を確認・管理します。</p><div class="sync-native">
+<p id="message" role="status" aria-live="polite"></p>
+<section class="card" id="setup"><h2>1. Supabase 接続</h2>
+<p class="small">開発用Supabaseプロジェクトが設定されています。接続後はメールログインを行ってください。別のSupabaseを使う場合のみ設定を変更してください。<strong>secret / service_role key は絶対に入力しないでください。</strong>接続情報はこのブラウザにのみ保存されます。</p>
+<label for="url">Project URL</label><input id="url" placeholder="https://example.supabase.co" autocomplete="off">
+<label for="key">Publishable / anon key</label><input id="key" placeholder="sb_publishable_... または anon JWT" autocomplete="off">
+<button id="connect">接続</button><button class="secondary" id="forget">接続設定を消去</button>
+</section>
+<section class="card hidden" id="auth"><h2>2. ログイン</h2><p class="small">初めての場合はメールのログインリンクを使用してください。ログイン後にパスワードを設定すると、次回からメールとパスワードでログインできます。</p><label for="email">メールアドレス</label><input type="email" id="email" autocomplete="email"><label for="loginPassword">パスワード（設定済みの場合）</label><input type="password" id="loginPassword" autocomplete="current-password" minlength="8"><button id="passwordLogin" type="button">パスワードでログイン</button><button id="login" class="secondary" type="button">メールでログインリンクを送信</button></section>
+<section class="card hidden" id="dashboard"><h2>共有ルーム</h2><p class="small">同期先を確認できます。通常は変更を自動で送受信します。</p>
+<p id="who" class="small"></p><button class="secondary" id="logout">ログアウト</button><details class="cloud-details" id="passwordSettings"><summary>ログイン用パスワードを設定・変更</summary><div class="cloud-details-body"><p class="small">ログイン中のアカウントにパスワードを登録します。12文字以上を推奨します。パスワードはブラウザのローカル保存領域には記録しません。再認証が必要な場合は画面の案内に従ってください。</p><label for="newPassword">新しいパスワード</label><input type="password" id="newPassword" autocomplete="new-password" minlength="12"><label for="confirmPassword">新しいパスワード（確認）</label><input type="password" id="confirmPassword" autocomplete="new-password" minlength="12"><button type="button" id="setPassword">パスワードを設定・変更</button></div></details>
+<details class="cloud-details" id="roomCreateDetails"><summary>新しいルームを作成</summary><div class="cloud-details-body"><label for="title">新しいルーム名</label><input id="title" placeholder="例：2026年11月の対局"><button id="create">非公開ルームを作成</button></div></details>
+<p id="pending" class="small"></p><button id="join" class="hidden">招待リンクから参加する</button>
+<h2>同期先のルーム</h2><button class="secondary" id="refresh">ルーム一覧を更新</button><select id="rooms"><option value="">ルームを選択</option></select>
+<div id="roomDetails" class="hidden"><p id="roomInfo"></p><section id="officialReadOnlyAudit" class="hidden" aria-label="正式運用ルームの読み取り専用点検"><h3>正式運用データの点検</h3><p class="small">この画面は読み取り専用です。データの追加・更新・削除や自動同期は行いません。</p><button id="runOfficialAudit" class="secondary" type="button">正式クラウドを読み取り専用で点検</button><p id="officialAuditStatus" class="small" role="status" aria-live="polite">未点検</p><div id="officialAuditResults"></div><div class="official-release-status" role="region" aria-label="正式公開前の必須確認"><h4>正式公開前の必須確認</h4><p class="small">安全のため、未確認の項目がある間は正式公開できません。この表示は公開操作ではありません。</p><p id="officialRoomIdentity" class="small" role="status">正式ルームの識別子を確認しています。</p><ul id="officialReleaseChecklist"></ul><p id="officialReleaseDecision" class="small" role="status"></p></div><div class="official-sync-preflight"><h4>正式同期の事前診断（読み取り専用）</h4><p class="small">現在の端末データと正式クラウドの一致状況を調べます。テスト専用ルームの記録が端末にある場合は不一致になるのが正常です。診断だけでは正式同期は有効になりません。</p><button type="button" id="runOfficialSyncPreflight" class="secondary">この端末の正式同期準備を確認</button><p id="officialSyncPreflightStatus" class="small" role="status">未診断</p><div id="officialSyncPreflightResults"></div></div><div class="official-sync-preflight"><h4>正式版への移行準備（読み取り専用）</h4><p class="small">検証端末の記録と正式クラウドを区別し、正式版に使う新しい端末保存領域の準備を診断します。検証用の対局データは正式版に送信しません。この操作は保存・復元・同期を一切行いません。</p><button type="button" id="runOfficialCutoverPlan" class="secondary">正式版のデータ分離を診断</button><p id="officialCutoverPlanStatus" class="small" role="status">未診断</p><div id="officialCutoverPlanResults" class="small" aria-live="polite"></div></div><div class="official-sync-preflight"><h4>正式端末の初回セットアップ（正式公開の承認後のみ）</h4><p class="small">正式クラウドのデータだけを独立保存領域に導入し、同期基準を作成します。既存の正式保存領域があるときは上書きしません。公開承認までボタンは使用できません。</p><label><input type="checkbox" id="officialBootstrapBackupConfirmed"> 端末・クラウドのJSONバックアップを別途保管しました</label><button type="button" id="bootstrapOfficialDevice" class="secondary" disabled>正式クラウドから初回セットアップ</button><p id="officialBootstrapStatus" class="small" role="status">正式公開前：利用不可</p></div><div class="official-backup-compare"><h4>元バックアップとの一致確認（読み取り専用）</h4><p class="small">正式運用ルームに保存する前の元JSONを選んでください。ファイルとクラウドを比較するだけで、記録を復元・変更・送信しません。完全一致しない場合は差異を表示します。</p><label for="officialBackupFile">比較する元JSONファイル</label><input type="file" id="officialBackupFile" accept=".json,application/json"><button type="button" class="secondary" id="compareOfficialBackup">元バックアップと比較する</button><p id="officialBackupCompareStatus" role="status" class="small">未比較</p><div id="officialBackupCompareResults"></div></div></section><details class="cloud-details" id="cloudViewerDetails"><summary>クラウド上の対局・成績を確認（閲覧のみ）</summary><div class="cloud-details-body"><section id="roomViewer" class="viewer-panel" aria-label="クラウド対局の閲覧"><h2>保存済みの対局を見る</h2><p id="viewerCount" class="small"></p><label for="viewerFilter">半荘名・プレイヤーで検索</label><input id="viewerFilter" class="viewer-filter" placeholder="半荘名やプレイヤー名を入力"><div id="viewerMatches" class="viewer-list"></div><h2 style="margin-top:18px">終了した半荘の成績</h2><p class="viewer-caption">完了した半荘のみ集計します。進行中・中断中は含みません。</p><div id="viewerStats"></div></section>
+</div></details><div id="syncGuide" class="sync-guide"><h2>同期状況</h2><p id="autoSyncTopStatus" role="status" aria-live="polite" class="small" style="font-weight:700;background:#eef5ff;border:1px solid #bdd4fa;border-radius:10px;padding:10px">自動同期：接続先を確認しています</p><p id="lastSyncConfirmed" class="small" aria-live="polite">最終確認：まだありません</p><p class="small">正式ルームは初回セットアップを完了してから使用します。自動同期は初期状態OFFです。バックアップと端末データを確認後、必要な場合だけONにしてください。</p><div class="sync-direct-action"><button id="guideSync" class="secondary" type="button">同期状況を手動で確認</button><button id="openConflictReview" class="secondary" type="button">停止中の競合を確認</button><p class="small">上の操作は、変更が反映されない場合や競合時に使用します。</p></div><p id="guideStatus" class="hidden" role="status" aria-live="polite"></p><div id="conflictReview" class="hidden" role="region" aria-label="同期競合の比較"><h3>同期の競合を確認</h3><p class="small">双方で変更された半荘を比較します。表示するだけでは端末・クラウドのデータは変更されません。</p><p id="conflictReviewStatus" role="status"></p><div id="conflictReviewItems"></div><button id="refreshConflictReview" type="button" class="secondary">最新の差分を再確認</button><div class="conflict-choices"><h4>競合への対応を選ぶ</h4><p class="small">複数の競合がある場合、クラウド版を採用する準備は全競合半荘が対象です。半荘ごとの選択にはまだ対応していません。</p><button type="button" id="conflictKeepDevice" class="secondary">端末版をバックアップして残す</button><button type="button" id="conflictPreferCloud" class="secondary">クラウド版を採用する内容を確認</button><p id="conflictChoiceStatus" class="small" role="status">どちらの操作でも、確認なく記録は上書きされません。</p></div></div><div id="guideReview"><div id="pullReview" class="hidden"><p id="pullStatus"></p><button id="downloadLocalBeforePull" class="secondary">現在の試験入力をバックアップ</button>
+<label style="display:flex;align-items:center;gap:8px;font-weight:normal;font-size:13px"><input type="checkbox" id="pullBackupConfirmed" style="width:auto;margin:0"><span id="pullBackupLabel">バックアップファイルを保存・確認しました</span></label>
+<button id="applyPull" disabled>クラウド → この端末へ取り込む</button></div><div id="updateReview" class="hidden"><p id="updateStatus"></p><label for="updateTarget">クラウドへ反映する半荘</label><select id="updateTarget"></select><p id="updateTargetDetails" class="small" aria-live="polite"></p><button id="applyUpdate">この端末 → クラウドへ保存</button></div></div><small>手動で取り込む場合はバックアップと変更内容の確認が必要です。</small></div><details class="cloud-details" id="advancedSync"><summary>詳細設定・トラブル対応</summary><div class="cloud-details-body"><p class="small">招待・初回移行・競合時の復旧など、通常は操作しない項目です。</p><details class="cloud-details"><summary>ルームの招待・管理</summary><div class="cloud-details-body"><div id="ownerInvite"><h2>招待リンク</h2><button id="invite">招待リンクを作成（24時間・1回限り）</button><p id="inviteOutput" class="small"></p></div></div></details><div id="syncOverview" class="sync-overview" role="status" aria-live="polite" data-state="unknown"><strong id="syncOverviewTitle">同期状況：未確認</strong><p id="syncOverviewDetails" class="small">確認しても記録は変更されません。</p><ul id="syncChangeList" class="sync-change-list" aria-label="未送信の半荘一覧"></ul><button id="checkSyncOverview" class="secondary">同期状況を確認</button></div><h2>クラウド側の保存記録</h2><p id="metaStatus" class="small"></p><ul id="matches"></ul><button class="secondary" id="export" disabled>クラウド全体のバックアップを保存</button>
+<details class="cloud-details"><summary>初回復元・競合時の復旧（注意して操作）</summary><div class="cloud-details-body"><div id="ownerPull" style="border:1px solid #dce4ee;border-radius:12px;padding:12px;margin:12px 0">
+<h2>クラウドから試験入力へ取り込む</h2>
+<p class="small">ローカルとクラウドを比較します。競合する半荘は通常取り込みません。明示的に選択した場合のみ、競合した半荘に限りクラウドの記録を採用します。端末の元記録は事前にJSON保存してください。設定の不一致や未追跡のID重複は拒否します。</p>
+<button id="comparePull" class="secondary">クラウドからの受信候補を調べる</button>
+<button id="restoreInitial" class="secondary" type="button">新しい端末に初回復元（端末側を置き換える）</button>
+<button id="comparePullCloudWins" class="secondary">競合時：クラウド版を優先して比較</button>
+
+</div></div></details>
+<div id="ownerActions">
+<h2>手動送信・自動同期の設定</h2>
+<p class="small">競合時の上書きを防ぐため、変更を確認してから保存します。</p>
+<details class="cloud-details"><summary>個別に送信内容を確認する（復旧時のみ）</summary><div class="cloud-details-body"><button id="scanUpdates" class="secondary">クラウドへの送信候補を調べる</button></div></details>
+<details class="cloud-details"><summary>自動同期の設定</summary><div class="cloud-details-body"><div class="auto-sync-settings">
+<p class="small">専用テストルームまたは「V3_移行復旧テスト_複製専用」では、初回復元で同期基準を作成した後に利用できます。保存時と約15秒ごとに確認し、競合時は停止します。正式運用ルームでは無効です。</p>
+<button id="autoSyncToggle" class="secondary">自動同期をオンにする</button>
+<p id="autoSyncStatus" class="small" role="status" aria-live="polite">未接続：試験用ルームと端末の同期基準を確認してください。</p>
+</div>
+
+</div></details><details class="cloud-details"><summary>初回移行・JSONからの復元</summary><div class="cloud-details-body"><h2>バックアップの取り込み</h2>
+<p class="small">旧サイトの保存記録またはJSONバックアップを取り込むための機能です。移行済みの場合は操作不要です。内容を確認するまで送信しません。</p>
+<details class="cloud-details"><summary>旧バージョンからの初回移行</summary><div class="cloud-details-body"><p class="small">古い記録がまだクラウドに移っていない場合だけ使用します。すでに移行済みなら操作しないでください。</p><button id="scanLocal" class="secondary">同じドメインのv2.22記録を確認</button></div></details>
+<details class="cloud-details"><summary>開発用の移行操作（通常は不要）</summary><div class="cloud-details-body"><button id="scanTrial" class="secondary">v3.0試験入力の記録を確認</button>
+</div></details>
+<p id="localStatus" class="small"></p>
+<label for="backup">または、バックアップJSONを選択</label><input type="file" id="backup" accept=".json,application/json">
+<button id="inspectFile" class="secondary">ファイルの内容を確認</button>
+<div id="importReview" class="hidden" aria-live="polite"><h2>取り込み前の確認</h2><p id="importSource"></p><ul id="importDetails"></ul>
+<p class="small">新しいルームへの初回取り込みを想定しています。設定または記録に差異があればサーバー側で全件を拒否します。取り込み後は元データの保存も続けてください。</p>
+<button id="upload" disabled>確認したデータをクラウドに保存</button>
+</div></div></details></div></div></details></div>
+</section><section class="card"><h2>安全性について</h2><p class="small">招待リンクは第三者に公開しないでください。ルーム作成者だけが編集でき、参加者は閲覧専用です。試験専用ルームでのみ自動同期し、競合した場合は自動停止します。</p>
+<div class="sync-utility-links"><h3>バックアップの検査・統合</h3><p class="small">必要に応じて使う補助機能です。いずれも確認だけでは端末の記録やクラウドを書き換えません。</p><p><a href="v3/migration-check.html">移行前チェック</a>：バックアップJSONの形式・重複を検査</p><p><a href="v3/import-preview.html">ローカル統合プレビュー</a>：2つのバックアップを比較して統合JSONを作成</p></div></section>
+</div></section>
 </main></div>
-<nav class="nav"><div class="navin"><button class="active" data-page="home" onclick="showPage('home')"><b>⌂</b>ホーム</button><button data-page="record" onclick="showPage('record')"><b>＋</b>記録</button><button data-page="history" onclick="showPage('history')"><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 2.64-6.36L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l3 2"/></svg>履歴</button><button data-page="stats" onclick="showPage('stats')"><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V12h4v8"/><path d="M10 20V4h4v16"/><path d="M16 20v-9h4v9"/><path d="M3 20h18"/></svg>成績</button><button data-page="settings" onclick="showPage('settings')"><b>⚙</b>設定</button></div></nav>
+<nav class="nav"><div class="navin"><button class="active" data-page="home" onclick="showPage('home')"><b>⌂</b>ホーム</button><button data-page="record" onclick="showPage('record')"><b>＋</b>記録</button><button data-page="history" onclick="showPage('history')"><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 2.64-6.36L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l3 2"/></svg>履歴</button><button data-page="stats" onclick="showPage('stats')"><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V12h4v8"/><path d="M10 20V4h4v16"/><path d="M16 20v-9h4v9"/><path d="M3 20h18"/></svg>成績</button><button data-page="sync" onclick="showPage('sync')"><b>☁</b>同期</button><button data-page="settings" onclick="showPage('settings')"><b>⚙</b>設定</button></div></nav>
 <script>
-const APP_BUILD='20261202-030500-v241-quick-riichi-payment-period';
-const APP_VERSION='2.41';
+const APP_BUILD='20261205-v30-official-release';
+const APP_VERSION='3.0';
 let updateCheckBusy=false,lastUpdateCheckAt=0;
 function updateStatus(message){
  const el=document.getElementById('appUpdateStatus');if(el)el.textContent=message;
@@ -563,8 +678,8 @@ function reloadFreshApp(){
  window.location.assign(url.toString());
 }
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkAppUpdate(false)});
-const KEY='mahjongPrototypeV1', RECOVERY_KEY='mahjongPrototypeV1_recovery';
-const DIAG_KEY='mahjongStorageDiagnosticV1';
+const KEY='mahjongV3Official', RECOVERY_KEY='mahjongV3Official_recovery';
+const DIAG_KEY='mahjongV3OfficialDiagnostic';
 let diagEntries=[],diagLastSave=null,diagStorageOK=true,diagBoot=null;
 function diagProbe(key){
  try{const raw=localStorage.getItem(key);if(raw===null)return {state:'なし',size:0};
@@ -618,9 +733,10 @@ function validStoredData(x){
  return x&&typeof x==='object'&&!Array.isArray(x)&&Array.isArray(x.players)&&Array.isArray(x.matches)&&
  (x.active===null||x.active===undefined||(x.active&&Array.isArray(x.active.names)&&x.active.names.length===4));
 }
+const CLOUD_PULL_JOURNAL='mahjongV3OfficialCloudPullJournal';
 let migratedPausedMatch=false;
 let db=load();diagInitialize();let undoStack=[];
-const ZOOM_PREF_KEY='mahjongPreventZoom';
+const ZOOM_PREF_KEY='mahjongV3OfficialPreventZoom';
 let preventZoom=localStorage.getItem(ZOOM_PREF_KEY)!=='off';
 function setPreventZoom(enabled){
  preventZoom=Boolean(enabled);
@@ -673,11 +789,66 @@ function normalizeMatchStorage(data){
   // Keep existing identities as stored. Never infer relationships by matching names on subsequent loads.
   if(data.playerRegistry.some(p=>!p||typeof p.id!=='string'||typeof p.name!=='string'||typeof p.deleted!=='boolean')||
    new Set(data.playerRegistry.map(p=>p.id)).size!==data.playerRegistry.length)throw Error('プレイヤーIDの保存形式が不正です。');
+  // Reconstruct missing historical identities only when names and IDs agree.
+  const known=new Map(data.playerRegistry.map(p=>[p.id,p.name]));
+  const absent=new Map();
+  for(const match of allStoredMatches(data)){
+   if(!Array.isArray(match.names)||match.names.length!==4||
+      !Array.isArray(match.playerIds)||match.playerIds.length!==4)
+    throw Error('対局のプレイヤー情報が不正です。');
+   for(let i=0;i<4;i++){
+    const id=match.playerIds[i],name=match.names[i];
+    if(typeof id!=='string'||!id||typeof name!=='string'||!name.trim())
+     throw Error('過去のプレイヤーIDまたは名前が不正です。');
+    if(known.has(id)){
+     if(known.get(id)!==name)throw Error('対局のプレイヤーIDと名前が一致しません。');
+    }else if(absent.has(id)){
+     if(absent.get(id)!==name)throw Error('同じ過去プレイヤーIDに異なる名前があります。');
+    }else absent.set(id,name);
+   }
+  }
+  const names=new Set(data.playerRegistry.map(p=>p.name));
+  for(const [id,name] of absent){
+   if(names.has(name))throw Error('過去のプレイヤー名が重複するため安全に復元できません。');
+   names.add(name);
+   data.playerRegistry.push({id,name,deleted:true});
+  }
+  if(absent.size)migratedPausedMatch=true;
   data.players=data.playerRegistry.filter(p=>!p.deleted).map(p=>p.name);
  }
  return data;
 }
+function recoverInterruptedPullOnStartup(){
+ let raw;
+ try{raw=localStorage.getItem(CLOUD_PULL_JOURNAL)}catch(e){return '取り込みの復旧情報を読み取れません。保存操作を停止してください。'}
+ if(raw===null)return null;
+ try{
+  const entry=JSON.parse(raw);
+  if(!entry||entry.schema!==1||typeof entry.roomId!=='string'||
+     !(entry.oldData===null||typeof entry.oldData==='string')||
+     !(entry.oldCheckpoint===null||typeof entry.oldCheckpoint==='string')||
+     typeof entry.newData!=='string'||typeof entry.newCheckpoint!=='string')throw Error('復旧情報が不正です');
+  const key='mahjongV3OfficialCloudCheckpoint:'+entry.roomId;
+  const data=localStorage.getItem(KEY),checkpoint=localStorage.getItem(key);
+  if(data===entry.newData&&checkpoint===entry.newCheckpoint){
+   localStorage.removeItem(CLOUD_PULL_JOURNAL);return null;
+  }
+  if((data!==entry.oldData&&data!==entry.newData)||(checkpoint!==entry.oldCheckpoint&&checkpoint!==entry.newCheckpoint))
+   throw Error('取り込み後に別の更新が検出されました');
+  if(checkpoint!==entry.oldCheckpoint){
+   if(entry.oldCheckpoint===null)localStorage.removeItem(key);else localStorage.setItem(key,entry.oldCheckpoint);
+  }
+  if(data!==entry.oldData){
+   if(entry.oldData===null)localStorage.removeItem(KEY);else localStorage.setItem(KEY,entry.oldData);
+  }
+  if(localStorage.getItem(KEY)!==entry.oldData||localStorage.getItem(key)!==entry.oldCheckpoint)
+   throw Error('復旧結果を確認できません');
+  localStorage.removeItem(CLOUD_PULL_JOURNAL);return null;
+ }catch(e){return '中断したクラウド取り込みを自動復旧できません。記録の編集・保存を停止してください。詳細：'+e.message}
+}
 function load(){
+ const pendingRecoveryError=recoverInterruptedPullOnStartup();
+ if(pendingRecoveryError){storageReadError=pendingRecoveryError;return blank()}
  let primary,secondary;
  try{primary=localStorage.getItem(KEY);secondary=localStorage.getItem(RECOVERY_KEY);}
  catch(e){storageReadError='ブラウザの保存領域を読み込めません。別のブラウザやプライベートモードを確認してください。';return blank()}
@@ -694,8 +865,11 @@ function load(){
  }
  return blank();
 }
+const OFFICIAL_STAGE_LOCAL_INPUT_LOCKED=false;
 function save(){
  const status=document.getElementById('saveStatus');
+ if(OFFICIAL_STAGE_LOCAL_INPUT_LOCKED){if(status)status.textContent='● 公開準備中：入力保存停止';return false;}
+ if(!localStorage.getItem('mahjongV3OfficialCloudCheckpoint:06fc2370-dc48-4619-89b3-4c593851231e')){if(status)status.textContent='● 正式クラウドの初回導入が必要';return false;}
  if(storageReadError){diagRecord('保存停止',{reason:'読み込み失敗'});if(status)status.textContent='● 保存停止：読み込みエラー';return false;}
  try{
   const next=JSON.stringify(db);
@@ -705,6 +879,7 @@ function save(){
   try{localStorage.setItem(RECOVERY_KEY,next)}catch(e){}
   diagLastSave=new Date().toISOString();diagRecord('保存成功',{matches:db.matches.length,players:db.players.length,active:!!db.active,backup:diagProbe(RECOVERY_KEY).state});
   if(status)status.textContent='● 保存済み';
+  window.dispatchEvent(new Event('mahjong-v3-local-saved'));
   return true;
  }catch(e){
   diagRecord('保存失敗',{type:String(e.name||'error')});
@@ -717,7 +892,35 @@ function showStorageNotice(){
  if(storageReadError)alert(storageReadError+' このページで新しい記録を行わず、元のブラウザや保存データを確認してください。');
  else if(storageRecoveryUsed)alert('保存データの予備コピーから記録を復元して表示しました。念のため「設定」から外部バックアップを保存してください。');
 }
-function showPage(p){document.querySelectorAll('.page').forEach(x=>x.classList.toggle('active',x.id===p));document.querySelectorAll('.nav button').forEach(x=>x.classList.toggle('active',x.dataset.page===p));if(p==='home')renderHome();if(p==='record')renderRecord();if(p==='history')renderHistory();if(p==='stats')renderStats();if(p==='settings'){renderPlayers();renderRuleSettings();refreshXlsPeriod();refreshStorageDiagnostics();checkAppUpdate(false);document.getElementById('preventZoomSetting').checked=preventZoom;}window.scrollTo(0,0)}
+const CLOUD_VIEW_RESTORE_KEY='mahjongV3OfficialAutoPullReturnView';
+function currentCloudReturnView(){
+ const active=document.querySelector('.page.active');
+ // Editing a hand keeps transient input state in memory; do not reopen that editor after a refresh.
+ const page=active?.id==='edit'?'history':active?.id||'home';
+ const allowed=new Set(['home','record','history','stats','settings','sync']);
+ return {page:allowed.has(page)?page:'home',scrollY:window.scrollY||0};
+}
+window.addEventListener('mahjong-v3-integrated-cloud-pull',()=>{
+ try{sessionStorage.setItem(CLOUD_VIEW_RESTORE_KEY,JSON.stringify(currentCloudReturnView()));}catch(e){}
+ window.location.reload();
+});
+window.addEventListener('storage',event=>{
+ if(event.key==='mahjongV3Official'&&event.newValue!==event.oldValue){
+  // The cloud frame has replaced persisted data. Reload to avoid overwriting it with stale in-memory db.
+  // Keep the visible tab instead of sending the user back to Home after every automatic pull.
+  try{sessionStorage.setItem(CLOUD_VIEW_RESTORE_KEY,JSON.stringify(currentCloudReturnView()));}catch(e){}
+  window.location.reload();
+ }
+});
+
+function exportCloudBackupFromSettings(){
+ const b=document.getElementById('export');
+ if(!b||b.disabled){alert('クラウドのバックアップにはログインとルームの選択が必要です。同期タブで接続を確認してください。');return}
+ b.click();
+}
+function showPage(p){
+ if(p==='sync'&&storageReadError){alert('保存領域に問題があるためクラウド同期を開始できません。'+storageReadError);return;}
+ document.querySelectorAll('.page').forEach(x=>x.classList.toggle('active',x.id===p));document.querySelectorAll('.nav button').forEach(x=>x.classList.toggle('active',x.dataset.page===p));if(p==='home')renderHome();if(p==='record')renderRecord();if(p==='history')renderHistory();if(p==='stats')renderStats();if(p==='settings'){renderPlayers();renderRuleSettings();refreshXlsPeriod();refreshStorageDiagnostics();checkAppUpdate(false);document.getElementById('preventZoomSetting').checked=preventZoom;}window.scrollTo(0,0)}
 // Date-based default titles: YYYYMMDD_01, YYYYMMDD_02, ... .
 // Titles can always be edited, and the next available suffix is determined from saved records.
 let startTitleCustomized=false;
@@ -1987,14 +2190,14 @@ function exportData(context){
   document.body.appendChild(a);a.click();a.remove();
   setTimeout(()=>URL.revokeObjectURL(url),60000);
   // This records an export *attempt*, not proof that a file was stored.
-  try{localStorage.setItem('mahjongLastBackupAttempt',new Date().toISOString())}catch(e){}
+  try{localStorage.setItem('mahjongV3OfficialLastBackupAttempt',new Date().toISOString())}catch(e){}
   updateBackupReminder();
  }catch(e){alert('バックアップを開始できませんでした。保存先を確認してください。')}
 }
 function updateBackupReminder(){
  const el=document.getElementById('lastBackupLabel');if(!el)return;
  let stamp=null;
- try{stamp=localStorage.getItem('mahjongLastBackupAttempt')}catch(e){}
+ try{stamp=localStorage.getItem('mahjongV3OfficialLastBackupAttempt')}catch(e){}
  const date=stamp?new Date(stamp):null;
  const valid=date&&Number.isFinite(date.getTime());
  el.textContent=valid?'最後の書き出し操作：'+date.toLocaleString('ja-JP')+'（ファイルに保存されたか確認してください）':'バックアップ操作：記録がありません。';
@@ -2127,6 +2330,7 @@ function confirmMergeMatches(){
  items.forEach(el=>mergeContext.matchChoices.set(Number(el.dataset.id),el.value));renderMergeMatches();
 }
 function commitMerge(){
+ if(OFFICIAL_STAGE_LOCAL_INPUT_LOCKED){alert("公開準備中のため統合保存は禁止されています。");return;}
  const c=mergeContext;if(!c||!c.plan||c.plan.conflicts.length)return;
  if(mergeCanonical(db)!==c.snapshot){alert('確認中に現在のデータが変化しました。もう一度ファイルを選択してください。');cancelMerge();return}
  if(!confirm('バックアップを保存済みであることを確認してください。この内容で統合しますか？'))return;
@@ -2142,7 +2346,23 @@ function commitMerge(){
   undoStack=[];statsApplied=null;cancelMerge();showPage('home');document.getElementById('saveStatus').textContent='● 保存済み';alert('バックアップの統合が完了しました。');
  }catch(e){alert(e.message)}
 }
+function invalidateCloudCheckpointsAfterReplacement(){
+ if(OFFICIAL_STAGE_LOCAL_INPUT_LOCKED)throw Error("公開準備中のため同期基準は変更できません。");
+ // An imported JSON or full reset is not a continuation of a prior cloud sync.
+ // Never carry an old room baseline forward into a different local snapshot.
+ const prefix='mahjongV3OfficialCloudCheckpoint:',keys=[];
+ for(let i=0;i<localStorage.length;i++){
+  const k=localStorage.key(i);
+  if(k&&k.startsWith(prefix))keys.push(k);
+ }
+ for(const k of keys){
+  localStorage.removeItem(k);
+  if(localStorage.getItem(k)!==null)throw Error('同期基準を無効化できませんでした。');
+ }
+ return keys.length;
+}
 function importData(e){
+ if(OFFICIAL_STAGE_LOCAL_INPUT_LOCKED){alert("公開準備中は端末データを読み込めません。");e.target.value='';return;}
  const f=e.target.files[0];if(!f)return;const reader=new FileReader();
  reader.onload=()=>{try{
   const x=JSON.parse(reader.result);
@@ -2158,12 +2378,23 @@ function importData(e){
    excludedStatsMatches:x.excludedStatsMatches&&typeof x.excludedStatsMatches==='object'&&!Array.isArray(x.excludedStatsMatches)?
     Object.fromEntries(Object.entries(x.excludedStatsMatches).filter(([name,ids])=>typeof name==='string'&&Array.isArray(ids)).map(([name,ids])=>[name,ids.filter(id=>typeof id==='string'&&id.length<=100)])):{}});
   try{localStorage.setItem(KEY,JSON.stringify(db));localStorage.setItem(RECOVERY_KEY,JSON.stringify(db));storageReadError=null;diagLastSave=new Date().toISOString();diagRecord('バックアップ読込成功',{matches:db.matches.length});}catch(e){db=backup;diagRecord('バックアップ読込失敗',{type:String(e.name||'error')});throw Error('保存できませんでした。ストレージ容量を確認してください。')}
+  try{invalidateCloudCheckpointsAfterReplacement();}
+  catch(e){storageReadError='JSONの読込は完了しましたが、古い同期基準を無効化できませんでした。サイトの保存と同期を中止し、バックアップを確認してください。';throw Error(storageReadError);}
   statsApplied=null;showPage('home');document.getElementById('saveStatus').textContent='● 保存済み';
  }catch(err){alert(err.message||'読み込めないファイルです。')}finally{e.target.value=''}};
  reader.onerror=()=>{alert('ファイルを読み込めませんでした。');e.target.value=''};
  reader.readAsText(f);
 }
-function clearData(){if(confirm('すべての試作データを削除します。よろしいですか？')&&confirm('この操作は取り消せません。本当に削除しますか？')){db=blank();diagRecord('ユーザーによる全消去');save();showPage('home')}}
+function clearData(){
+ if(!confirm('すべての試作データを削除します。よろしいですか？')||
+    !confirm('この操作は取り消せません。本当に削除しますか？'))return;
+ const original=db;db=blank();
+ if(!save()){db=original;return}
+ try{invalidateCloudCheckpointsAfterReplacement();}
+ catch(e){storageReadError='初期化後に同期基準の無効化に失敗しました。サイトの保存と同期を中止してください。';alert(storageReadError);return}
+ diagRecord('ユーザーによる全消去');
+ showPage('home');
+}
 function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 
 const XLS_DATA='成績集計用データ',XLS_STATS='プレイヤー別成績',XLS_MARK='mahjong-record:xlsx:1';
@@ -2390,4 +2621,1706 @@ async function exportExcel(){
 }
 
 renderHome();toggleResult();if(migratedPausedMatch&&!storageReadError)save();showStorageNotice();
+(function restoreViewAfterAutomaticPull(){
+ let view=null;
+ try{
+  const raw=sessionStorage.getItem(CLOUD_VIEW_RESTORE_KEY);
+  sessionStorage.removeItem(CLOUD_VIEW_RESTORE_KEY);
+  if(raw)view=JSON.parse(raw);
+ }catch(e){}
+ if(!view||storageReadError)return;
+ const allowed=new Set(['home','record','history','stats','settings','sync']);
+ if(!allowed.has(view.page))return;
+ showPage(view.page);
+ if(Number.isFinite(view.scrollY)&&view.scrollY>=0)
+  requestAnimationFrame(()=>window.scrollTo(0,view.scrollY));
+})();
+</script>
+<script type="module">
+
+import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { assessOfficialCutover } from "./v3/official-cutover-guards.mjs";
+import {buildOfficialBootstrapPlan,verifyOfficialBootstrapFresh} from "./v3/official-device-bootstrap.mjs";
+const $=id=>document.getElementById(id);
+const confKey="mahjong-v3-public-supabase-config";
+const AUTO_SYNC_PREF="mahjongV3OfficialAutoSyncPref";
+const AUTO_SYNC_ROOM="mahjongV3OfficialRoomSelection";
+const AUTO_SYNC_TEST_TITLE="V3_PCスマホ同期_専用テスト";
+const AUTO_SYNC_TEST_ROOM_ID="55da0bc6-8ac9-4b20-832f-0a33f092e304";
+const CLONE_TEST_ROOM_TITLE="V3_移行復旧テスト_複製専用";
+const CLONE_TEST_ROOM_ID="836cde90-5c6c-49a2-9b88-c872217d64df";
+const OFFICIAL_AUDIT_ROOM_TITLE="v3.0正式運用";
+const OFFICIAL_AUDIT_ROOM_ID="06fc2370-dc48-4619-89b3-4c593851231e";
+const OFFICIAL_EXPECTED_OWNER_ID="6328de55-76d1-46dc-921f-4f42c73bf211";
+const OFFICIAL_EXPECTED_MATCHES=18;
+// Verified room IDs and owner: a matching title alone NEVER grants write permission.
+const OFFICIAL_SYNC_RELEASED=true;
+const OFFICIAL_STAGE_READ_ONLY=false;
+const OFFICIAL_DEVICE_SETUP_RELEASED=true;
+const OFFICIAL_SYNC_ROOM_ID="06fc2370-dc48-4619-89b3-4c593851231e";
+function officialSyncAllowed(room){
+ return OFFICIAL_SYNC_RELEASED&&!!OFFICIAL_SYNC_ROOM_ID&&
+  room?.id===OFFICIAL_SYNC_ROOM_ID&&room?.title===OFFICIAL_AUDIT_ROOM_TITLE&&
+  room?.id===OFFICIAL_AUDIT_ROOM_ID&&room?.owner_id===OFFICIAL_EXPECTED_OWNER_ID;
+}
+const autoSyncDesired=()=>localStorage.getItem(AUTO_SYNC_PREF)==="on";
+// Status is a state, not a guess inferred from localized human-readable messages.
+let syncDisplayState="connecting";
+let lastSuccessfulSyncAt=null;
+const syncStateLabels={
+ connecting:"● 接続確認中",checking:"● 同期中",synced:"● 同期済み",
+ pending:"● 未反映",offline:"● オフライン",retry:"● 再試行待ち",
+ conflict:"● 要確認",paused:"● 同期OFF",disconnected:"● 未接続"
+};
+const refreshTopAutoSyncStatus=()=>{
+ const msg=$("autoSyncStatus").textContent;
+ const element=$("autoSyncTopStatus");
+ if(element)element.textContent=msg;
+ const global=document.getElementById("globalCloudStatus");
+ if(global){
+  const label=syncStateLabels[syncDisplayState]||syncStateLabels.disconnected;
+  global.textContent=label;
+  global.dataset.syncState=syncDisplayState;
+  global.title=msg;
+ }
+ const time=document.getElementById("lastSyncConfirmed");
+ if(time)time.textContent=lastSuccessfulSyncAt?"最終同期確認："+lastSuccessfulSyncAt.toLocaleString("ja-JP"):"最終同期確認：まだありません";
+};
+function setSyncDisplayState(state,confirmed=false){
+ syncDisplayState=state;
+ if(confirmed)lastSuccessfulSyncAt=new Date();
+ refreshTopAutoSyncStatus();
+}
+refreshTopAutoSyncStatus();
+new MutationObserver(refreshTopAutoSyncStatus).observe($("autoSyncStatus"),{childList:true,subtree:true,characterData:true});
+// Staging must not sync to test rooms or the production room.
+const autoSyncAllowed=room=>officialSyncAllowed(room);
+const PROJECT_DEFAULT_URL="https://slwqyxkpruclsxiawvlu.supabase.co";
+const PROJECT_PUBLISHABLE_KEY="sb_publishable_El_tXWOUqeWlDXlHfgrFBA_TP4fwFii";
+let sb=null,me=null,currentRoom=null,rooms=[],snapshots=[],roomMeta=null,preparedImport=null,updateCandidates=[];
+let autoSyncEnabled=false,autoSyncBusy=false,autoSyncRoomId=null;
+let autoSyncRetryAfter=0,autoSyncTransientFailures=0;
+let pullPlan=null;
+const notice=(msg,kind="")=>{$("message").textContent=msg;$("message").className=kind;};
+const err=e=>{notice(e?.message||String(e),"error");};
+// Read-only conflict details. Never authorize writes based on this display.
+let conflictReviewRoom=null;
+function clearConflictReview(){
+ conflictReviewRoom=null;
+ $("conflictReview").classList.add("hidden");
+ $("conflictReviewItems").replaceChildren();
+ $("conflictReviewStatus").textContent="";
+ $("conflictChoiceStatus").textContent="どちらの操作でも、確認なく記録は上書きされません。";
+ $("conflictKeepDevice").disabled=true;
+ $("conflictPreferCloud").disabled=true;
+}
+function conflictViewOf(record,key){
+ const m=record?.match||{},hands=Array.isArray(m.hands)?m.hands:[],points=Array.isArray(m.points)?m.points:[];
+ return {
+  name:String(m.title||"名称未設定"),
+  state:({active:"進行中",suspended:"中断",completed:"完了"})[String(key).split(":")[0]]||"不明",
+  hands:hands.length,points:points.length===4?points.join(" / "):"確認できません"
+ };
+}
+function compareConflictVersions(local,checkpoint,cloudRecords){
+ if(!checkpoint||!local)throw Error("同期基準がありません。初回復元の状態を確認してください。");
+ const keyId=k=>String(k).slice(String(k).indexOf(":")+1);
+ const localById=new Map(local.items.map(x=>[keyId(x.key),x]));
+ const cloudById=new Map(cloudRecords.map(x=>[keyId(x.match_key),x]));
+ const conflicts=[];
+ for(const [oldKey,baseline] of Object.entries(checkpoint.items)){
+  const id=keyId(oldKey),device=localById.get(id),remote=cloudById.get(id);
+  if(!device||!remote)continue;
+  const changedHere=device.key!==oldKey||stableJson(device.payload)!==stableJson(baseline.payload);
+  const changedThere=remote.match_key!==oldKey||remote.version!==baseline.version||stableJson(remote.payload)!==stableJson(baseline.payload);
+  const equal=device.key===remote.match_key&&stableJson(device.payload)===stableJson(remote.payload);
+  if(changedHere&&changedThere&&!equal){
+   conflicts.push({id,device:conflictViewOf(device.payload,device.key),remote:conflictViewOf(remote.payload,remote.match_key)});
+  }
+ }
+ return conflicts;
+}
+function renderConflictReview(roomId,conflicts){
+ if(currentRoom?.id!==roomId)return;
+ conflictReviewRoom=roomId;
+ $("conflictKeepDevice").disabled=!conflicts.length;
+ $("conflictPreferCloud").disabled=!conflicts.length;
+ $("conflictChoiceStatus").textContent=conflicts.length
+  ?"競合が検出されました。バックアップの保存、またはクラウド版の採用内容の確認に進めます。"
+  :"競合が0件のため、下の2つの操作は使用できません。端末とクラウドで同じ半荘が別々に変更されたかを確認し、「最新の差分を再確認」を押してください。";
+ $("conflictReview").classList.remove("hidden");
+ $("conflictReviewItems").replaceChildren();
+ $("conflictReviewStatus").textContent=conflicts.length
+  ?conflicts.length+"半荘で両端末の変更が競合しています。自動同期は停止しています。"
+  :"競合は0件です。設定変更・IDの不整合など、別の停止原因の可能性があります。端末版とクラウド版の両方が同じ半荘を変更している場合のみ比較・採用操作が有効になります。";
+ for(const item of conflicts){
+  const entry=document.createElement("section");entry.className="conflict-entry";
+  const heading=document.createElement("strong");heading.textContent="半荘："+item.device.name+"（ID："+item.id+"）";
+  entry.append(heading);
+  const cols=document.createElement("div");cols.className="conflict-columns";
+  for(const [title,info] of [["この端末の記録",item.device],["クラウドの記録",item.remote]]){
+   const card=document.createElement("div");card.className="conflict-version";
+   const head=document.createElement("b");head.textContent=title;card.append(head);
+   for(const line of ["半荘名："+info.name,"状態："+info.state,"記録局数："+info.hands,"所持点："+info.points]){
+    const p=document.createElement("p");p.textContent=line;card.append(p);
+   }
+   cols.append(card);
+  }
+  entry.append(cols);
+  $("conflictReviewItems").append(entry);
+ }
+}
+async function refreshConflictReview(){
+ if(!me||!currentRoom||currentRoom.owner_id!==me.id)throw Error("ルーム作成者のみ確認できます。");
+ if(!autoSyncAllowed(currentRoom))throw Error("テスト専用ルーム以外の競合はこのプレビューで扱えません。");
+ const roomId=currentRoom.id,raw=localStorage.getItem("mahjongV3Official"),baseline=loadCheckpoint(roomId);
+ if(!raw||!baseline)throw Error("端末のデータと同期基準を確認してください。");
+ const [result,meta]=await Promise.all([
+  sb.from("mahjong_v3_room_matches").select("match_key,payload,version").eq("room_id",roomId),
+  sb.from("mahjong_v3_room_backup_meta").select("payload").eq("room_id",roomId).maybeSingle()
+ ]);
+ if(result.error)throw result.error;if(meta.error)throw meta.error;
+ if(currentRoom?.id!==roomId||localStorage.getItem("mahjongV3Official")!==raw)throw Error("比較中にデータが変わりました。再確認してください。");
+ const local=checkedBackup(JSON.parse(raw));
+ if(stableJson(local.meta)!==stableJson(baseline.meta)||stableJson(meta.data?.payload)!==stableJson(baseline.meta))
+  throw Error("プレイヤー・ルール設定が異なります。競合の解決前に設定を確認してください。");
+ renderConflictReview(roomId,compareConflictVersions(local,baseline,result.data||[]));
+}
+$("refreshConflictReview").onclick=()=>refreshConflictReview().catch(e=>{$("conflictReviewStatus").textContent="比較できません："+e.message;});
+$("openConflictReview").onclick=async()=>{try{await refreshConflictReview();$("conflictReview").scrollIntoView({behavior:"smooth",block:"center"});}catch(e){$("conflictReview").classList.remove("hidden");$("conflictReviewStatus").textContent="競合を確認できません："+e.message;}};
+$("conflictKeepDevice").onclick=()=>{
+ try{
+  if(!conflictReviewRoom||currentRoom?.id!==conflictReviewRoom||!autoSyncAllowed(currentRoom)||autoSyncEnabled)
+   throw Error("競合の対象ルームまたは同期状態が変わりました。最新の差分を再確認してください。");
+  const raw=localStorage.getItem("mahjongV3Official");
+  if(!raw)throw Error("端末データがありません。");
+  checkedBackup(JSON.parse(raw));
+  // Export the original complete data, not a newly constructed merge.
+  filename(JSON.parse(raw),"mahjong-conflict-device-backup");
+  $("conflictChoiceStatus").textContent="端末版のバックアップ書き出しを開始しました。ファイルの保存を確認してください。競合は未解決のままです。";
+ }catch(e){$("conflictChoiceStatus").textContent="バックアップを開始できません："+e.message;}
+};
+$("conflictPreferCloud").onclick=async()=>{
+ const button=$("conflictPreferCloud");button.disabled=true;
+ try{
+  if(!conflictReviewRoom||currentRoom?.id!==conflictReviewRoom||!autoSyncAllowed(currentRoom)||autoSyncEnabled)
+   throw Error("競合の対象ルームまたは同期状態が変わりました。最新の差分を再確認してください。");
+  // The existing planner revalidates latest cloud versions and local snapshot.
+  // It prepares an explicit plan only; never commits data from this action.
+  await compareCloudPull(true);
+  if(!pullPlan||pullPlan.roomId!==conflictReviewRoom||!(pullPlan.conflictsResolved>0))
+   throw Error("競合の採用計画を作成できませんでした。メッセージを確認し、再比較してください。");
+  $("conflictChoiceStatus").textContent="クラウド版を採用する計画を作成しました。下の『取り込む変更』を確認し、端末のバックアップを保存してから操作してください。まだ記録は変更していません。";
+  $("pullReview").scrollIntoView({behavior:"smooth",block:"center"});
+ }catch(e){$("conflictChoiceStatus").textContent="計画を表示できません："+e.message;}
+ finally{button.disabled=false;}
+};
+function invalidateGuide(message="変更の確認が必要です。"){
+ $("guideStatus").textContent=message;
+ $("guideStatus").classList.toggle("hidden",message==="自動同期の状態を確認しています。問題がある場合のみ手動確認をご利用ください。");
+ invalidatePull();
+ updateCandidates=[];
+ $("updateReview").classList.add("hidden");
+ $("updateTarget").replaceChildren();
+ $("applyUpdate").disabled=true;
+}
+function setOverview(state,title,details){
+ $("syncOverview").dataset.state=state;
+ $("syncOverviewTitle").textContent=title;
+ $("syncOverviewDetails").textContent=details;
+ if(state!=="pending")$("syncChangeList").replaceChildren();
+}
+const enc=o=>JSON.stringify(o);
+let storedConnection={};
+try{storedConnection=JSON.parse(localStorage.getItem(confKey)||"{}")||{};}catch(e){}
+$("url").value=storedConnection.url||PROJECT_DEFAULT_URL;
+$("key").value=storedConnection.key||PROJECT_PUBLISHABLE_KEY;
+function baseUrl(){
+ const u=new URL(location.href);
+ u.hash="";u.search="";return u.href;
+}
+function getInvite(){
+ const u=new URL(location.href);
+ const params=new URLSearchParams(u.hash.slice(1));
+ const token=params.get("invite");
+ if(token&&/^[a-f0-9]{64}$/.test(token)){
+  sessionStorage.setItem("mahjong-v3-pending-invite",token);
+  u.hash="";history.replaceState(null,"",u.href);
+  return token;
+ }
+ return sessionStorage.getItem("mahjong-v3-pending-invite");
+}
+function clearInvite(){
+ sessionStorage.removeItem("mahjong-v3-pending-invite");
+ const u=new URL(location.href);u.hash="";history.replaceState(null,"",u.href);
+}
+const pending=()=>{const token=getInvite();$("pending").textContent=token?"招待リンクを検出しました。ログイン後「参加する」を押してください。":"";$("join").classList.toggle("hidden",!token);};
+function filename(obj,prefix){
+ const blob=new Blob([JSON.stringify(obj,null,2)],{type:"application/json"});
+ const u=URL.createObjectURL(blob),a=document.createElement("a");a.href=u;a.download=prefix+"-"+new Date().toISOString().slice(0,10)+".json";document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),60000);
+}
+async function setSession(){
+ const {data:{user},error}=await sb.auth.getUser();if(error&&error.name!=="AuthSessionMissingError")throw error;
+ me=user||null;
+ if(!me&&autoSyncEnabled)stopAutoSync("ログアウトしたため停止しました.");
+ $("auth").classList.toggle("hidden",!!me);
+ $("dashboard").classList.toggle("hidden",!me);
+ if(me){$("who").textContent="ログイン中："+(me.email||me.id);pending();await refreshRooms();}
+}
+$("connect").onclick=async()=>{
+ try{
+  const url=$("url").value.trim(),key=$("key").value.trim();
+  const parsed=new URL(url);if(parsed.protocol!=="https:"||!parsed.hostname.endsWith(".supabase.co"))throw Error("正しい Supabase Project URL を入力してください。");
+  if(!key||/service_role|sb_secret_/.test(key))throw Error("secret / service_role key は利用できません。");
+  sb=createClient(url,key,{auth:{persistSession:true,detectSessionInUrl:true,autoRefreshToken:true}});
+  localStorage.setItem(confKey,enc({url,key}));
+  $("setup").classList.add("hidden");
+  notice("接続設定を読み込みました。");
+  sb.auth.onAuthStateChange(()=>{queueMicrotask(()=>setSession().catch(err));});
+  await setSession();
+ }catch(e){err(e);}
+};
+$("forget").onclick=()=>{localStorage.removeItem(confKey);notice("接続設定を削除しました。ページ再読み込み後に反映されます。");};
+$("login").onclick=async()=>{
+ try{
+  if(!sb)throw Error("接続設定が必要です。");
+  const email=$("email").value.trim();
+  if(!email)throw Error("メールアドレスを入力してください。");
+  const {error}=await sb.auth.signInWithOtp({email,options:{emailRedirectTo:baseUrl()}});
+  if(error)throw error;notice("メールにログインリンクを送りました。","ok");
+ }catch(e){err(e);}
+};
+
+$("passwordLogin").onclick=async()=>{
+ const btn=$("passwordLogin");
+ try{
+  if(!sb)throw Error("接続設定が必要です。");
+  const email=$("email").value.trim(),password=$("loginPassword").value;
+  if(!email||!password)throw Error("メールアドレスとパスワードを入力してください。");
+  btn.disabled=true;
+  const {error}=await sb.auth.signInWithPassword({email,password});
+  if(error)throw error;
+  $("loginPassword").value="";
+  await setSession();
+  notice("パスワードでログインしました。","ok");
+ }catch(e){err(e);}finally{btn.disabled=false;$("loginPassword").value="";}
+};
+$("setPassword").onclick=async()=>{
+ const btn=$("setPassword");
+ try{
+  if(!sb||!me)throw Error("先に本人のアカウントでログインしてください。");
+  const password=$("newPassword").value,confirmation=$("confirmPassword").value;
+  if(password.length<12)throw Error("12文字以上のパスワードを設定してください。");
+  if(password!==confirmation)throw Error("確認用パスワードが一致しません。");
+  btn.disabled=true;
+  const {error}=await sb.auth.updateUser({password});
+  if(error)throw error;
+  notice("パスワードを設定しました。次回からメールとパスワードでログインできます。","ok");
+  $("passwordSettings").open=false;
+ }catch(e){err(e);}finally{btn.disabled=false;$("newPassword").value="";$("confirmPassword").value="";}
+};
+$("logout").onclick=async()=>{try{stopAutoSync("ログアウトしたため停止しました。");const {error}=await sb.auth.signOut();if(error)throw error;me=null;await setSession();notice("ログアウトしました。");}catch(e){err(e);}};
+const OFFICIAL_WRITE_RPCS=new Set(["mahjong_v3_transition_match","mahjong_v3_save_match","mahjong_v3_import_matches"]);
+function guardOfficialRoomWrite(name,args){
+ if(!OFFICIAL_WRITE_RPCS.has(name))return;
+ const targetId=args?.p_room_id;
+ const target=rooms.find(room=>room.id===targetId);
+ if(!target||!targetId||currentRoom?.id!==targetId)
+  throw Error("保存先ルームを確認できません。再選択してください。");
+ if((target.id===OFFICIAL_AUDIT_ROOM_ID||target.title===OFFICIAL_AUDIT_ROOM_TITLE)&&!officialSyncAllowed(target))
+  throw Error("正式運用ルームへの書き込みは禁止されています。最終承認後に安全確認を行ってください。");
+ if(target.id===OFFICIAL_AUDIT_ROOM_ID&&name==="mahjong_v3_import_matches")
+  throw Error("正式運用ルームへの一括バックアップ取り込みは禁止されています。");
+}
+async function rpc(name,args){
+ if(OFFICIAL_STAGE_READ_ONLY)throw Error("公開準備専用ページではクラウドへの書き込みが禁止されています。");
+ guardOfficialRoomWrite(name,args);
+ const {data,error}=await sb.rpc(name,args);
+ if(error)throw error;
+ return data;
+}
+$("create").onclick=async()=>{try{const id=await rpc("mahjong_v3_create_room",{p_title:$("title").value.trim()});$("title").value="";await refreshRooms(id);notice("非公開ルームを作成しました。","ok");}catch(e){err(e);}};
+$("join").onclick=async()=>{try{const token=getInvite();if(!token)throw Error("有効な招待トークンがありません。");const room=await rpc("mahjong_v3_accept_invite",{p_token:token});clearInvite();pending();await refreshRooms(room);notice("ルームに参加しました（閲覧専用）。","ok");}catch(e){err(e);}};
+async function refreshRooms(chosen=null){
+ const {data,error}=await sb.from("mahjong_v3_rooms").select("id,owner_id,title,created_at").order("created_at",{ascending:false});
+ if(error)throw error;rooms=data||[];
+ const options=[new Option("ルームを選択",""),...rooms.map(r=>new Option(r.title,r.id))];
+ $("rooms").replaceChildren(...options);
+ const value=chosen||currentRoom?.id||localStorage.getItem(AUTO_SYNC_ROOM)||"";$("rooms").value=rooms.some(r=>r.id===value)?value:"";
+ if($("rooms").value)localStorage.setItem(AUTO_SYNC_ROOM,$("rooms").value);
+ await selectRoom($("rooms").value);
+}
+$("refresh").onclick=()=>refreshRooms().catch(err);
+$("rooms").onchange=e=>{localStorage.setItem(AUTO_SYNC_ROOM,e.target.value);selectRoom(e.target.value).catch(err);};
+function viewerMatchInfo(record){
+ const m=record?.payload?.match||{},kind=record?.payload?.kind||"";
+ const names=Array.isArray(m.names)?m.names.map(String):[];
+ const hands=Array.isArray(m.hands)?m.hands:[];
+ const scores=Array.isArray(m.points)?m.points:[];
+ const finished=Array.isArray(m.final?.byPlayer)?m.final.byPlayer:[];
+ return {
+  key:String(record.match_key||""),
+  title:String(m.title||"半荘ID："+String(m.id??"不明")),
+  kind,names,hands,scores,finished,
+  date:typeof m.date==="string"?m.date.slice(0,10):""
+ };
+}
+function formatMahjongScore(value){
+ if(!Number.isFinite(value))return "—";
+ // Mahjong scores use tenths of a point. Normalize IEEE 754 artifacts for display only.
+ const rounded=Math.round((value+Number.EPSILON)*10)/10;
+ const normalized=Object.is(rounded,-0)?0:rounded;
+ return (normalized>0?"+":"")+normalized.toFixed(1);
+}
+function viewerStatsData(records){
+ const result=new Map();
+ for(const record of records){
+  if(record.payload?.kind!=="completed")continue;
+  const m=record.payload.match||{},names=Array.isArray(m.names)?m.names:[];
+  const finalized=m.final?.byPlayer;
+  if(!Array.isArray(finalized))continue;
+  for(const item of finalized){
+   if(!Number.isInteger(item?.player)||item.player<0||item.player>=names.length||!Number.isFinite(item.score)||!Number.isInteger(item.rank)||item.rank<1||item.rank>4)continue;
+   const playerId=Array.isArray(m.playerIds)?m.playerIds[item.player]:null;
+   const key=typeof playerId==="string"&&playerId?"id:"+playerId:"name:"+names[item.player];
+   const row=result.get(key)||{name:String(names[item.player]),matches:0,score:0,ranks:[0,0,0,0]};
+   row.matches++;row.score+=item.score;row.ranks[item.rank-1]++;result.set(key,row);
+  }
+ }
+ return [...result.values()].sort((a,b)=>b.score-a.score||a.name.localeCompare(b.name,"ja"));
+}
+function renderRoomViewer(){
+ const input=$("viewerFilter"),list=$("viewerMatches"),stats=$("viewerStats");
+ const q=input.value.trim().toLocaleLowerCase("ja");
+ const matches=snapshots.map(viewerMatchInfo).filter(m=>(m.title+" "+m.names.join(" ")).toLocaleLowerCase("ja").includes(q));
+ $("viewerCount").textContent="クラウド保存："+snapshots.length+"半荘"+(q?" ／ 検索結果："+matches.length+"半荘":"");
+ list.replaceChildren();
+ if(!matches.length){
+  const p=document.createElement("p");p.className="small";p.textContent="該当する半荘はありません。";list.append(p);
+ }
+ for(const m of matches){
+  const card=document.createElement("details");card.className="viewer-match";
+  const heading=document.createElement("summary"),title=document.createElement("strong"),summary=document.createElement("span");
+  title.textContent=m.title;
+  summary.className="small";summary.textContent=matchStateLabel(m.kind)+" ／ "+m.hands.length+"局";
+  heading.append(title,summary);
+  const body=document.createElement("div");body.className="viewer-match-content";
+  const caption=document.createElement("p");caption.className="viewer-caption";
+  caption.textContent=(m.date?m.date+" ／ ":"")+"参加者："+m.names.join("・");
+  body.append(caption);
+  const table=document.createElement("table");table.className="viewer-data viewer-score-table";
+  const head=document.createElement("tr");
+  for(const t of ["プレイヤー","持ち点","順位・収支"]){const th=document.createElement("th");th.textContent=t;head.append(th);}
+  table.append(head);
+  for(let i=0;i<m.names.length;i++){
+   const tr=document.createElement("tr");
+   const name=document.createElement("td");name.className="viewer-name";name.textContent=m.names[i];
+   const points=document.createElement("td");points.className="num viewer-points";points.textContent=Number.isFinite(m.scores[i])?m.scores[i].toLocaleString("ja-JP"):"—";
+   const final=m.finished.find(x=>x.player===i);
+   const ranking=document.createElement("td");ranking.className="num viewer-rank";
+   ranking.textContent=m.kind==="completed"&&final?final.rank+"位 ／ "+formatMahjongScore(final.score):"—";
+   tr.append(name,points,ranking);table.append(tr);
+  }
+  body.append(table);
+  const handHeading=document.createElement("strong");handHeading.textContent="局ごとの記録";body.append(handHeading);
+  const hands=document.createElement("ul");hands.className="viewer-hands";
+  for(const h of m.hands){
+   const li=document.createElement("li"),info=document.createElement("div"),delta=document.createElement("div");
+   info.className="viewer-result";
+   info.textContent=String(h?.label||"局")+"： "+String(h?.result||"結果なし");
+   delta.className="viewer-caption";
+   delta.textContent=Array.isArray(h?.delta)?h.delta.map((v,i)=>m.names[i]&&Number.isFinite(v)?m.names[i]+" "+(v>0?"+":"")+v.toLocaleString("ja-JP"):"").filter(Boolean).join(" ／ "):"";
+   li.append(info,delta);hands.append(li);
+  }
+  if(!m.hands.length){const li=document.createElement("li");li.textContent="記録された局はありません。";hands.append(li);}
+  body.append(hands);card.append(heading,body);list.append(card);
+ }
+ stats.replaceChildren();
+ const rows=viewerStatsData(snapshots);
+ if(!rows.length){const p=document.createElement("p");p.className="small";p.textContent="終了した半荘の成績はまだありません。";stats.append(p);return;}
+ const table=document.createElement("table");table.className="viewer-data";
+ const head=document.createElement("tr");
+ for(const label of ["プレイヤー","回数","平均順位","合計収支"]){const th=document.createElement("th");th.textContent=label;head.append(th);}
+ table.append(head);
+ for(const item of rows){
+  const tr=document.createElement("tr"),ranks=item.ranks.reduce((n,count,i)=>n+count*(i+1),0);
+  for(const [i,value] of [item.name,String(item.matches),(ranks/item.matches).toFixed(2),formatMahjongScore(item.score)].entries()){
+   const td=document.createElement("td");td.textContent=value;if(i)td.className="num";tr.append(td);
+  }
+  table.append(tr);
+ }
+ stats.append(table);
+}
+$("viewerFilter").oninput=renderRoomViewer;
+function officialAuditSummary(meta,records){
+ const complete=reconstructBackup(meta,records);
+ const checked=checkedBackup(complete);
+ const matches=[...complete.matches,...complete.suspendedMatches,...(complete.active?[complete.active]:[])];
+ const wrongScores=matches.filter(m=>m.points.length!==4||m.points.some(n=>!Number.isSafeInteger(n)));
+ const invalidHands=matches.filter(m=>!Array.isArray(m.hands)||m.hands.some(h=>!h||typeof h!=="object"));
+ const c=checked.counts;
+ const warnings=[];
+ if(matches.length<OFFICIAL_EXPECTED_MATCHES)warnings.push("正式クラウドの半荘数が移行基準を下回っています。");
+ if(wrongScores.length)warnings.push("所持点の形式が不正な半荘があります。");
+ if(invalidHands.length)warnings.push("局履歴の形式が不正な半荘があります。");
+ return {total:matches.length,completed:c.completed,suspended:c.suspended,active:c.active,
+  players:c.players,handCount:matches.reduce((n,m)=>n+m.hands.length,0),
+  identities:checked.items.map(x=>x.key).sort(),warnings};
+}
+function officialReleaseGateStatus(){
+ const requirements=[
+  {name:"正式ルームと移行用JSONの全件照合",state:"verified",description:"2026-12-05：最新JSONと正式クラウド18半荘・147局を照合。旧13件は無変更（切替前に再確認）"},
+  {name:"対局・成績・Excel・通常同期の動作",state:"verified",description:"PC・スマホの総合テスト報告済み"},
+  {name:"追加前13半荘の読み取り専用点検",state:"verified",description:"実機で形式と件数を確認済み"},
+  {name:"複製ルームでの初回復元と双方向同期",state:"verified",description:"PC・スマホで13半荘の初回復元と6項目の通常同期を確認済み"},
+  {name:"競合解決・復旧の実機再検証",state:"skipped",description:"以前の実機競合確認・自動テストを根拠に追加試験を省略（残余リスクを記録）"},
+  {name:"切替直前の端末同期基準・最新バックアップ・新規変更の再確認",state:"pending",description:"12/4追加分を含む最新JSONと正式クラウドは照合済み。両端末の同期基準・切替直前の追加変更は別途確認"},
+  {name:"正式運用ルームのID・同期基準・初回同期の検証",state:"pending",description:"追加5半荘は登録・全件照合済み。初回端末復元と正式同期基準の実機確認は未実施"},
+  {name:"正式公開の明示的な承認",state:"pending",description:"未承認"}
+ ];
+ return {ready:false,locked:!OFFICIAL_SYNC_RELEASED||!OFFICIAL_SYNC_ROOM_ID,
+  pending:requirements.filter(item=>item.state==="pending").length,requirements};
+}
+function renderOfficialReleaseGate(){
+ const report=officialReleaseGateStatus();
+ const official=currentRoom?.title===OFFICIAL_AUDIT_ROOM_TITLE?currentRoom:null;
+ $("officialRoomIdentity").textContent=official
+  ?"読み取り専用のルーム識別情報："+official.title+" ／ ID："+official.id+" ／ 照合："+(official.id===OFFICIAL_AUDIT_ROOM_ID&&official.owner_id===OFFICIAL_EXPECTED_OWNER_ID?"一致":"不一致・操作停止")+" ／ "+(official.owner_id===me?.id?"作成者":"参加者（閲覧専用）")
+  :"正式運用ルームを選択すると、固有IDと権限を表示します。";
+ const list=$("officialReleaseChecklist");
+ list.replaceChildren();
+ for(const req of report.requirements){
+  const li=document.createElement("li");
+  li.textContent=(req.state==="verified"?"確認済み：":req.state==="skipped"?"追加試験省略（残余リスクあり）：":"未完了：")+req.name+" — "+req.description;
+  list.append(li);
+ }
+ $("officialReleaseDecision").textContent="v3.0正式版：公開承認済み。初回セットアップとバックアップを確認するまで自動同期はOFFです。";
+}
+function resetOfficialAudit(){
+ renderOfficialReleaseGate();
+ $("officialSyncPreflightStatus").textContent="未診断";
+ $("officialSyncPreflightResults").replaceChildren();
+ $("officialCutoverPlanStatus").textContent="未診断";
+ $("officialCutoverPlanResults").replaceChildren();
+ $("runOfficialCutoverPlan").disabled=false;
+ $("officialBootstrapBackupConfirmed").checked=false;
+ $("bootstrapOfficialDevice").disabled=OFFICIAL_STAGE_READ_ONLY||!OFFICIAL_DEVICE_SETUP_RELEASED;
+ $("officialBootstrapStatus").textContent=OFFICIAL_STAGE_READ_ONLY?"正式公開前：利用不可":"未実施";
+ $("runOfficialSyncPreflight").disabled=false;
+ $("officialBackupFile").value="";
+ $("officialBackupCompareResults").replaceChildren();
+ $("officialBackupCompareStatus").textContent="未比較";
+ $("compareOfficialBackup").disabled=false;
+ $("officialAuditStatus").textContent="未点検";
+ $("officialAuditResults").replaceChildren();
+ $("runOfficialAudit").disabled=false;
+}
+$("runOfficialAudit").onclick=async()=>{
+ const room=currentRoom;
+ if(!room||room.title!==OFFICIAL_AUDIT_ROOM_TITLE){
+  $("officialAuditStatus").textContent="この点検は正式運用ルームでのみ利用できます。";return;
+ }
+ $("runOfficialAudit").disabled=true;
+ $("officialAuditStatus").textContent="クラウドの現在の記録を読み取っています…";
+ $("officialAuditResults").replaceChildren();
+ try{
+  // READ-ONLY: only SELECT queries. No cloud writes, localStorage writes or checkpoint changes.
+  const [dataResult,metaResult]=await Promise.all([
+   sb.from("mahjong_v3_room_matches").select("match_key,payload,version").eq("room_id",room.id),
+   sb.from("mahjong_v3_room_backup_meta").select("payload").eq("room_id",room.id).maybeSingle()
+  ]);
+  if(dataResult.error)throw dataResult.error;
+  if(metaResult.error)throw metaResult.error;
+  if(currentRoom?.id!==room.id)throw Error("点検中にルームが変わりました。");
+  const report=officialAuditSummary(metaResult.data?.payload,dataResult.data||[]);
+  const lines=[
+   "クラウドの半荘数："+report.total+"件（想定：18件）",
+   "完了："+report.completed+"件／中断："+report.suspended+"件／進行中："+report.active+"件",
+   "登録プレイヤー："+report.players+"人／記録局数合計："+report.handCount+"局",
+   "半荘IDの重複・保存形式：検査済み",
+   "この点検による変更：0件"
+  ];
+  for(const message of [...lines,...report.warnings]){
+   const p=document.createElement("p");p.textContent=message;
+   if(report.warnings.includes(message))p.className="audit-alert";
+   $("officialAuditResults").append(p);
+  }
+  $("officialAuditStatus").textContent=report.warnings.length
+   ?"点検完了：要確認があります。正式公開は行わないでください。"
+   :"点検完了：形式と件数に問題は見つかりませんでした。元バックアップとの内容一致は別途確認が必要です。";
+ }catch(e){$("officialAuditStatus").textContent="点検できません："+(e?.message||String(e));}
+ finally{$("runOfficialAudit").disabled=false;}
+};
+function officialSyncPreflight(localRaw,cloudMeta,cloudRecords){
+ // Entirely read-only, including storage: do not create a checkpoint during diagnosis.
+ const cloud=checkedBackup(reconstructBackup(cloudMeta,cloudRecords));
+ const details=[],warnings=[];
+ if(cloud.items.length<OFFICIAL_EXPECTED_MATCHES)
+  warnings.push("正式クラウドの半荘数が想定の18件と一致しません。");
+ details.push("正式クラウド："+cloud.items.length+"半荘");
+ if(!localRaw){
+  warnings.push("この端末に試験入力データがありません。正式同期の準備は未完了です。");
+  return {ready:false,details,warnings};
+ }
+ const local=checkedBackup(JSON.parse(localRaw));
+ details.push("この端末："+local.items.length+"半荘");
+ const localMap=new Map(local.items.map(x=>[x.key,stableJson(x.payload)]));
+ const remoteMap=new Map(cloud.items.map(x=>[x.key,stableJson(x.payload)]));
+ const missing=[...remoteMap.keys()].filter(k=>!localMap.has(k));
+ const extra=[...localMap.keys()].filter(k=>!remoteMap.has(k));
+ const changed=[...localMap.keys()].filter(k=>remoteMap.has(k)&&localMap.get(k)!==remoteMap.get(k));
+ const metadataMatches=stableJson(local.meta)===stableJson(cloud.meta);
+ details.push("プレイヤー・ルール等："+(metadataMatches?"一致":"不一致"));
+ details.push("端末に不足："+missing.length+"件／端末にのみ存在："+extra.length+"件／内容差異："+changed.length+"件");
+ if(!metadataMatches||missing.length||extra.length||changed.length)
+  warnings.push("端末と正式クラウドが一致しません。テスト用データを正式ルームに自動送信しないでください。");
+ if(!OFFICIAL_SYNC_RELEASED)
+  warnings.push("公開前の安全ロックが有効です。正式運用ルームへの自動同期は禁止されています。");
+ return {ready:cloud.items.length>=OFFICIAL_EXPECTED_MATCHES&&metadataMatches&&
+  !missing.length&&!extra.length&&!changed.length&&officialSyncAllowed(currentRoom),
+  details,warnings};
+}
+$("runOfficialSyncPreflight").onclick=async()=>{
+ const room=currentRoom;
+ if(!room||room.title!==OFFICIAL_AUDIT_ROOM_TITLE){
+  $("officialSyncPreflightStatus").textContent="正式運用ルームを選択してください。";return;
+ }
+ $("runOfficialSyncPreflight").disabled=true;
+ $("officialSyncPreflightResults").replaceChildren();
+ $("officialSyncPreflightStatus").textContent="クラウドと端末を読み取り専用で比較中…";
+ try{
+  const initialRaw=localStorage.getItem("mahjongV3Official");
+  const [records,meta]=await Promise.all([
+   sb.from("mahjong_v3_room_matches").select("match_key,payload,version").eq("room_id",room.id),
+   sb.from("mahjong_v3_room_backup_meta").select("payload").eq("room_id",room.id).maybeSingle()
+  ]);
+  if(records.error)throw records.error;
+  if(meta.error)throw meta.error;
+  if(currentRoom?.id!==room.id||initialRaw!==localStorage.getItem("mahjongV3Official"))
+   throw Error("診断中にルームまたは端末データが変わりました。再実行してください。");
+  const result=officialSyncPreflight(initialRaw,meta.data?.payload,records.data||[]);
+  for(const message of [...result.details,...result.warnings]){
+   const p=document.createElement("p");p.textContent=message;
+   if(result.warnings.includes(message))p.className="audit-alert";
+   $("officialSyncPreflightResults").append(p);
+  }
+  $("officialSyncPreflightStatus").textContent=result.ready
+   ?"診断完了：端末データが一致し、許可条件を満たしています。"
+   :"診断完了：正式同期は無効です。データを変更していません。";
+ }catch(e){$("officialSyncPreflightStatus").textContent="診断できません："+(e?.message||String(e));}
+ finally{$("runOfficialSyncPreflight").disabled=false;}
+};
+// This diagnosis is intentionally read-only. It neither creates a production
+// checkpoint nor copies the trial data into the official device namespace.
+$("runOfficialCutoverPlan").onclick=async()=>{
+ const room=currentRoom;
+ if(!room||room.id!==OFFICIAL_AUDIT_ROOM_ID){
+  $("officialCutoverPlanStatus").textContent="正式ルームを選択してください。";return;
+ }
+ $("runOfficialCutoverPlan").disabled=true;
+ $("officialCutoverPlanStatus").textContent="クラウドと保存領域を読み取り専用で点検しています…";
+ $("officialCutoverPlanResults").replaceChildren();
+ try{
+  const localRaw=localStorage.getItem("mahjongV3Trial");
+  const officialRaw=localStorage.getItem("mahjongV3Official");
+  const checkpointRaw=localStorage.getItem(checkpointKey(room.id));
+  const [matches,settings]=await Promise.all([
+   sb.from("mahjong_v3_room_matches").select("match_key,payload,version").eq("room_id",room.id),
+   sb.from("mahjong_v3_room_backup_meta").select("payload").eq("room_id",room.id).maybeSingle()
+  ]);
+  if(matches.error)throw matches.error;
+  if(settings.error)throw settings.error;
+  if(currentRoom?.id!==room.id||localStorage.getItem("mahjongV3Trial")!==localRaw||
+     localStorage.getItem("mahjongV3Official")!==officialRaw||
+     localStorage.getItem(checkpointKey(room.id))!==checkpointRaw)
+   throw Error("診断中に選択ルームまたは端末データが変わりました。再確認してください。");
+  const report=assessOfficialCutover({
+   room,userId:me?.id,cloudRows:matches.data||[],cloudMeta:settings.data?.payload,
+   trialRaw:localRaw,officialRaw,trialOfficialCheckpointRaw:checkpointRaw,
+   allowGrowingOfficialRecords:OFFICIAL_SYNC_RELEASED
+  });
+  const lines=[
+   "正式クラウド："+(report.cloudCount??"未確認")+"半荘",
+   "検証端末："+(report.trial.count??"検査不可")+"半荘（端末のみ："+(report.trial.extra??"—")+"／不足："+(report.trial.missing??"—")+"／相違："+(report.trial.changed??"—")+"）",
+   "正式版の独立保存先："+report.targetDataKey+"（既存の検証領域と分離）",
+   "正式版へ採用するデータ：正式クラウドのみ。検証用データは送信・複製しない",
+   ...report.messages,...report.issues,
+   "この診断による端末・クラウドへの変更：0件"
+  ];
+  for(const line of lines){
+   const p=document.createElement("p");p.textContent=line;
+   if(report.issues.includes(line))p.className="audit-alert";
+   $("officialCutoverPlanResults").append(p);
+  }
+  $("officialCutoverPlanStatus").textContent=report.safeToStage
+   ?"事前診断完了：データ分離の準備条件は確認できました。正式同期は未承認・無効のままです。"
+   :"事前診断完了：要確認項目があります。正式同期は無効のままです。";
+ }catch(e){$("officialCutoverPlanStatus").textContent="診断できません："+(e?.message||String(e));}
+ finally{$("runOfficialCutoverPlan").disabled=false;}
+};
+// Released builds alone can call this handler. Never import the test-room 14 matches.
+$("bootstrapOfficialDevice").onclick=async()=>{
+ const room=currentRoom;
+ if(OFFICIAL_STAGE_READ_ONLY||!OFFICIAL_DEVICE_SETUP_RELEASED||!OFFICIAL_SYNC_RELEASED){
+  $("officialBootstrapStatus").textContent="正式公開が承認されるまで、この操作は利用できません。";return;
+ }
+ if(!room||room.id!==OFFICIAL_AUDIT_ROOM_ID||room.owner_id!==me?.id||
+    !officialSyncAllowed(room)){
+  $("officialBootstrapStatus").textContent="正式ルームのID・所有権が一致しません。";return;
+ }
+ if(!$("officialBootstrapBackupConfirmed").checked){
+  $("officialBootstrapStatus").textContent="事前のJSONバックアップを確認してください。";return;
+ }
+ if(!confirm("正式クラウドに保存済みの半荘だけで、この端末の正式版保存領域を初期設定します。検証用データは使いません。よろしいですか？"))return;
+ $("bootstrapOfficialDevice").disabled=true;
+ $("officialBootstrapStatus").textContent="正式クラウドの更新有無を確認しています…";
+ try{
+  const raw=localStorage.getItem("mahjongV3Official");
+  const cpRaw=localStorage.getItem(checkpointKey(room.id));
+  const journal=localStorage.getItem(CLOUD_PULL_JOURNAL);
+  if(raw!==null||cpRaw!==null||journal!==null)
+   throw Error("正式保存領域・同期基準・復旧情報に既存データがあるため上書きしません。");
+  const fetchOfficial=async()=>{
+   const [matches,settings]=await Promise.all([
+    sb.from("mahjong_v3_room_matches").select("match_key,payload,version").eq("room_id",room.id),
+    sb.from("mahjong_v3_room_backup_meta").select("payload").eq("room_id",room.id).maybeSingle()
+   ]);
+   if(matches.error)throw matches.error;
+   if(settings.error)throw settings.error;
+   return {room,userId:me.id,cloudRows:matches.data||[],cloudMeta:settings.data?.payload,
+    officialRaw:localStorage.getItem("mahjongV3Official"),
+    officialCheckpointRaw:localStorage.getItem(checkpointKey(room.id)),
+    journalRaw:localStorage.getItem(CLOUD_PULL_JOURNAL),
+    allowGrowingOfficialRecords:OFFICIAL_SYNC_RELEASED};
+  };
+  const first=await fetchOfficial(),plan=buildOfficialBootstrapPlan(first);
+  const refreshed=await fetchOfficial();
+  if(currentRoom?.id!==room.id||me?.id!==room.owner_id)
+   throw Error("準備中にルーム・ログイン状態が変わりました。");
+  verifyOfficialBootstrapFresh(plan,refreshed);
+  if(localStorage.getItem("mahjongV3Official")!==null||
+     localStorage.getItem(checkpointKey(room.id))!==null||
+     localStorage.getItem(CLOUD_PULL_JOURNAL)!==null)
+   throw Error("確認中に端末保存が変わりました。開始しません。");
+  commitCloudPull(localStorage,room.id,null,plan.data,plan.checkpoint);
+  localStorage.setItem(AUTO_SYNC_PREF,"off");
+  window.dispatchEvent(new Event("mahjong-v3-integrated-cloud-pull"));
+  $("officialBootstrapStatus").textContent="初回導入成功："+plan.count+"半荘。自動同期はOFFのままです。同期を開始する前にデータを確認してください。";
+ }catch(e){$("officialBootstrapStatus").textContent="初回導入を停止："+(e?.message||String(e));}
+ finally{$("bootstrapOfficialDevice").disabled=OFFICIAL_STAGE_READ_ONLY||!OFFICIAL_DEVICE_SETUP_RELEASED;}
+};
+function compareOfficialBackupContents(fileData,cloudMeta,cloudRecords){
+ // Byte-independent, value-exact comparison; never match by title or player names.
+ const file=checkedBackup(fileData),cloud=checkedBackup(reconstructBackup(cloudMeta,cloudRecords));
+ const localItems=new Map(file.items.map(item=>[item.key,stableJson(item.payload)]));
+ const remoteItems=new Map(cloud.items.map(item=>[item.key,stableJson(item.payload)]));
+ const missing=[...localItems.keys()].filter(key=>!remoteItems.has(key)).sort();
+ const extra=[...remoteItems.keys()].filter(key=>!localItems.has(key)).sort();
+ const changed=[...localItems.keys()].filter(key=>remoteItems.has(key)&&localItems.get(key)!==remoteItems.get(key)).sort();
+ // Preserve cloud-only identities of historical players; ignore only explicitly deleted extras.
+ const sourceRegistry=Array.isArray(file.meta.playerRegistry)?file.meta.playerRegistry:[];
+ const extraDeleted=Array.isArray(cloud.meta.playerRegistry)?cloud.meta.playerRegistry.filter(p=>p&&p.deleted===true&&!sourceRegistry.some(q=>q&&q.id===p.id)):[];
+ const comparableCloud=extraDeleted.length?{...cloud.meta,playerRegistry:cloud.meta.playerRegistry.filter(p=>!extraDeleted.includes(p))}:cloud.meta;
+ const metaSame=stableJson(file.meta)===stableJson(cloud.meta)||stableJson(file.meta)===stableJson(comparableCloud);
+ const restoredDeletedPlayers=metaSame?extraDeleted.length:0;
+ const matching=!missing.length&&!extra.length&&!changed.length&&metaSame&&file.items.length>=OFFICIAL_EXPECTED_MATCHES&&cloud.items.length>=OFFICIAL_EXPECTED_MATCHES;
+ return {matching,metaSame,restoredDeletedPlayers,sourceCount:file.items.length,cloudCount:cloud.items.length,missing,extra,changed};
+}
+$("compareOfficialBackup").onclick=async()=>{
+ const room=currentRoom,chosen=$("officialBackupFile").files?.[0];
+ if(!room||room.title!==OFFICIAL_AUDIT_ROOM_TITLE){
+  $("officialBackupCompareStatus").textContent="正式運用ルームを選択してください。";return;
+ }
+ if(!chosen){$("officialBackupCompareStatus").textContent="比較する元JSONを選択してください。";return;}
+ if(chosen.size>12000000){$("officialBackupCompareStatus").textContent="ファイルが大きすぎます。12MB以下のJSONを選択してください。";return;}
+ $("compareOfficialBackup").disabled=true;
+ $("officialBackupCompareResults").replaceChildren();
+ $("officialBackupCompareStatus").textContent="元JSONとクラウドの現在の状態を比較しています…";
+ try{
+  // Do not cache the official room response or mutate the uploaded file.
+  const original=JSON.parse(await chosen.text());
+  const fileNormalized=normalizeLegacyBackup(original);
+  const [records,meta]=await Promise.all([
+   sb.from("mahjong_v3_room_matches").select("match_key,payload,version").eq("room_id",room.id),
+   sb.from("mahjong_v3_room_backup_meta").select("payload").eq("room_id",room.id).maybeSingle()
+  ]);
+  if(records.error)throw records.error;
+  if(meta.error)throw meta.error;
+  if(currentRoom?.id!==room.id||$("officialBackupFile").files?.[0]!==chosen)
+   throw Error("比較中に対象ルーム・選択ファイルが変わりました。再確認してください。");
+  const result=compareOfficialBackupContents(fileNormalized.data,meta.data?.payload,records.data||[]);
+  const messages=[
+   "元バックアップ："+result.sourceCount+"半荘／クラウド："+result.cloudCount+"半荘",
+   "設定・プレイヤー情報："+(result.metaSame?(result.restoredDeletedPlayers?"一致（削除済み履歴"+result.restoredDeletedPlayers+"件を保持）":"完全一致"):"不一致"),
+   "クラウドにない半荘："+result.missing.length+"件",
+   "元バックアップにない半荘："+result.extra.length+"件",
+   "同じ半荘IDで内容が異なる記録："+result.changed.length+"件",
+   ...(result.missing.length?["未保存："+result.missing.join("、")]:[]),
+   ...(result.extra.length?["追加："+result.extra.join("、")]:[]),
+   ...(result.changed.length?["差異あり："+result.changed.join("、")]:[]),
+   "この比較による変更：0件"
+  ];
+  for(const value of messages){
+   const p=document.createElement("p");p.textContent=value;
+   if(!result.matching&&/不一致|未保存：|追加：|差異あり：/.test(value))p.className="audit-alert";
+   $("officialBackupCompareResults").append(p);
+  }
+  $("officialBackupCompareStatus").textContent=result.matching
+   ?"比較完了：元JSONとクラウドの18半荘・設定・記録内容が一致しました。"
+   :"比較完了：差異または件数不一致があります。正式公開へ進まず、元ファイルとクラウドを確認してください。";
+ }catch(e){$("officialBackupCompareStatus").textContent="比較できません："+(e?.message||String(e));}
+ finally{$("compareOfficialBackup").disabled=false;}
+};
+async function selectRoom(id){
+ if(autoSyncEnabled&&id!==autoSyncRoomId)stopAutoSync("ルームを切り替えたため停止しました。");
+ currentRoom=rooms.find(r=>r.id===id)||null;resetOfficialAudit();$("officialReadOnlyAudit").classList.toggle("hidden",currentRoom?.title!==OFFICIAL_AUDIT_ROOM_TITLE);pullPlan=null;$("pullReview").classList.add("hidden");$("pullBackupConfirmed").checked=false;preparedImport=null;updateCandidates=[];$("updateReview").classList.add("hidden");$("importReview").classList.add("hidden");$("roomDetails").classList.toggle("hidden",!currentRoom);
+ setOverview("unknown","同期状況：未確認","「同期状況を確認」で最新の状態を読み取ります。");
+ invalidateGuide("自動同期の状態を確認しています。問題がある場合のみ手動確認をご利用ください。");
+ clearConflictReview();
+ if(!currentRoom){
+  snapshots=[];roomMeta=null;preparedImport=null;$("importReview").classList.add("hidden");
+  $("autoSyncStatus").textContent=me?"ルーム未選択：専用テストルームを選択してください。":"未ログイン：接続・ログインを確認してください。";
+  setSyncDisplayState("disconnected");
+  return;
+ }
+ const owner=currentRoom.owner_id===me.id;
+ $("syncGuide").classList.toggle("hidden",!owner);
+ $("advancedSync").classList.toggle("hidden",!owner);
+ $("ownerInvite").classList.toggle("hidden",!owner);$("invite").classList.toggle("hidden",!owner);$("ownerActions").classList.toggle("hidden",!owner);$("ownerPull").classList.toggle("hidden",!owner);
+ $("roomInfo").textContent=currentRoom.title+" ／ "+(owner?"作成者（編集可能）":"参加者（閲覧専用）");
+ $("inviteOutput").textContent="";
+ $("viewerFilter").value="";
+ const {data,error}=await sb.from("mahjong_v3_room_matches").select("room_id,match_key,payload,version,updated_at").eq("room_id",id).order("updated_at",{ascending:false});
+ if(error)throw error;
+ if(currentRoom?.id!==id)return;
+ snapshots=data||[];
+ const {data:metaData,error:metaError}=await sb.from("mahjong_v3_room_backup_meta").select("payload,version").eq("room_id",id).maybeSingle();
+ if(metaError)throw metaError;
+ if(currentRoom?.id!==id)return;
+ roomMeta=metaData?.payload||null;
+ $("export").disabled=!roomMeta;
+ $("metaStatus").textContent=roomMeta?"プレイヤー・ルール設定を含むバックアップ情報を保存済みです。":"バックアップ情報はまだありません。データ取り込み後に書き出せます。";
+ renderRoomViewer();
+ if(owner&&autoSyncAllowed(currentRoom)&&autoSyncDesired()&&!autoSyncEnabled&&!autoSyncBusy){
+  try{startAutoSync();queueMicrotask(()=>checkAutoSync());}catch(e){$("autoSyncStatus").textContent="同期準備待ち："+e.message;}
+ }else if(!autoSyncAllowed(currentRoom)){
+  $("autoSyncStatus").textContent="保護中：この試験版は専用テストルーム以外には自動で書き込みません。";
+  setSyncDisplayState("disconnected");
+ }else if(!owner){
+  $("autoSyncStatus").textContent="閲覧専用：このアカウントでは自動同期を実行できません。";
+ }else if(!autoSyncDesired()){
+  $("autoSyncStatus").textContent="自動同期OFF：前回停止した状態を保持しています。復旧後、下の「自動同期をオンにする」を押してください。";
+  setSyncDisplayState("paused");
+ }else if(autoSyncBusy){
+  $("autoSyncStatus").textContent="同期を確認中です。";
+  setSyncDisplayState("checking");
+ }
+ $("matches").replaceChildren(...(snapshots.length?snapshots.map(s=>{const li=document.createElement("li");li.textContent=s.match_key+"（v"+s.version+"）";return li;}):[(()=>{const li=document.createElement("li");li.textContent="まだ記録がありません。";return li;})()]));
+}
+$("invite").onclick=async()=>{
+ try{
+  if(!currentRoom)throw Error("ルームを選択してください。");
+  const token=await rpc("mahjong_v3_create_invite",{p_room_id:currentRoom.id});
+  const u=new URL(baseUrl());u.hash="invite="+token;
+  $("inviteOutput").textContent="このリンクは24時間・1回限り有効です。必要な相手にだけ共有してください。";
+  await navigator.clipboard.writeText(u.href).then(()=>notice("招待リンクをコピーしました。","ok")).catch(()=>{const t=document.createElement("textarea");t.value=u.href;t.readOnly=true;t.style.width="100%";$("inviteOutput").append(t);notice("招待リンクを下の欄からコピーしてください。");});
+ }catch(e){err(e);}
+};
+function reconstructBackup(meta,records){
+ if(!meta||typeof meta!=="object"||Array.isArray(meta)||!Array.isArray(meta.players)||!Array.isArray(meta.playerRegistry))
+  throw Error("完全なバックアップ情報がありません。");
+ const out=JSON.parse(JSON.stringify(meta));
+ if("matches" in out||"active" in out||"suspendedMatches" in out)throw Error("保存済みメタデータに予期しない項目があります。");
+ out.matches=[];out.suspendedMatches=[];out.active=null;
+ const ids=new Set();
+ for(const record of records){
+  const kind=record.payload?.kind,m=record.payload?.match;
+  if(!["completed","suspended","active"].includes(kind)||!m||typeof m!=="object"||String(record.match_key)!==kind+":"+String(m.id))
+   throw Error("クラウド半荘の形式が不正です。");
+  const rawId=String(m.id);
+  if(ids.has(rawId))throw Error("同一の半荘IDが複数の状態で存在します: "+rawId);
+  ids.add(rawId);
+  if(kind==="completed")out.matches.push(m);
+  else if(kind==="suspended")out.suspendedMatches.push(m);
+  else{if(out.active)throw Error("進行中の半荘が複数存在します。");out.active=m;}
+ }
+ return out;
+}
+$("export").onclick=()=>{
+ try{
+  if(!currentRoom||!roomMeta)throw Error("メタデータの保存後に書き出せます。");
+  const backup=reconstructBackup(roomMeta,snapshots);
+  filename(backup,"mahjong-v3-full-backup");
+  notice("v2.22のバックアップ形式で書き出しを開始しました。ダウンロードしたファイルを確認してください。","ok");
+ }catch(e){err(e);}
+};
+const CHECKPOINT_PREFIX="mahjongV3OfficialCloudCheckpoint:";
+function stableJson(v){
+ return JSON.stringify(v,(_,x)=>x&&typeof x==="object"&&!Array.isArray(x)
+  ?Object.fromEntries(Object.keys(x).sort().map(k=>[k,x[k]])):x);
+}
+function checkpointKey(roomId){return CHECKPOINT_PREFIX+roomId;}
+function loadCheckpoint(roomId){
+ try{
+  const x=JSON.parse(localStorage.getItem(checkpointKey(roomId))||"null");
+  return x&&x.schema===1&&x.roomId===roomId&&typeof x.items==="object"&&x.items!==null?x:null;
+ }catch(e){return null;}
+}
+function saveCheckpoint(roomId,checked,cloudRecords){
+ if(OFFICIAL_STAGE_READ_ONLY)throw Error("公開承認前は同期基準を作成できません。");
+ const cloudMap=new Map(cloudRecords.map(x=>[x.match_key,x]));
+ const checkpoint={schema:1,roomId,meta:checked.meta,items:{}};
+ for(const item of checked.items){
+  const server=cloudMap.get(item.key);
+  if(!server||stableJson(server.payload)!==stableJson(item.payload))
+   throw Error("サーバーの保存結果と試験入力データが一致しません。同期基準は作成しません。");
+  checkpoint.items[item.key]={version:server.version,payload:item.payload};
+ }
+ localStorage.setItem(checkpointKey(roomId),JSON.stringify(checkpoint));
+}
+window.addEventListener("message",event=>{
+ if(event.origin!==location.origin||event.source!==window.parent)return;
+ if(event.data?.type==="mahjong-v3-stop-auto")stopAutoSync("入力画面に戻ったため自動反映を停止しました。");
+});
+
+function stopAutoSync(message="停止中（自動送受信しません）",paused=false){
+ autoSyncRetryAfter=0;autoSyncTransientFailures=0;
+ const roomId=autoSyncRoomId;
+ autoSyncEnabled=false;autoSyncRoomId=null;
+ $("autoSyncToggle").textContent="自動同期をオンにする";
+ $("autoSyncStatus").textContent=message;
+ setSyncDisplayState(paused||/競合|設定|復旧|不一致|エラー/.test(message)?"conflict":/OFF|オフ/.test(message)?"paused":"disconnected");
+ if(paused&&roomId)localStorage.setItem(AUTO_SYNC_PREF,"off");
+}
+function startAutoSync(){
+ if(OFFICIAL_STAGE_READ_ONLY)throw Error("正式公開の承認前には同期を開始できません。");
+ if(!me||!currentRoom||currentRoom.owner_id!==me.id)
+  throw Error("ルーム作成者としてログインし、ルームを選択してください。");
+ if(!autoSyncAllowed(currentRoom))
+  throw Error("この検証版では専用テストルームまたは複製検証ルーム以外の自動同期は禁止しています。");
+ if(window.__mahjongV3RecoveryError||localStorage.getItem(CLOUD_PULL_JOURNAL))
+  throw Error("取り込み復旧が未完了です。先に復旧状態を確認してください。");
+ const checkpoint=loadCheckpoint(currentRoom.id);
+ if(!checkpoint)throw Error("初回復元を済ませ、同期基準を作成してください。");
+ if(!localStorage.getItem("mahjongV3Official"))throw Error("v3.0試験入力の保存データがありません。");
+ autoSyncEnabled=true;autoSyncRoomId=currentRoom.id;
+ autoSyncRetryAfter=0;autoSyncTransientFailures=0;
+ $("autoSyncToggle").textContent="自動同期をオフにする";
+ $("autoSyncStatus").textContent="自動同期ON：端末とクラウドの差分を確認します。";
+ setSyncDisplayState("checking");
+}
+async function syncOneCandidate(candidate){
+ if(!candidate||!currentRoom||candidate.roomId!==currentRoom.id||currentRoom.owner_id!==me?.id)
+  throw Error("対象ルームが変わっています。");
+ const raw=localStorage.getItem("mahjongV3Official");
+ if(!raw)throw Error("v3.0試験入力の保存データがありません。");
+ const latest=checkedBackup(JSON.parse(raw));
+ const fresh=latest.items.find(x=>x.key===candidate.item.key);
+ if(!fresh||stableJson(fresh.payload)!==stableJson(candidate.item.payload))
+  throw Error("確認後にローカルの半荘が変更されました。");
+ const cp=loadCheckpoint(candidate.roomId);
+ if(!cp||stableJson(cp.meta)!==stableJson(latest.meta))
+  throw Error("設定変更・同期基準の消失を検出しました。");
+ // A candidate is a preview, not a durable authorization to write. Another
+ // tab may have rebased the checkpoint after the candidate was selected.
+ const originalId=originalMatchId(candidate.item.key);
+ const tracked=[...Object.keys(cp.items)].filter(key=>originalMatchId(key)===originalId);
+ const expectedKey=candidate.oldKey||candidate.item.key;
+ if(candidate.expected===null){
+  if(tracked.length)throw Error("確認後に同期基準が変わりました。候補を再比較してください。");
+ }else if(!Number.isSafeInteger(candidate.expected)||candidate.expected<1||
+           tracked.length!==1||tracked[0]!==expectedKey||
+           cp.items[expectedKey]?.version!==candidate.expected)
+  throw Error("確認後に同期基準が変わりました。候補を再比較してください。");
+ const newVersion=candidate.oldKey
+  ? await rpc("mahjong_v3_transition_match",{
+     p_room_id:candidate.roomId,p_old_key:candidate.oldKey,p_new_key:candidate.item.key,
+     p_payload:candidate.item.payload,p_expected_version:candidate.expected
+   })
+  : await rpc("mahjong_v3_save_match",{
+     p_room_id:candidate.roomId,p_match_key:candidate.item.key,
+     p_payload:candidate.item.payload,p_expected_version:candidate.expected
+   });
+ const updated=loadCheckpoint(candidate.roomId);
+ if(!updated)throw Error("クラウド更新後に同期基準が消えました。");
+ if(candidate.oldKey)delete updated.items[candidate.oldKey];
+ updated.items[candidate.item.key]={version:newVersion,payload:candidate.item.payload};
+ localStorage.setItem(checkpointKey(candidate.roomId),JSON.stringify(updated));
+ return newVersion;
+}
+
+// Only transport failures may retry unattended; conflicts and structural errors require review.
+function transientSyncFailure(error,online=true){
+ if(!online)return true;
+ const code=String(error?.code||"").toUpperCase();
+ const status=Number(error?.status||error?.statusCode||0);
+ const message=String(error?.message||error||"");
+ return status===408||status===429||status>=500&&status<=599||
+  ["ETIMEDOUT","ECONNRESET","ECONNREFUSED","ENETUNREACH","EAI_AGAIN","PGRST504"].includes(code)||
+  /failed to fetch|fetch failed|networkerror|network request failed|load failed|timed? ?out|gateway timeout/i.test(message);
+}
+function autoSyncTransportBackoff(){
+ autoSyncTransientFailures++;
+ const delay=Math.min(120000,15000*Math.pow(2,Math.min(autoSyncTransientFailures-1,3)));
+ autoSyncRetryAfter=Date.now()+delay;
+ return Math.round(delay/1000);
+}
+async function checkAutoSync(){
+ if(!autoSyncEnabled||autoSyncBusy||document.visibilityState==="hidden"||Date.now()<autoSyncRetryAfter)return;
+ autoSyncBusy=true;
+ setSyncDisplayState(navigator.onLine?"checking":"offline");
+ try{
+  const roomId=autoSyncRoomId;
+  if(!navigator.onLine)throw Error("オフラインのため通信できません。");
+  if(!me||!currentRoom||currentRoom.id!==roomId||currentRoom.owner_id!==me.id||!autoSyncAllowed(currentRoom))
+   throw Error("ログイン・ルームが変わりました。");
+  if(window.__mahjongV3RecoveryError||localStorage.getItem(CLOUD_PULL_JOURNAL))
+   throw Error("端末保存の復旧処理が未完了です。");
+  const raw=localStorage.getItem("mahjongV3Official"),cpRaw=localStorage.getItem(checkpointKey(roomId));
+  if(!raw||!cpRaw)throw Error("試験入力データまたは同期基準がありません。");
+  const checked=checkedBackup(JSON.parse(raw)),cp=loadCheckpoint(roomId);
+  if(!cp||stableJson(checked.meta)!==stableJson(cp.meta))
+   throw Error("設定が変わりました。プレイヤー・ルール設定の変更は自動統合しません。");
+  const [result,settings]=await Promise.all([
+   sb.from("mahjong_v3_room_matches").select("match_key,payload,version").eq("room_id",roomId),
+   sb.from("mahjong_v3_room_backup_meta").select("payload").eq("room_id",roomId).maybeSingle()
+  ]);
+  if(result.error)throw result.error;
+  if(settings.error)throw settings.error;
+  if(!autoSyncEnabled||autoSyncRoomId!==roomId)return;
+  autoSyncRetryAfter=0;autoSyncTransientFailures=0;
+  if(localStorage.getItem("mahjongV3Official")!==raw||localStorage.getItem(checkpointKey(roomId))!==cpRaw){
+   $("autoSyncStatus").textContent="端末が更新されました。次の確認で再比較します.";
+   setSyncDisplayState("pending");
+   return;
+  }
+  // Pull is always planned before upload; three-way merge rejects concurrent edits.
+  const records=result.data||[];
+  let pull;
+  try{pull=comparePullData(checked,cp,settings.data?.payload,records);}
+  catch(e){
+   if(/両方で変更された半荘/.test(String(e.message||""))){
+    renderConflictReview(roomId,compareConflictVersions(checked,cp,records));
+   }
+   throw e;
+  }
+  if(pull.pulled||pull.rebased){
+   if(localStorage.getItem("mahjongV3Official")!==raw||localStorage.getItem(checkpointKey(roomId))!==cpRaw)
+    return;
+   const committed=commitCloudPull(localStorage,roomId,raw,pull.merged,pull.checkpoint);
+   if(committed.wroteData)window.dispatchEvent(new Event("mahjong-v3-integrated-cloud-pull"));
+   setSyncDisplayState("pending");
+   $("autoSyncStatus").textContent=committed.wroteData
+     ?"自動受信：クラウドの"+pull.pulled+"件を取り込みました。端末表示を更新します。"
+     :"同期基準を更新しました。次回、未送信の記録を確認します。";
+   // Send only after a subsequent check; if the parent reloads, it rereads the merged snapshot.
+   return;
+  }
+  const candidates=buildUpdateCandidates(checked,cp,new Map(records.map(x=>[x.match_key,x])),roomId);
+  if(!candidates.length){
+   $("autoSyncStatus").textContent="同期済み（"+new Date().toLocaleTimeString("ja-JP")+"）";
+   setSyncDisplayState("synced",true);
+   return;
+  }
+  const candidate=candidates[0];
+  const version=await syncOneCandidate(candidate);
+  if(!autoSyncEnabled||autoSyncRoomId!==roomId)return;
+  $("autoSyncStatus").textContent="自動送信："+candidate.item.key+"（v"+version+"）／残り"+(candidates.length-1)+"件";
+  setSyncDisplayState("pending");
+  // Avoid selectRoom here: it resets review state and triggers another auto cycle.
+ }catch(e){
+  if(autoSyncEnabled&&transientSyncFailure(e,navigator.onLine)){
+   const delay=autoSyncTransportBackoff();
+   $("autoSyncStatus").textContent="通信待機中：端末の記録は保持しています。約"+delay+"秒後に自動再試行します。";
+   setSyncDisplayState(navigator.onLine?"retry":"offline");
+  }else{
+   stopAutoSync("自動停止："+(e.message||String(e))+"。競合・設定を確認し、必要なら手動で復旧してください。",true);
+  }
+ }finally{autoSyncBusy=false;}
+}
+$("autoSyncToggle").onclick=()=>{
+ if(autoSyncEnabled){localStorage.setItem(AUTO_SYNC_PREF,"off");stopAutoSync("自動同期OFF：手動同期は利用できます。");setSyncDisplayState("paused");return;}
+ try{
+  localStorage.setItem(AUTO_SYNC_PREF,"on");
+  startAutoSync();checkAutoSync();
+ }catch(e){$("autoSyncStatus").textContent="開始できません："+e.message;setSyncDisplayState("conflict");}
+};
+setInterval(()=>{if(autoSyncEnabled)checkAutoSync();},15000);
+document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"&&autoSyncEnabled)checkAutoSync();});
+window.addEventListener("online",()=>{if(autoSyncEnabled){autoSyncRetryAfter=0;checkAutoSync();}});
+window.addEventListener("offline",()=>{if(autoSyncEnabled){$("autoSyncStatus").textContent="オフライン：端末の記録を保持し、再接続後に同期します。";setSyncDisplayState("offline");}});
+window.addEventListener("message",event=>{
+ if(event.origin!==location.origin||event.source!==window.parent)return;
+ if(event.data?.type==="mahjong-v3-local-saved"&&autoSyncEnabled)checkAutoSync();
+});
+window.addEventListener("storage",event=>{
+ if(event.key==="mahjongV3Official"&&autoSyncEnabled)checkAutoSync();
+});
+window.addEventListener("mahjong-v3-local-saved",()=>{if(autoSyncEnabled){setSyncDisplayState("pending");checkAutoSync();}});
+const matchStateLabel=kind=>({active:"進行中",suspended:"中断",completed:"完了"}[kind]||"不明");
+function describeChange(item,old){
+ const m=item.payload?.match||{};
+ const title=String(m.title||"半荘ID："+originalMatchId(item.key));
+ const prior=old?.payload?.match||{};
+ const priorKind=old?.payload?.kind;
+ const nextKind=item.payload?.kind;
+ const kind=!old?"新規追加":priorKind!==nextKind?"状態変更":"内容更新";
+ const oldHands=Array.isArray(prior.hands)?prior.hands.length:0;
+ const newHands=Array.isArray(m.hands)?m.hands.length:0;
+ const diff=newHands-oldHands;
+ const stateChange=old&&priorKind!==nextKind?matchStateLabel(priorKind)+" → "+matchStateLabel(nextKind):matchStateLabel(nextKind);
+ const handChange=!old?newHands+"局":diff>0?"+"+diff+"局":diff<0?diff+"局":"局数変更なし";
+ return {title,kind,description:stateChange+" ／ 記録："+newHands+"局（"+handChange+"）",id:originalMatchId(item.key)};
+}
+function pendingChangeDetails(local,checkpoint){
+ const baselines=new Map(Object.entries(checkpoint.items).map(([key,val])=>[originalMatchId(key),{key,...val}]));
+ return local.items.flatMap(item=>{
+  const old=baselines.get(originalMatchId(item.key));
+  return !old||old.key!==item.key||stableJson(old.payload)!==stableJson(item.payload)?[describeChange(item,old)]:[];
+ });
+}
+function renderChangeDetails(rows){
+ const list=$("syncChangeList");list.replaceChildren();
+ for(const row of rows){
+  const li=document.createElement("li"),title=document.createElement("strong");
+  title.textContent=row.title+"： "+row.kind;
+  li.append(title,document.createTextNode(row.description));list.append(li);
+ }
+}
+function countLocalChanges(local,checkpoint){
+ const baselines=new Map(Object.entries(checkpoint.items).map(([key,payload])=>[originalMatchId(key),{key,payload}]));
+ return local.items.filter(item=>{
+  const old=baselines.get(originalMatchId(item.key));
+  return !old||old.key!==item.key||stableJson(old.payload.payload)!==stableJson(item.payload);
+ }).length;
+}
+$("checkSyncOverview").onclick=async()=>{
+ const button=$("checkSyncOverview");button.disabled=true;
+ try{
+  if(!sb||!me||!currentRoom)throw Error("ログインしてルームを選択してください。");
+  const roomId=currentRoom.id;
+  if(currentRoom.owner_id!==me.id){
+   setOverview("ok","閲覧専用","参加者は記録の閲覧のみできます。変更・同期操作はルーム作成者限定です。");return;
+  }
+  const raw=localStorage.getItem("mahjongV3Official"),checkpoint=loadCheckpoint(roomId);
+  if(!raw||!checkpoint){setOverview("pending","初期設定が必要","試験入力データまたは同期基準がありません。先に初回取り込みを行ってください。");return;}
+  const local=checkedBackup(JSON.parse(raw));
+  const [resultRows,resultSettings]=await Promise.all([
+   sb.from("mahjong_v3_room_matches").select("match_key,payload,version").eq("room_id",roomId),
+   sb.from("mahjong_v3_room_backup_meta").select("payload").eq("room_id",roomId).maybeSingle()
+  ]);
+  if(resultRows.error)throw resultRows.error;
+  if(resultSettings.error)throw resultSettings.error;
+  if(currentRoom?.id!==roomId)throw Error("確認中にルームが変わりました。");
+  const result=comparePullData(local,checkpoint,resultSettings.data?.payload,resultRows.data||[]);
+  const changes=pendingChangeDetails(local,checkpoint),pending=changes.length,incoming=result.pulled;
+  renderChangeDetails(changes);
+  const detail="端末の未送信変更："+pending+"件 ／ クラウドから取得する変更："+incoming+"件。";
+  if(pending&&incoming)setOverview("pending","両方に未反映の変更あり",detail+" 通常の差分確認で安全性を確認してください。");
+  else if(pending)setOverview("pending","端末に未送信の変更あり",detail+" 「更新候補を調べる」で確認できます。");
+  else if(incoming)setOverview("pending","クラウドに新しい変更あり",detail+" 「差分を確認」で取得できます。");
+  else if(result.rebased)setOverview("pending","同期基準の更新が必要",detail+" 「差分を確認」から更新してください。");
+  else setOverview("ok","最新：同期済み",detail+" 変更はありません。");
+ }catch(e){
+  $("syncChangeList").replaceChildren();
+  const message=e?.message||String(e);
+  setOverview("conflict",/両方で変更|重複|同期基準|設定|削除|未追跡/.test(message)?"競合・確認が必要":"同期状況の確認に失敗",message+" 記録は変更されていません。");
+ }finally{button.disabled=false;}
+};
+function planGuidedSync(local,checkpoint,remoteMeta,records,roomId){
+ const pull=comparePullData(local,checkpoint,remoteMeta,records);
+ // Refresh the local baseline before making any upload proposal. Older versions
+ // will intentionally fail buildUpdateCandidates, even when the pull is safe.
+ if(pull.pulled||pull.rebased)return {
+  incoming:pull.pulled,
+  outgoing:pendingChangeDetails(local,checkpoint),
+  rebase:!!pull.rebased,
+  status:"receive"
+ };
+ const remote=new Map(records.map(x=>[x.match_key,x]));
+ const candidates=buildUpdateCandidates(local,checkpoint,remote,roomId);
+ return {incoming:0,outgoing:candidates,rebase:false,status:candidates.length?"send":"clean"};
+}
+$("guideSync").onclick=async()=>{
+ $("guideStatus").classList.remove("hidden");
+ const btn=$("guideSync");btn.disabled=true;
+ invalidateGuide("クラウドと端末を比較しています…");
+ try{
+  if(window.__mahjongV3RecoveryError)throw Error(window.__mahjongV3RecoveryError);
+  if(autoSyncEnabled)throw Error("先に自動反映を停止してください。");
+  if(!sb||!me||!currentRoom)throw Error("ログインして共有ルームを選択してください。");
+  if(currentRoom.owner_id!==me.id)throw Error("このアカウントは閲覧専用です。同期操作はルーム作成者のみ行えます。");
+  const roomId=currentRoom.id;
+  const raw=localStorage.getItem("mahjongV3Official");
+  const checkpoint=loadCheckpoint(roomId);
+  if(!raw||!checkpoint){
+   // A new/reset browser cannot calculate a three-way diff. Offer a guarded
+   // initial restore instead of dead-ending on the missing baseline.
+   await compareCloudPull(false,true);
+   if($("pullReview").classList.contains("hidden"))throw Error("初回復元の確認画面を表示できませんでした。");
+   $("guideStatus").textContent="この端末には同期基準がありません。初回復元の内容とバックアップを確認してから取り込んでください。端末の既存記録がある場合は置き換えられます。";
+   return;
+  }
+  const local=checkedBackup(JSON.parse(raw));
+  const [results,metaResult]=await Promise.all([
+   sb.from("mahjong_v3_room_matches").select("match_key,payload,version").eq("room_id",roomId),
+   sb.from("mahjong_v3_room_backup_meta").select("payload").eq("room_id",roomId).maybeSingle()
+  ]);
+  if(results.error)throw results.error;
+  if(metaResult.error)throw metaResult.error;
+  if(currentRoom?.id!==roomId||localStorage.getItem("mahjongV3Official")!==raw)
+   throw Error("確認中にルームまたは端末の記録が変わりました。もう一度確認してください。");
+  const plan=planGuidedSync(local,checkpoint,metaResult.data?.payload,results.data||[],roomId);
+  const outgoing=plan.outgoing.length,incoming=plan.incoming;
+  if(plan.status==="clean"){
+   $("guideStatus").textContent="同期済みです。端末・クラウドに未反映の変更はありません。";
+   return;
+  }
+  const receive=plan.status==="receive";
+  if(receive){
+   // Recheck against fresh cloud data using the existing guarded pull planner.
+   await compareCloudPull(false);
+   if($("pullReview").classList.contains("hidden"))throw Error("取り込み前の差分確認に失敗しました。");
+   $("guideStatus").textContent=
+    "端末の未送信："+outgoing+"件 ／ クラウドの未取得："+incoming+"件。"+
+    "下でバックアップを保存・確認してから、クラウドの変更を取り込んでください。";
+  }else{
+   // Recheck candidates; the existing write action still requires an explicit choice.
+   await $("scanUpdates").onclick();
+   if($("updateReview").classList.contains("hidden"))throw Error("送信候補の再確認に失敗しました。");
+   $("guideStatus").textContent=
+    "端末の未送信："+outgoing+"件 ／ クラウドの未取得："+incoming+"件。"+
+    "下で保存する半荘を選択してください。確認するまで保存されません。";
+  }
+ }catch(e){
+  invalidateGuide("同期を停止しました："+(e?.message||String(e))+"。データは変更していません。");
+ }finally{btn.disabled=false;}
+};
+function comparePullData(local,checkpoint,remoteMeta,cloudRecords,preferCloudConflicts=false){
+ if(!checkpoint||checkpoint.schema!==1)throw Error("同期基準がありません。先にこの端末で初回取り込みしてください。");
+ if(stableJson(local.meta)!==stableJson(checkpoint.meta)||stableJson(remoteMeta)!==stableJson(checkpoint.meta))
+  throw Error("プレイヤーやルール設定が異なります。自動統合はできません。");
+ const baseline=new Map(Object.entries(checkpoint.items));
+ const localMap=new Map(local.items.map(x=>[x.key,x]));
+ const remoteMap=new Map(cloudRecords.map(x=>[x.match_key,x]));
+ const planned=new Map(local.items.map(x=>[x.key,x]));
+ const newCheckpoint={schema:1,roomId:checkpoint.roomId,meta:checkpoint.meta,items:{}};
+ let pulled=0,preserved=0,conflictsResolved=0,conflictLabels=[];
+ const idOf=k=>String(k).slice(String(k).indexOf(":")+1);
+ const allIds=new Map();
+ for(const [key] of localMap){const id=idOf(key);if(allIds.has(id))throw Error("ローカルで半荘IDが重複: "+id);allIds.set(id,key);}
+ for(const [key] of remoteMap){const id=idOf(key);if([...remoteMap.keys()].some(other=>other!==key&&idOf(other)===id))throw Error("クラウドで半荘IDが重複: "+id);}
+ const baselineIds=new Map();
+ for(const [key,base] of baseline){
+  const id=idOf(key);
+  if(baselineIds.has(id))throw Error("同期基準の半荘IDが重複: "+id);
+  baselineIds.set(id,{key,base});
+ }
+ // Work by original match ID: cloud lifecycle transitions may change the state prefix.
+ for(const [id,{key:oldKey,base}] of baselineIds){
+  const localKey=allIds.get(id);
+  if(!localKey)throw Error("ローカルから削除された半荘は自動統合できません: "+id);
+  const loc=localMap.get(localKey);
+  const remoteEntries=[...remoteMap.entries()].filter(([k])=>idOf(k)===id);
+  if(remoteEntries.length!==1)throw Error("クラウドで削除・重複した半荘は自動統合できません: "+id);
+  const [serverKey,server]=remoteEntries[0];
+  if(!Number.isSafeInteger(server.version)||server.version<1)throw Error("クラウド版番号が不正: "+id);
+  const localChanged=localKey!==oldKey||stableJson(loc.payload)!==stableJson(base.payload);
+  const serverChanged=serverKey!==oldKey||server.version!==base.version||stableJson(server.payload)!==stableJson(base.payload);
+  const sameAsCloud=localKey===serverKey&&stableJson(loc.payload)===stableJson(server.payload);
+  if(localChanged&&serverChanged&&!sameAsCloud&&!preferCloudConflicts)
+   throw Error("両方で変更された半荘があります: "+id+"。通常の差分比較では取り込めません。");
+  if(localChanged&&serverChanged&&!sameAsCloud){
+   conflictsResolved++;
+   conflictLabels.push(String(loc.payload?.match?.title||server.payload?.match?.title||id)+"（端末："+localKey.split(":")[0]+" / クラウド："+serverKey.split(":")[0]+"）");
+  }
+  if(serverChanged&&!sameAsCloud){
+   planned.delete(localKey);
+   planned.set(serverKey,{key:serverKey,payload:server.payload});
+   pulled++;
+  }else if(localChanged&&!serverChanged)preserved++;
+  newCheckpoint.items[serverKey]={version:server.version,payload:server.payload};
+ }
+ // New remote records are safe only if their original ID does not already exist locally.
+ for(const [key,server] of remoteMap){
+  const id=idOf(key);
+  if(baselineIds.has(id))continue;
+  if(!Number.isSafeInteger(server.version)||server.version<1)throw Error("クラウド版番号が不正: "+id);
+  if(allIds.has(id)){
+   // An upload may have committed even if the device lost its RPC response.
+   // Reconcile only a byte-equivalent logical record; never accept conflicting data.
+   const localKey=allIds.get(id),localItem=localMap.get(localKey);
+   if(localKey!==key||stableJson(localItem.payload)!==stableJson(server.payload))
+    throw Error("未追跡の同じ半荘IDがローカル・クラウド双方にあります: "+id);
+   newCheckpoint.items[key]={version:server.version,payload:server.payload};
+   continue;
+  }
+  planned.set(key,{key,payload:server.payload});
+  newCheckpoint.items[key]={version:server.version,payload:server.payload};
+  pulled++;
+ }
+ const merged=reconstructBackup(local.meta,[...planned.values()].map(x=>({match_key:x.key,payload:x.payload})));
+ // Re-run structural validation before writing, and guard against unexpected size.
+ checkedBackup(merged);
+ return {merged,checkpoint:newCheckpoint,pulled,preserved,conflictsResolved,conflictLabels,rebased:stableJson(checkpoint.items)!==stableJson(newCheckpoint.items)};
+}
+function invalidatePull(){
+ pullPlan=null;
+ $("pullReview").classList.add("hidden");
+ $("pullBackupConfirmed").checked=false;
+ $("applyPull").disabled=true;
+}
+$("pullBackupConfirmed").onchange=()=>{$("applyPull").disabled=!pullPlan||!$("pullBackupConfirmed").checked||pullPlan.pulled===0&&!pullPlan.rebased;};
+$("downloadLocalBeforePull").onclick=()=>{
+ try{
+  if(!pullPlan)throw Error("差分を再確認してください。");
+  if(pullPlan.localRaw===null)throw Error("この端末にはまだバックアップする試験入力データがありません。クラウド側のバックアップを別途保存してください。");
+  filename(JSON.parse(pullPlan.localRaw),"mahjong-before-cloud-pull");
+ }catch(e){err(e);}
+};
+async function compareCloudPull(preferCloudConflicts=false,forceInitial=false){
+ try{
+  invalidatePull();
+  if(window.__mahjongV3RecoveryError)throw Error(window.__mahjongV3RecoveryError);
+  if(autoSyncEnabled)throw Error("先に自動反映を停止してください。");
+  if(!currentRoom||!me||currentRoom.owner_id!==me.id)throw Error("ルーム作成者のみ実行できます。");
+  const roomId=currentRoom.id,localRaw=localStorage.getItem("mahjongV3Official");
+  const checkpointRaw=localStorage.getItem(checkpointKey(roomId));
+  const checkpoint=loadCheckpoint(roomId);
+  if(!forceInitial&&!localRaw&&checkpoint)throw Error("ローカル記録がなく同期基準だけ残っています。復元前に状況を確認してください。");
+  const local=localRaw?checkedBackup(JSON.parse(localRaw)):null;
+  const {data:records,error}=await sb.from("mahjong_v3_room_matches").select("match_key,payload,version").eq("room_id",roomId);
+  if(error)throw error;
+  const {data:settings,error:metaError}=await sb.from("mahjong_v3_room_backup_meta").select("payload").eq("room_id",roomId).maybeSingle();
+  if(metaError)throw metaError;
+  if(currentRoom?.id!==roomId)throw Error("ルームが変わりました。");
+  let result;
+  if(!forceInitial&&local&&checkpoint){
+   result=comparePullData(local,checkpoint,settings?.payload,(records||[]),preferCloudConflicts);
+  }else{
+   if(!settings?.payload)throw Error("クラウドにバックアップ設定がありません。");
+   const merged=reconstructBackup(settings.payload,(records||[]).map(x=>({match_key:x.match_key,payload:x.payload})));
+   checkedBackup(merged);
+   const newCheckpoint={schema:1,roomId,meta:settings.payload,items:{}};
+   for(const rec of records||[]){
+    if(!Number.isSafeInteger(rec.version)||rec.version<1)throw Error("クラウドの版番号が不正です。");
+    newCheckpoint.items[rec.match_key]={version:rec.version,payload:rec.payload};
+   }
+   result={merged,checkpoint:newCheckpoint,pulled:(records||[]).length,preserved:0,initial:true,replacingLocal:!!local,forceInitial};
+  }
+  pullPlan={...result,roomId,localRaw,checkpointRaw,remoteFingerprint:stableJson({records,meta:settings?.payload})};
+  $("pullReview").classList.remove("hidden");
+  $("downloadLocalBeforePull").disabled=localRaw===null;
+  $("pullBackupLabel").textContent=result.replacingLocal?"端末の試験入力バックアップを保存・確認しました":result.initial?"クラウドのバックアップを上の書き出しボタンから保存・確認しました":"現在の試験入力バックアップを保存・確認しました";
+  $("pullBackupConfirmed").checked=false;
+  $("pullStatus").textContent=(result.replacingLocal?"【初回復元】この端末には未同期の記録があります。復元すると端末の記録・設定をクラウドの内容で全件置き換えます。先に上のボタンで端末のバックアップを保存してください。 ":result.initial?"新しい端末へ初期復元します。 ":"")+"クラウドから取り込む変更："+result.pulled+"件。競合してクラウドを採用する半荘："+(result.conflictsResolved||0)+"件。端末の未反映変更："+result.preserved+"件（維持）。"+(result.conflictLabels?.length?" 対象："+result.conflictLabels.join("、"):"")+(result.rebased&&result.pulled===0?"同期基準だけ更新します。":"");
+  $("applyPull").disabled=true;
+  notice("差分比較が完了しました。ローカルデータは変更していません。","ok");
+ }catch(e){invalidatePull();err(e);}
+}
+$("comparePull").onclick=()=>compareCloudPull(false);
+$("restoreInitial").onclick=()=>compareCloudPull(false,true);
+$("comparePullCloudWins").onclick=()=>compareCloudPull(true);
+const CLOUD_PULL_JOURNAL="mahjongV3OfficialCloudPullJournal";
+function resumeInterruptedCloudPull(storage){
+ const raw=storage.getItem(CLOUD_PULL_JOURNAL);
+ if(raw===null)return "none";
+ let entry;
+ try{entry=JSON.parse(raw);}catch(e){throw Error("取り込みの復旧記録が破損しています。操作を停止してください。");}
+ if(!entry||entry.schema!==1||typeof entry.roomId!=="string"||
+    !(entry.oldData===null||typeof entry.oldData==="string")||
+    !(entry.oldCheckpoint===null||typeof entry.oldCheckpoint==="string")||
+    typeof entry.newData!=="string"||typeof entry.newCheckpoint!=="string")
+  throw Error("取り込みの復旧記録が不正です。操作を停止してください。");
+ const cpKey=checkpointKey(entry.roomId),dataKey="mahjongV3Official";
+ const data=storage.getItem(dataKey),cp=storage.getItem(cpKey);
+ if(data===entry.newData&&cp===entry.newCheckpoint){
+  storage.removeItem(CLOUD_PULL_JOURNAL);
+  return "completed";
+ }
+ if((data===entry.oldData||data===entry.newData)&&(cp===entry.oldCheckpoint||cp===entry.newCheckpoint)){
+  if(cp!==entry.oldCheckpoint){
+   if(entry.oldCheckpoint===null)storage.removeItem(cpKey);else storage.setItem(cpKey,entry.oldCheckpoint);
+  }
+  if(data!==entry.oldData){
+   if(entry.oldData===null)storage.removeItem(dataKey);else storage.setItem(dataKey,entry.oldData);
+  }
+  if(storage.getItem(cpKey)!==entry.oldCheckpoint||storage.getItem(dataKey)!==entry.oldData)
+   throw Error("復旧後のデータを確認できませんでした。操作を停止してください。");
+  storage.removeItem(CLOUD_PULL_JOURNAL);
+  return "rolled-back";
+ }
+ throw Error("取り込み中断後に別の変更が検出されました。自動上書きを避けるため操作を停止してください。");
+}
+function commitCloudPull(storage,roomId,oldRaw,merged,checkpoint){
+ if(OFFICIAL_STAGE_READ_ONLY)throw Error("公開承認前は正式端末への取り込みを行えません。");
+ const dataKey="mahjongV3Official",cpKey=checkpointKey(roomId),recoveryKey="mahjongV3Official_recovery";
+ if(storage.getItem(CLOUD_PULL_JOURNAL)!==null)throw Error("前回の取り込み復旧が未完了です。画面を再読込して状態を確認してください。");
+ const cpBefore=storage.getItem(cpKey);
+ const newCp=JSON.stringify(checkpoint),newData=JSON.stringify(merged);
+ const needsData=oldRaw===null||stableJson(JSON.parse(oldRaw))!==stableJson(merged),needsCp=cpBefore!==newCp;
+ if(!needsData&&!needsCp)return {wroteData:false,wroteCheckpoint:false};
+ // Keep the original v3 trial record until both writes have been verified.
+ // A saved backup remains available if the browser is killed between two writes.
+ if(needsData&&oldRaw!==null){
+  storage.setItem(recoveryKey,oldRaw);
+  if(storage.getItem(recoveryKey)!==oldRaw)throw Error("予備コピーを確認できません。取り込みを中止します。");
+ }
+ const journal=JSON.stringify({schema:1,roomId,oldData:oldRaw,oldCheckpoint:cpBefore,newData,newCheckpoint:newCp});
+ storage.setItem(CLOUD_PULL_JOURNAL,journal);
+ if(storage.getItem(CLOUD_PULL_JOURNAL)!==journal)throw Error("取り込みの復旧記録を保存できませんでした。");
+ let dataAttempted=false,cpAttempted=false;
+ try{
+  if(needsData){
+   dataAttempted=true;
+   storage.setItem(dataKey,newData);
+   if(storage.getItem(dataKey)!==newData)throw Error("対局データの保存を確認できません。");
+  }
+  if(needsCp){
+   cpAttempted=true;
+   storage.setItem(cpKey,newCp);
+   if(storage.getItem(cpKey)!==newCp)throw Error("同期基準の保存を確認できません。");
+  }
+ }catch(originalError){
+  // localStorage has no multi-key transaction. Restore both keys on an
+  // ordinary write failure; never silently claim that the pull completed.
+  let rollbackError=null;
+  try{
+   if(cpAttempted&&storage.getItem(cpKey)!==cpBefore){
+    if(cpBefore===null)storage.removeItem(cpKey);else storage.setItem(cpKey,cpBefore);
+    if(storage.getItem(cpKey)!==cpBefore)throw Error("同期基準を元に戻せませんでした。");
+   }
+   if(dataAttempted&&storage.getItem(dataKey)!==oldRaw){
+    if(oldRaw===null)storage.removeItem(dataKey);else storage.setItem(dataKey,oldRaw);
+    if(storage.getItem(dataKey)!==oldRaw)throw Error("対局データを元に戻せませんでした。");
+   }
+  }catch(e){rollbackError=e;}
+  if(rollbackError)throw Error("取り込みに失敗し、自動復旧も完了しませんでした。試験入力を編集せず、保存済みJSONと予備コピーを確認してください。詳細："+(rollbackError?.message||String(rollbackError)));
+  storage.removeItem(CLOUD_PULL_JOURNAL);
+  throw Error("取り込みに失敗したため、端末の元データに戻しました。クラウド側は変更していません。詳細："+(originalError?.message||String(originalError)));
+ }
+ storage.removeItem(CLOUD_PULL_JOURNAL);
+ return {wroteData:needsData,wroteCheckpoint:needsCp};
+}
+$("applyPull").onclick=async()=>{
+ try{
+  const plan=pullPlan;
+  if(!plan||!$("pullBackupConfirmed").checked)throw Error("差分確認とバックアップ保存が必要です。");
+  if(autoSyncEnabled||!currentRoom||currentRoom.id!==plan.roomId)throw Error("ルームが変わりました。");
+  if(localStorage.getItem("mahjongV3Official")!==plan.localRaw)throw Error("確認後にローカル記録が変わりました。再比較してください。");
+  if(localStorage.getItem(checkpointKey(plan.roomId))!==plan.checkpointRaw)throw Error("確認後に同期基準が更新されました。差分を再確認してください。");
+  const {data:records,error}=await sb.from("mahjong_v3_room_matches").select("match_key,payload,version").eq("room_id",plan.roomId);
+  if(error)throw error;
+  const {data:settings,error:metaError}=await sb.from("mahjong_v3_room_backup_meta").select("payload").eq("room_id",plan.roomId).maybeSingle();
+  if(metaError)throw metaError;
+  if(stableJson({records,meta:settings?.payload})!==plan.remoteFingerprint)
+   throw Error("確認後にクラウドが変更されました。再比較してください。");
+  const prompt=(plan.replacingLocal
+   ?"【初回復元・端末上書き】この端末の既存の試験入力記録と設定を、クラウド側の内容にすべて置き換えます。端末のバックアップを保存したことを確認してください。\\n"
+   :"")+(plan.conflictsResolved
+   ?"【競合解決】"+plan.conflictsResolved+"半荘の端末側変更をクラウド側の記録で置き換えます。端末側だけの記録は事前に保存したJSONで保管してください。\n"
+   :"")+"クラウドの変更 "+plan.pulled+"件を試験入力へ取り込み、同期基準を更新します。事前のバックアップを確認しましたか？";
+  if(!confirm(prompt))return;
+  if(!currentRoom||currentRoom.id!==plan.roomId||autoSyncEnabled||localStorage.getItem("mahjongV3Official")!==plan.localRaw||localStorage.getItem(checkpointKey(plan.roomId))!==plan.checkpointRaw)
+   throw Error("確認中に記録・同期基準・対象ルームのいずれかが変わりました。最初から比較してください。");
+  // Keep local data and its sync baseline aligned if a storage write fails.
+  const committed=commitCloudPull(localStorage,plan.roomId,plan.localRaw,plan.merged,plan.checkpoint);
+  invalidatePull();
+  notice(committed.wroteData
+   ?"クラウドの変更 "+plan.pulled+"件を取り込みました。表示を更新します。"
+   :"対局データを上書きせず、同期基準を更新しました。","ok");
+  // A same-window localStorage write does not fire a storage event. Refresh in-memory app data.
+  if(committed.wroteData)window.dispatchEvent(new Event("mahjong-v3-integrated-cloud-pull"));
+ }catch(e){invalidatePull();err(e);}
+};
+function originalMatchId(key){return String(key).slice(String(key).indexOf(":")+1);}
+function buildUpdateCandidates(checked,checkpoint,remote,roomId){
+ const known=checkpoint.items,localById=new Map(),oldById=new Map(),candidates=[];
+ for(const item of checked.items){
+  const id=originalMatchId(item.key);
+  if(localById.has(id))throw Error("ローカル半荘IDが重複しています: "+id);
+  localById.set(id,item);
+ }
+ for(const [key,baseline] of Object.entries(known)){
+  const id=originalMatchId(key);
+  if(oldById.has(id))throw Error("同期基準の半荘IDが重複しています: "+id);
+  oldById.set(id,{key,baseline});
+  const server=remote.get(key);
+  if(!server||server.version!==baseline.version||stableJson(server.payload)!==stableJson(baseline.payload))
+   throw Error("クラウドが同期基準から変更されています: "+key+"。上書きしません。");
+  if(!localById.has(id))throw Error("ローカルから半荘が削除されています（未対応）: "+key);
+ }
+ for(const item of checked.items){
+  const id=originalMatchId(item.key),old=oldById.get(id);
+  if(!old){
+   if([...remote.keys()].some(key=>originalMatchId(key)===id))
+    throw Error("同期基準のない半荘IDがクラウドに存在します: "+id);
+   candidates.push({item,expected:null,kind:"新規追加",roomId});
+   continue;
+  }
+  if(item.key===old.key){
+   if(stableJson(item.payload)!==stableJson(old.baseline.payload))
+    candidates.push({item,expected:old.baseline.version,kind:"更新",roomId});
+   continue;
+  }
+  const from=old.baseline.payload.kind,to=item.payload.kind;
+  const permitted=(from==="active"&&(to==="suspended"||to==="completed"))
+   ||(from==="suspended"&&(to==="active"||to==="completed"));
+  if(!permitted||old.key!==from+":"+id||item.key!==to+":"+id)
+   throw Error("未対応の半荘状態変更です: "+old.key+" → "+item.key);
+  if([...remote.keys()].some(key=>key!==old.key&&originalMatchId(key)===id))
+   throw Error("クラウドに同じ半荘IDの別状態があります: "+id);
+  candidates.push({item,oldKey:old.key,expected:old.baseline.version,kind:"状態変更",roomId});
+ }
+ return candidates;
+}
+$("scanUpdates").onclick=async()=>{
+ try{
+  updateCandidates=[];$("updateReview").classList.add("hidden");
+  if(!currentRoom||currentRoom.owner_id!==me?.id)throw Error("ルーム作成者のみ更新できます。");
+  const raw=localStorage.getItem("mahjongV3Official");
+  if(!raw)throw Error("このブラウザにv3.0試験入力の記録がありません。");
+  const checked=checkedBackup(JSON.parse(raw)),checkpoint=loadCheckpoint(currentRoom.id);
+  if(!checkpoint)throw Error("同期基準がありません。まず試験入力データをこのルームに初回取り込みしてください。");
+  if(stableJson(checked.meta)!==stableJson(checkpoint.meta))
+   throw Error("プレイヤーやルール等の設定が変更されています。半荘だけを更新できません。");
+  const selectedRoomId=currentRoom.id;
+  const {data,error}=await sb.from("mahjong_v3_room_matches").select("match_key,payload,version").eq("room_id",selectedRoomId);
+  if(error)throw error;
+  if(currentRoom?.id!==selectedRoomId)throw Error("ルームが切り替わりました。");
+  const remote=new Map((data||[]).map(x=>[x.match_key,x]));
+  updateCandidates=buildUpdateCandidates(checked,checkpoint,remote,selectedRoomId);
+  $("updateReview").classList.remove("hidden");
+  $("updateStatus").textContent=updateCandidates.length+"件の反映候補があります。1件ずつ確認して反映できます。";
+  $("updateTarget").replaceChildren(...updateCandidates.map((x,i)=>new Option(describeChange(x.item,x.oldKey?checkpoint.items[x.oldKey]:checkpoint.items[x.item.key]).title+"： "+x.kind,i)));
+  $("applyUpdate").disabled=updateCandidates.length===0;
+  showUpdateTargetDetails();
+  notice("同期候補の比較が完了しました。クラウドへの変更はまだありません。","ok");
+ }catch(e){updateCandidates=[];$("updateReview").classList.add("hidden");err(e);}
+};
+function showUpdateTargetDetails(){
+ const candidate=updateCandidates[Number($("updateTarget").value)];
+ const target=$("updateTargetDetails");
+ if(!candidate){target.textContent="反映できる半荘はありません。";return;}
+ const cp=loadCheckpoint(candidate.roomId);
+ const previous=cp?.items?.[candidate.oldKey||candidate.item.key]||null;
+ const info=describeChange(candidate.item,previous);
+ target.textContent=info.description+"。選択した半荘のみ保存します。";
+}
+$("updateTarget").onchange=showUpdateTargetDetails;
+$("applyUpdate").onclick=async()=>{
+ try{
+  const candidate=updateCandidates[Number($("updateTarget").value)];
+  if(!candidate||!currentRoom||candidate.roomId!==currentRoom.id||currentRoom.owner_id!==me?.id)
+   throw Error("更新候補を再確認してください。");
+  if(!confirm(candidate.item.key+" をクラウドに"+candidate.kind+"しますか？"))return;
+  $("applyUpdate").disabled=true;
+  if(autoSyncEnabled)throw Error("自動反映中です。停止してから手動操作してください。");
+  const newVersion=await syncOneCandidate(candidate);
+  await selectRoom(candidate.roomId);
+  notice(candidate.item.key+" をクラウドへ反映しました（v"+newVersion+"）。","ok");
+ }catch(e){
+  // A lost RPC reply does not prove that the cloud write failed.
+  // Discard the stale candidate and require a fresh comparison before retrying.
+  updateCandidates=[];
+  $("updateReview").classList.add("hidden");
+  $("updateTarget").replaceChildren();
+  $("applyUpdate").disabled=true;
+  notice("保存結果を確認できませんでした。通信が途切れた場合、クラウドには保存済みの可能性があります。「同期する（変更を確認）」で再比較してください。詳細："+(e?.message||String(e)),"error");
+ }
+};
+const MAIN_KEY="mahjongPrototypeV1";
+const RECOVERY_KEY="mahjongPrototypeV1_recovery";
+function normalizeLegacyBackup(data){
+ // v2.41 may retain historical match participant IDs after deleting players
+ // from the registry. Reconstruct tombstones only when their identity is clear.
+ if(!data||typeof data!=="object"||Array.isArray(data)||
+    !Array.isArray(data.playerRegistry)||!Array.isArray(data.matches)||
+    !Array.isArray(data.suspendedMatches||[])||
+    (data.active!=null&&(typeof data.active!=="object"||Array.isArray(data.active))))
+  return {data,restored:[]};
+ const known=new Map();
+ for(const entry of data.playerRegistry){
+  if(!entry||typeof entry.id!=="string"||!entry.id||typeof entry.name!=="string")return {data,restored:[]};
+  if(known.has(entry.id))return {data,restored:[]}; // strict validation will reject duplicates
+  known.set(entry.id,entry.name);
+ }
+ const missing=new Map(),all=[...data.matches,...(data.suspendedMatches||[]),...(data.active?[data.active]:[])];
+ for(const match of all){
+  if(!match||!Array.isArray(match.names)||match.names.length!==4||
+     !Array.isArray(match.playerIds)||match.playerIds.length!==4)
+   return {data,restored:[]}; // Let the main validator diagnose malformed records.
+  for(let i=0;i<4;i++){
+   const id=match.playerIds[i],name=match.names[i];
+   if(typeof id!=="string"||!id||typeof name!=="string"||!name.trim())
+    return {data,restored:[]};
+   if(known.has(id)){
+    if(known.get(id)!==name)throw Error("プレイヤーIDと名前が対局記録で一致しません: "+name);
+    continue;
+   }
+   if(missing.has(id)&&missing.get(id)!==name)
+    throw Error("同じ過去プレイヤーIDに異なる名前があります: "+id);
+   missing.set(id,name);
+  }
+ }
+ if(!missing.size)return {data,restored:[]};
+ const registeredNames=new Set(data.playerRegistry.map(x=>x.name));
+ const restoredNames=new Set();
+ for(const name of missing.values()){
+  if(registeredNames.has(name)||restoredNames.has(name))
+   throw Error("過去プレイヤーの名前が重複し、IDを安全に補完できません: "+name);
+  restoredNames.add(name);
+ }
+ const normalized={...data,playerRegistry:[
+  ...data.playerRegistry,
+  ...[...missing].map(([id,name])=>({id,name,deleted:true}))
+ ]};
+ return {data:normalized,restored:[...missing.values()]};
+}
+function checkedBackup(data){
+ if(!data||typeof data!=="object"||Array.isArray(data)||!Array.isArray(data.players)||!data.players.every(p=>typeof p==="string")||!Array.isArray(data.playerRegistry)||!Array.isArray(data.matches)||!Array.isArray(data.suspendedMatches||[])||(data.active!==undefined&&data.active!==null&&(typeof data.active!=="object"||Array.isArray(data.active))))
+  throw Error("v2.22の完全バックアップ形式ではありません。元サイトからJSONを再出力してください。");
+ const ids=new Set(),playerIds=new Set();
+ if(new Set(data.players).size!==data.players.length)throw Error("プレイヤー名が重複しています。");
+ for(const p of data.playerRegistry){
+  if(!p||typeof p.id!=="string"||!p.id||typeof p.name!=="string"||typeof p.deleted!=="boolean"||playerIds.has(p.id))throw Error("プレイヤー登録表のIDが不正または重複しています。");
+  playerIds.add(p.id);
+ }
+ if(data.players.length!==data.playerRegistry.filter(p=>!p.deleted).length)
+  throw Error("プレイヤー一覧と登録表に不整合があります。");
+ const activeNameSet=new Set(data.playerRegistry.filter(p=>!p.deleted).map(p=>p.name));
+ if(activeNameSet.size!==data.players.length||data.players.some(name=>!activeNameSet.has(name)))
+  throw Error("プレイヤー一覧と登録表の名前が一致しません。");
+ const all=[...data.matches.map(m=>["completed",m]),...(data.suspendedMatches||[]).map(m=>["suspended",m]),...(data.active?[["active",data.active]]:[])];
+ if(all.length>500)throw Error("500半荘を超えています。現行の一括取り込み上限を超えるため中止します。");
+ const items=[];
+ for(const [kind,m] of all){
+  if(!m||typeof m!=="object"||Array.isArray(m)||!Array.isArray(m.names)||m.names.length!==4||!m.names.every(n=>typeof n==="string"&&n.trim())||!Array.isArray(m.points)||m.points.length!==4||!m.points.every(Number.isSafeInteger)||!Array.isArray(m.hands)||!Array.isArray(m.playerIds)||m.playerIds.length!==4||!m.playerIds.every(id=>playerIds.has(id))||new Set(m.playerIds).size!==4||!(typeof m.id==="string"||Number.isSafeInteger(m.id))||!String(m.id).trim())
+   throw Error("半荘に形式・プレイヤーIDの不整合があります。");
+  const id=String(m.id),key=kind+":"+id;
+  if(key.length>120||ids.has(id))throw Error("半荘IDが重複または長すぎます: "+id);
+  ids.add(id);
+  items.push({key,payload:{kind,match:m}});
+ }
+ if(data.ruleFormats!==undefined&&!Array.isArray(data.ruleFormats))throw Error("ルールフォーマットが不正です。");
+ if(data.excludedStatsMatches!==undefined&&(data.excludedStatsMatches===null||typeof data.excludedStatsMatches!=="object"||Array.isArray(data.excludedStatsMatches)))throw Error("統計設定が不正です。");
+ const meta=JSON.parse(JSON.stringify(data));
+ delete meta.matches;delete meta.suspendedMatches;delete meta.active;
+ if(new Blob([JSON.stringify(meta)]).size>1950000)throw Error("設定情報のサイズが上限を超えています。");
+ for(const item of items)if(new Blob([JSON.stringify(item.payload)]).size>480000)throw Error("半荘データがサーバーの保存上限を超えます: "+item.key);
+ return {items,meta,counts:{completed:data.matches.length,suspended:(data.suspendedMatches||[]).length,active:data.active?1:0,players:data.playerRegistry.length}};
+}
+function prepareImport(data,source){
+ const normalized=normalizeLegacyBackup(data),checked=checkedBackup(normalized.data);
+ if(!currentRoom||currentRoom.owner_id!==me?.id)throw Error("作成者のみ実行できます。");
+ preparedImport={roomId:currentRoom.id,source,checked};
+ $("importReview").classList.remove("hidden");
+ $("importSource").textContent="読込元："+source+"／ルーム："+currentRoom.title;
+ const c=checked.counts;
+ $("importDetails").replaceChildren(...[
+ "完了半荘："+c.completed+"件","中断半荘："+c.suspended+"件","進行中："+c.active+"件",
+ "登録プレイヤー："+c.players+"人","ルール・統計設定：含む",...(normalized.restored.length?["過去プレイヤーの登録情報を補完（削除済み扱い）："+normalized.restored.join("・")]:[]),"クラウドへの送信：未実施"
+ ].map(t=>{const li=document.createElement("li");li.textContent=t;return li;}));
+ $("upload").disabled=false;
+ notice("読み取りと形式の検査が完了しました。内容を確認してください。","ok");
+}
+$("scanLocal").onclick=()=>{
+ try{
+  // v2.22 uses this origin-wide key. Never write either key.
+  const primary=localStorage.getItem(MAIN_KEY),secondary=localStorage.getItem(RECOVERY_KEY);
+  if(primary===null&&secondary===null)throw Error("このサイトの保存領域にv2.22の記録がありません。Netlifyなど異なるドメインや別端末の場合はJSONバックアップを使用してください。");
+  let selected=null,source="";
+  if(primary!==null){
+   try{const d=JSON.parse(primary);checkedBackup(normalizeLegacyBackup(d).data);selected=d;source="このブラウザの通常保存データ";}
+   catch(e){throw Error("通常保存データの検査に失敗しました。自動で予備コピーへ切り替えず、v2.22のバックアップ機能で状態を確認してください。詳細："+e.message);}
+  }else{
+   const d=JSON.parse(secondary);checkedBackup(normalizeLegacyBackup(d).data);selected=d;source="予備コピー（通常データなし）";
+  }
+  prepareImport(selected,source);
+  $("localStatus").textContent="ローカル保存データを読み取りました。元データに変更はありません。";
+ }catch(e){preparedImport=null;$("importReview").classList.add("hidden");err(e);}
+};
+$("scanTrial").onclick=()=>{
+ try{
+  const main=localStorage.getItem("mahjongV3Official");
+  if(main===null)throw Error("v3.0試験入力の記録がまだありません。試験入力画面で記録を作ってください。");
+  // Never auto-fallback to a recovery copy if the primary is present but corrupt.
+  const data=JSON.parse(main);
+  prepareImport(data,"v3.0試験入力（このブラウザ）");
+  $("localStatus").textContent="v3.0試験入力の記録を読み取りました。元の保存データは変更していません。";
+ }catch(e){preparedImport=null;$("importReview").classList.add("hidden");err(e);}
+};
+$("inspectFile").onclick=async()=>{
+ try{
+  const file=$("backup").files?.[0];if(!file)throw Error("JSONファイルを選択してください。");
+  if(file.size>25*1024*1024)throw Error("25MB以内のファイルを選択してください。");
+  prepareImport(JSON.parse(await file.text()),"JSONファイル："+file.name);
+ }catch(e){preparedImport=null;$("importReview").classList.add("hidden");err(e);}
+};
+$("backup").addEventListener("change",()=>{preparedImport=null;$("importReview").classList.add("hidden");});
+function reviewImportDestination(plan,remoteMeta,remoteRecords,source){
+ const current=new Map(),incoming=new Map(plan.items.map(item=>[item.key,item]));
+ let identical=0,additional=0;
+ if(remoteMeta!==null&&remoteMeta!==undefined&&stableJson(remoteMeta)!==stableJson(plan.meta))
+  throw Error("移行先ルームのプレイヤー・ルール設定が異なります。別の新しいルームを使用してください。");
+ for(const record of remoteRecords){
+  if(current.has(record.match_key))throw Error("クラウドの半荘キーが重複しています。");
+  current.set(record.match_key,record);
+  const sameId=originalMatchId(record.match_key);
+  if([...incoming.keys()].some(key=>originalMatchId(key)===sameId&&key!==record.match_key))
+   throw Error("移行先に同じ半荘IDの別状態があります。別のルームを使用してください。");
+ }
+ for(const item of plan.items){
+  const existing=current.get(item.key);
+  if(!existing){
+   additional++;
+   continue;
+  }
+  if(stableJson(existing.payload)!==stableJson(item.payload))
+   throw Error("移行先に内容の異なる同名半荘があります。既存記録を上書きしません: "+item.key);
+  identical++;
+ }
+ const isLegacy=source==="このブラウザの通常保存データ"||source==="予備コピー（通常データなし）"||source.startsWith("JSONファイル：");
+ if(isLegacy&&current.size>0&&additional>0)
+  throw Error("v2.22からの移行は、既存の半荘がない新しい共有ルームで実施してください。現在のルームには"+current.size+"半荘あります。既存の試験記録と混在させません。");
+ return {existing:current.size,identical,additional};
+}
+$("upload").onclick=async()=>{
+ try{
+  if(autoSyncEnabled)throw Error("自動反映を停止してから取り込んでください。");
+  if(!preparedImport||!currentRoom||preparedImport.roomId!==currentRoom.id||currentRoom.owner_id!==me?.id)
+   throw Error("取り込み内容をもう一度確認してください。");
+  const plan=preparedImport.checked,source=preparedImport.source,roomId=currentRoom.id;
+  const [existingRows,existingSettings]=await Promise.all([
+   sb.from("mahjong_v3_room_matches").select("match_key,payload").eq("room_id",roomId),
+   sb.from("mahjong_v3_room_backup_meta").select("payload").eq("room_id",roomId).maybeSingle()
+  ]);
+  if(existingRows.error)throw existingRows.error;
+  if(existingSettings.error)throw existingSettings.error;
+  if(currentRoom?.id!==roomId||preparedImport?.checked!==plan)throw Error("照合中にルームまたは取り込み候補が変わりました。もう一度確認してください。");
+  const review=reviewImportDestination(plan,existingSettings.data?.payload,existingRows.data||[],source);
+  if(!confirm("ルーム「"+currentRoom.title+"」への取り込み内容を照合しました。\\n既存半荘："+review.existing+"件\\n今回追加："+review.additional+"件\\n内容一致で省略："+review.identical+"件\\n設定情報：一致または未登録\\n\\n元のv2.22の記録は変更しません。取り込みを実行しますか？"))return;
+  $("upload").disabled=true;
+  const syncRoomId=currentRoom.id;
+  const preparedSource=preparedImport.source;
+  const result=await rpc("mahjong_v3_import_matches",{p_room_id:syncRoomId,p_items:plan.items,p_meta:plan.meta});
+  await selectRoom(syncRoomId);
+  if(preparedSource==="v3.0試験入力（このブラウザ）"){
+   try{saveCheckpoint(syncRoomId,plan,snapshots);}catch(e){notice("保存しましたが同期基準を作成できませんでした: "+e.message,"error");return;}
+  }
+  notice("取り込み完了：新規 "+result.added+"件、重複して省略 "+result.skipped+"件。元のブラウザ内データは変更していません。","ok");
+ }catch(e){$("upload").disabled=false;err(e);}
+};
+try{
+ const interrupted=resumeInterruptedCloudPull(localStorage);
+ if(interrupted!=="none")setTimeout(()=>notice(interrupted==="rolled-back"?"前回中断された取り込みを安全に取り消しました。差分を再確認してください。":"前回の取り込み完了を確認しました。","ok"),0);
+}catch(e){
+ const explanation="取り込み復旧が未完了です。試験入力を編集せず、保存済みバックアップを確認してください。詳細："+e.message;
+ window.__mahjongV3RecoveryError=explanation;
+ setTimeout(()=>err(new Error(explanation)),0);
+}
+pending();
+const saved=localStorage.getItem(confKey);
+if(saved){try{const c=JSON.parse(saved);if(c.url&&c.key){$("url").value=c.url;$("key").value=c.key;}}catch(e){}}
+$("connect").click();
 </script></body></html>

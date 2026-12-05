@@ -11,7 +11,8 @@ const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');
 const source=readFileSync(path.join(root,'v3/official-cutover-guards.mjs'),'utf8');
 const trialHtml=readFileSync(path.join(root,'v3/play-unified-sync-preview.html'),'utf8');
 const stage=readFileSync(path.join(root,'v3/play-official-release-staging.html'),'utf8');
-const production=readFileSync(path.join(root,'index.html'),'utf8');
+const production=readFileSync(path.join(root,'tests/fixtures/v2.41-index.html'),'utf8');
+const published=readFileSync(path.join(root,"index.html"),"utf8");
 const room={id:target.roomId,title:target.roomTitle,owner_id:target.ownerId};
 const registry=['a','b','c','d'].map((id,i)=>({id,name:'ABCD'[i],deleted:false}));
 const meta={players:['A','B','C','D'],playerRegistry:registry,rules:null,excludedStatsMatches:{},ruleFormats:[],selectedRuleFormat:null};
@@ -105,6 +106,7 @@ test('Read-only diagnostic and staging file retain independent keys and explicit
  assert.match(stage,/const autoSyncDesired=\(\)=>localStorage\.getItem\(AUTO_SYNC_PREF\)==="on";/);
  assert.doesNotMatch(stage,/const KEY='mahjongV3Trial'/);
  assert.match(production,/<title>麻雀対局記録サイト v2\.41<\/title>/);
+ assert.match(published,/<title>麻雀対局記録サイト v3\.0<\/title>/);
 });
 test('Staging scripts have valid syntax and distinct storage guards',()=>{
  const scripts=[...stage.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/g)].map(m=>m[1]);

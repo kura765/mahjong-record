@@ -11,8 +11,9 @@ import {buildOfficialBootstrapPlan,verifyOfficialBootstrapFresh} from "../v3/off
 
 const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),"..");
 const stage=readFileSync(path.join(root,"v3/play-official-release-staging.html"),"utf8");
-const original=readFileSync(path.join(root,"index.html"),"utf8");
+const original=readFileSync(path.join(root,"tests/fixtures/v2.41-index.html"),"utf8");
 const release=buildOfficialReleaseHtml(stage);
+const published=readFileSync(path.join(root,"index.html"),"utf8");
 const dataMeta={
  players:["A","B","C","D"],
  playerRegistry:["a","b","c","d"].map((id,i)=>({id,name:"ABCD"[i],deleted:false})),
@@ -26,6 +27,13 @@ const records=Array.from({length:19},(_,i)=>({
   points:[25000,25000,25000,25000],hands:[]}}
 }));
 
+test("Published v3.0 root equals the approved release builder output byte for byte",()=>{
+ assert.equal(published,release);
+ assert.match(published,/<title>麻雀対局記録サイト v3\.0<\/title>/);
+ assert.match(published,/const OFFICIAL_EXPECTED_MATCHES=18;/);
+ assert.match(published,/const KEY='mahjongV3Official'/);
+ assert.match(published,/const OFFICIAL_SYNC_RELEASED=true;/);
+});
 test("Release builder is pure and does not replace the production v2.41 file",()=>{
  assert.match(original,/<title>麻雀対局記録サイト v2\.41<\/title>/);
  assert.match(stage,/const OFFICIAL_STAGE_READ_ONLY=true;/);

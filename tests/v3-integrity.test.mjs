@@ -10,7 +10,7 @@ const root=path.resolve(import.meta.dirname,'..');
 const html=readFileSync(path.join(root,'v3/cloud.html'),'utf8');
 const trial=readFileSync(path.join(root,'v3/play.html'),'utf8');
 const parityPreview=readFileSync(path.join(root,'v3/play-v241-preview.html'),'utf8');
-const production=readFileSync(path.join(root,'index.html'),'utf8');
+const production=readFileSync(path.join(root,'tests/fixtures/v2.41-index.html'),'utf8');
 const sql=readFileSync(path.join(root,'supabase/v3_isolated_schema.sql'),'utf8');
 const script=html.split('<script type="module">')[1]?.split('</script>')[0];
 assert.ok(script,'cloud module missing');

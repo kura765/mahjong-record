@@ -707,7 +707,7 @@ html,body{width:100%;max-width:100%;overflow-x:hidden;overscroll-behavior-x:none
  const roomInfo=byId('roomInfo'),deleteDetails=byId('roomDeletionDetails'),audit=byId('officialReadOnlyAudit'),viewer=byId('cloudViewerDetails'),guide=byId('syncGuide'),advancedDetails=byId('advancedSync');
  const [adminFold,adminBody]=details('ルームの削除・詳細点検（通常は不要）');
  const originalBody=deleteDetails.querySelector('.cloud-details-body');
- const section=document.createElement('div');section.className='sync-admin-delete';
+ const section=document.createElement('div');section.id='roomDeletionDetails';section.className='sync-admin-delete hidden';
  const caption=document.createElement('h3');caption.textContent='このルームを削除する（作成者のみ）';section.append(caption);
  while(originalBody.firstChild)section.append(originalBody.firstChild);
  adminBody.append(section,audit);deleteDetails.remove();

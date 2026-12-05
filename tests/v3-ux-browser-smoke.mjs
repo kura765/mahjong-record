@@ -61,7 +61,7 @@ try{
  await page.locator("#startPlayerChoices0 .start-player-item").filter({hasText:"B"}).click();
  assert.equal(await page.locator("#startPlayer0").inputValue(),"B");
  assert.equal(await page.locator("#startPlayer1").inputValue(),"A");
- await page.locator("#startRulesDetails summary").click();
+ await page.locator("#startRulesDetails > summary").click();
  await page.waitForFunction(()=>Math.abs(document.querySelector("#startRulesDetails>summary").getBoundingClientRect().top)<7,{timeout:4500});
  await page.locator('button[onclick="newMatch()"]').click();
  assert.deepEqual(await page.evaluate(()=>({title:db.active?.title,hands:db.active?.hands.length})),{title:"20261205_02",hands:0});

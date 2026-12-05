@@ -436,6 +436,8 @@ html,body{width:100%;max-width:100%;overflow-x:hidden;overscroll-behavior-x:none
 #sync .conflict-choices h4{margin:0 0 8px;font-size:14px}
 #sync .conflict-choices button{margin:4px 6px 4px 0}
 @media(max-width:560px){#sync .conflict-columns{grid-template-columns:1fr}}
+#startRulesDetails>summary,.start-player-choose{scroll-margin-top:0}
+#home.scroll-target-open::after{content:"";display:block;height:100dvh;min-height:650px;pointer-events:none}
 </style></head>
 <body><div class="app">
 <header class="top"><div><div class="brand">麻雀対局記録サイト <span id="siteVersion" style="font-size:11px;font-weight:500;color:var(--muted)">v3.0 正式版</span></div></div><div class="status" id="saveStatus">● この端末に保存</div><span id="globalCloudStatus" role="status" aria-live="polite" title="同期状態：確認中">クラウド確認中</span></header>
@@ -476,7 +478,7 @@ html,body{width:100%;max-width:100%;overflow-x:hidden;overscroll-behavior-x:none
 <div id="startError" class="start-error hidden" role="alert" aria-live="assertive"></div>
 <div class="actions"><button class="btn full" onclick="newMatch()">この4人で半荘を開始</button><button class="btn ghost" onclick="cancelStartForm()">キャンセル</button></div>
 </div></div><div class="stats"><div class="stat"><strong id="matchCount">0</strong><span>保存した半荘</span></div><div class="stat"><strong id="playerCount">0</strong><span>登録プレイヤー</span></div><div class="stat"><strong id="totalHands">0</strong><span>記録した局数</span></div></div><div class="card" style="margin-top:13px"><h2>最近の対局</h2><div id="recentMatches" class="empty">まだ対局記録がありません。</div></div><div class="notice" id="backupReminder"><strong>記録の消失を防ぐために</strong><p class="small">Safariの保存領域は長期間利用しないと削除される場合があります。iPhoneではホーム画面に追加して使い、定期的にJSONバックアップを「ファイル」アプリ等に保管してください。</p><p class="small" id="lastBackupLabel">バックアップ操作：まだありません。</p><button class="btn secondary" onclick="exportData()">今すぐバックアップを保存</button></div></section>
-<section class="page" id="record"><div class="h1">対局記録</div><div class="card"><h2>記録する半荘を選択</h2><div id="recordMatchList"></div></div><div id="noMatch" class="card empty">記録する半荘を選んでください。新しい半荘はホームから開始できます。</div><div id="matchArea" class="hidden"><div class="card"><div class="row between"><strong id="recordTitleLabel">半荘</strong><button class="btn ghost" onclick="toggleMatchMeta('active')">名称・日付を編集</button></div><div id="matchMetaActive" class="hidden"></div><div id="recordAppliedRules"></div></div><div class="card"><div class="handhead"><div><div class="small muted">現在の局</div><div class="round" id="roundLabel">東1局</div></div><span class="chip" id="honbaLabel">0本場 ・ 供託0本</span></div><div class="players" id="scorePlayers"></div></div>
+<section class="page" id="record"><div class="h1">対局記録</div><div class="card"><h2>記録する半荘を選択</h2><div id="recordMatchList"></div></div><div id="noMatch" class="card empty">記録する半荘を選んでください。新しい半荘はホームから開始できます。</div><div id="matchArea" class="hidden"><div class="card"><div class="row between"><strong id="recordTitleLabel">半荘</strong><button class="btn ghost" onclick="toggleMatchMeta('active')">名称・日付を編集</button></div><div id="matchMetaActive" class="hidden"></div><div id="recordAppliedRules"></div><button type="button" class="btn danger full hidden" id="deleteEmptyMatch" style="margin-top:10px" onclick="deleteEmptyActiveMatch()">間違えて作成した半荘を削除（0局のみ）</button></div><div class="card"><div class="handhead"><div><div class="small muted">現在の局</div><div class="round" id="roundLabel">東1局</div></div><span class="chip" id="honbaLabel">0本場 ・ 供託0本</span></div><div class="players" id="scorePlayers"></div></div>
 <div class="card"><h2>局の結果</h2><div class="field"><label>結果の種類</label><div class="choice"><label><input type="radio" name="resultType" value="ron" checked onchange="toggleResult()"><span>ロン</span></label><label><input type="radio" name="resultType" value="tsumo" onchange="toggleResult()"><span>ツモ</span></label><label><input type="radio" name="resultType" value="draw" onchange="toggleResult()"><span>流局</span></label><label><input type="radio" name="resultType" value="intermediate" onchange="toggleResult()"><span>途中流局</span></label></div></div>
 <div id="winFields"><div class="win-select-row"><div class="field"><label>和了者</label><div class="checklist" id="winnerList"></div></div><div class="field" id="loserField"><label>放銃者</label><div class="checklist" id="loserList"></div><select id="loser" class="hidden" aria-hidden="true" tabindex="-1"></select></div></div><div id="winnerDetails"></div></div>
 <div id="drawFields" class="hidden"><div class="win-select-row"><div class="field"><label>聴牌者</label><div class="checklist" id="tenpaiList"></div></div></div></div>
@@ -572,20 +574,36 @@ html,body{width:100%;max-width:100%;overflow-x:hidden;overscroll-behavior-x:none
 <details class="card settings-accordion" id="settingsStorage"><summary class="settings-accordion-summary"><span>保存状態の診断</span><span class="settings-chevron" aria-hidden="true"></span></summary><div class="settings-accordion-body"><p class="small muted">保存・読み込みの状態を記録します。プレイヤー名や対局の詳細は診断ログには含めません。Safariの保存領域が丸ごと消えると診断ログも消えます。</p><pre id="storageDiagSummary" style="font-size:12px;white-space:pre-wrap;line-height:1.8"></pre><div class="actions"><button class="btn secondary" onclick="refreshStorageDiagnostics()">状態を更新</button><button class="btn ghost" onclick="copyStorageDiagnostics()">診断結果をコピー</button></div><details style="margin-top:12px"><summary>最近の診断履歴を見る</summary><pre id="storageDiagEvents" style="font-size:11px;white-space:pre-wrap;overflow-wrap:anywhere;max-height:300px;overflow:auto"></pre></details></div></details>
 <div class="notice">v3.0 正式版です。クラウド同期は「同期」タブから操作します。正式利用前の検証用です。</div></section>
 <section class="page cloud-section" id="sync"><div class="h1">同期</div><p class="lead">端末とクラウドの状態を確認・管理します。</p><div class="sync-native">
+<section class="card" id="syncBeginnerCard">
+<h2>この端末の同期状況</h2><p id="syncEasyStatus" role="status" aria-live="polite" style="font-size:19px;font-weight:800">● 接続確認中</p>
+<p class="small">「同期済み」の表示なら、通常は特別な操作は必要ありません。対局の記録はクラウドに送受信されます。</p>
+<details class="cloud-details" id="firstTimeSyncGuide"><summary>初めて使う方へ（最初の3ステップ）</summary><div class="cloud-details-body">
+<p><strong>1. ログインする</strong><br><span class="small">メールアドレスでアカウントにログインします。</span></p>
+<p><strong>2. 共有ルームを選ぶ</strong><br><span class="small">自分のルームを作るか、招待されたルームに参加します。</span></p>
+<p><strong>3. 初回セットアップを行う</strong><br><span class="small">クラウドのバックアップを確認して端末に記録を導入し、自動同期をONにします。</span></p>
+<p class="small">2台目以降の端末でも初回セットアップが必要です。すでに導入済みの端末では繰り返さないでください。</p></div></details>
+</section>
 <p id="message" role="status" aria-live="polite"></p>
-<section class="card" id="setup"><h2>1. Supabase 接続</h2>
+<section class="card" id="setup"><h2>接続を始める</h2><p class="small">通常は下の「接続する」だけで構いません。</p><details class="cloud-details"><summary>接続先の詳細設定（通常は変更不要）</summary><div class="cloud-details-body">
 <p class="small">開発用Supabaseプロジェクトが設定されています。接続後はメールログインを行ってください。別のSupabaseを使う場合のみ設定を変更してください。<strong>secret / service_role key は絶対に入力しないでください。</strong>接続情報はこのブラウザにのみ保存されます。</p>
 <label for="url">Project URL</label><input id="url" placeholder="https://example.supabase.co" autocomplete="off">
 <label for="key">Publishable / anon key</label><input id="key" placeholder="sb_publishable_... または anon JWT" autocomplete="off">
-<button id="connect">接続</button><button class="secondary" id="forget">接続設定を消去</button>
+<button class="secondary" id="forget">接続設定を消去</button></div></details><button id="connect">接続する</button>
 </section>
-<section class="card hidden" id="auth"><h2>2. ログイン</h2><p class="small">初めての場合はメールのログインリンクを使用してください。ログイン後にパスワードを設定すると、次回からメールとパスワードでログインできます。</p><label for="email">メールアドレス</label><input type="email" id="email" autocomplete="email"><label for="loginPassword">パスワード（設定済みの場合）</label><input type="password" id="loginPassword" autocomplete="current-password" minlength="8"><button id="passwordLogin" type="button">パスワードでログイン</button><button id="login" class="secondary" type="button">メールでログインリンクを送信</button></section>
+<section class="card hidden" id="auth"><h2>ログイン</h2><p class="small">初めての場合はメールのログインリンクを使用してください。ログイン後にパスワードを設定すると、次回からメールとパスワードでログインできます。</p><label for="email">メールアドレス</label><input type="email" id="email" autocomplete="email"><label for="loginPassword">パスワード（設定済みの場合）</label><input type="password" id="loginPassword" autocomplete="current-password" minlength="8"><button id="passwordLogin" type="button">パスワードでログイン</button><button id="login" class="secondary" type="button">メールでログインリンクを送信</button></section>
 <section class="card hidden" id="dashboard"><h2>共有ルーム</h2><p class="small">同期先を確認できます。通常は変更を自動で送受信します。</p>
 <p id="who" class="small"></p><button class="secondary" id="logout">ログアウト</button><details class="cloud-details" id="passwordSettings"><summary>ログイン用パスワードを設定・変更</summary><div class="cloud-details-body"><p class="small">ログイン中のアカウントにパスワードを登録します。12文字以上を推奨します。パスワードはブラウザのローカル保存領域には記録しません。再認証が必要な場合は画面の案内に従ってください。</p><label for="newPassword">新しいパスワード</label><input type="password" id="newPassword" autocomplete="new-password" minlength="12"><label for="confirmPassword">新しいパスワード（確認）</label><input type="password" id="confirmPassword" autocomplete="new-password" minlength="12"><button type="button" id="setPassword">パスワードを設定・変更</button></div></details>
 <details class="cloud-details" id="roomCreateDetails"><summary>新しいルームを作成</summary><div class="cloud-details-body"><label for="title">新しいルーム名</label><input id="title" placeholder="例：2026年11月の対局"><button id="create">非公開ルームを作成</button></div></details>
 <p id="pending" class="small"></p><button id="join" class="hidden">招待リンクから参加する</button>
 <h2>同期先のルーム</h2><button class="secondary" id="refresh">ルーム一覧を更新</button><select id="rooms"><option value="">ルームを選択</option></select>
-<div id="roomDetails" class="hidden"><p id="roomInfo"></p><section id="officialReadOnlyAudit" class="hidden" aria-label="正式運用ルームの読み取り専用点検"><h3>正式運用データの点検</h3><p class="small">この画面は読み取り専用です。データの追加・更新・削除や自動同期は行いません。</p><button id="runOfficialAudit" class="secondary" type="button">正式クラウドを読み取り専用で点検</button><p id="officialAuditStatus" class="small" role="status" aria-live="polite">未点検</p><div id="officialAuditResults"></div><div class="official-release-status" role="region" aria-label="正式運用の確認事項"><h4>正式運用の確認事項</h4><p class="small">初回セットアップ前に端末のバックアップと正式クラウドの内容を確認してください。</p><p id="officialRoomIdentity" class="small" role="status">正式ルームの識別子を確認しています。</p><ul id="officialReleaseChecklist"></ul><p id="officialReleaseDecision" class="small" role="status"></p></div><div class="official-sync-preflight"><h4>正式同期の事前診断（読み取り専用）</h4><p class="small">現在の端末データと正式クラウドの一致状況を調べます。テスト専用ルームの記録が端末にある場合は不一致になるのが正常です。診断だけでは正式同期は有効になりません。</p><button type="button" id="runOfficialSyncPreflight" class="secondary">この端末の正式同期準備を確認</button><p id="officialSyncPreflightStatus" class="small" role="status">未診断</p><div id="officialSyncPreflightResults"></div></div><div class="official-sync-preflight"><h4>正式版への移行準備（読み取り専用）</h4><p class="small">検証端末の記録と正式クラウドを区別し、正式版に使う新しい端末保存領域の準備を診断します。検証用の対局データは正式版に送信しません。この操作は保存・復元・同期を一切行いません。</p><button type="button" id="runOfficialCutoverPlan" class="secondary">正式版のデータ分離を診断</button><p id="officialCutoverPlanStatus" class="small" role="status">未診断</p><div id="officialCutoverPlanResults" class="small" aria-live="polite"></div></div><div class="official-sync-preflight"><h4>正式端末の初回セットアップ</h4><p class="small">正式クラウドのデータだけを独立保存領域に導入し、同期基準を作成します。既存の正式保存領域があるときは上書きしません。端末・クラウドのバックアップを確認してから初回セットアップを行ってください。</p><label><input type="checkbox" id="officialBootstrapBackupConfirmed"> 端末・クラウドのJSONバックアップを別途保管しました</label><button type="button" id="bootstrapOfficialDevice" class="secondary" disabled>正式クラウドから初回セットアップ</button><p id="officialBootstrapStatus" class="small" role="status">未実施</p></div><div class="official-backup-compare"><h4>元バックアップとの一致確認（読み取り専用）</h4><p class="small">正式運用ルームに保存する前の元JSONを選んでください。ファイルとクラウドを比較するだけで、記録を復元・変更・送信しません。完全一致しない場合は差異を表示します。</p><label for="officialBackupFile">比較する元JSONファイル</label><input type="file" id="officialBackupFile" accept=".json,application/json"><button type="button" class="secondary" id="compareOfficialBackup">元バックアップと比較する</button><p id="officialBackupCompareStatus" role="status" class="small">未比較</p><div id="officialBackupCompareResults"></div></div></section><details class="cloud-details" id="cloudViewerDetails"><summary>クラウド上の対局・成績を確認（閲覧のみ）</summary><div class="cloud-details-body"><section id="roomViewer" class="viewer-panel" aria-label="クラウド対局の閲覧"><h2>保存済みの対局を見る</h2><p id="viewerCount" class="small"></p><label for="viewerFilter">半荘名・プレイヤーで検索</label><input id="viewerFilter" class="viewer-filter" placeholder="半荘名やプレイヤー名を入力"><div id="viewerMatches" class="viewer-list"></div><h2 style="margin-top:18px">終了した半荘の成績</h2><p class="viewer-caption">完了した半荘のみ集計します。進行中・中断中は含みません。</p><div id="viewerStats"></div></section>
+<div id="roomDetails" class="hidden"><p id="roomInfo"></p>
+<details class="cloud-details hidden" id="roomDeletionDetails">
+<summary>このルームを削除する（作成者のみ）</summary>
+<div class="cloud-details-body"><p class="small">このルームを削除すると、所属する半荘・履歴・招待リンク・共有メンバーもクラウドから削除されます。正式運用ルームは削除できません。削除する前に必要なJSONバックアップを保存してください。</p>
+<button type="button" class="secondary" id="downloadRoomBackupForDelete">このルームのクラウドバックアップを保存</button>
+<label><input id="roomDeletionBackupConfirmed" type="checkbox"> 必要なバックアップを保存・確認しました</label>
+<button type="button" class="danger" id="deleteSelectedRoom">この非公開ルームを削除する</button>
+<p id="roomDeletionStatus" class="small" role="status"></p></div></details><section id="officialReadOnlyAudit" class="hidden" aria-label="正式運用ルームの読み取り専用点検"><details class="cloud-details"><summary>移行済みの記録・安全性を詳しく点検する（通常は不要）</summary><div class="cloud-details-body"><h3>正式運用データの点検</h3><p class="small">この画面は読み取り専用です。データの追加・更新・削除や自動同期は行いません。</p><button id="runOfficialAudit" class="secondary" type="button">正式クラウドを読み取り専用で点検</button><p id="officialAuditStatus" class="small" role="status" aria-live="polite">未点検</p><div id="officialAuditResults"></div><div class="official-release-status" role="region" aria-label="正式運用の確認事項"><h4>正式運用の確認事項</h4><p class="small">初回セットアップ前に端末のバックアップと正式クラウドの内容を確認してください。</p><p id="officialRoomIdentity" class="small" role="status">正式ルームの識別子を確認しています。</p><ul id="officialReleaseChecklist"></ul><p id="officialReleaseDecision" class="small" role="status"></p></div><div class="official-sync-preflight"><h4>正式同期の事前診断（読み取り専用）</h4><p class="small">現在の端末データと正式クラウドの一致状況を調べます。テスト専用ルームの記録が端末にある場合は不一致になるのが正常です。診断だけでは正式同期は有効になりません。</p><button type="button" id="runOfficialSyncPreflight" class="secondary">この端末の正式同期準備を確認</button><p id="officialSyncPreflightStatus" class="small" role="status">未診断</p><div id="officialSyncPreflightResults"></div></div><div class="official-sync-preflight"><h4>正式版への移行準備（読み取り専用）</h4><p class="small">検証端末の記録と正式クラウドを区別し、正式版に使う新しい端末保存領域の準備を診断します。検証用の対局データは正式版に送信しません。この操作は保存・復元・同期を一切行いません。</p><button type="button" id="runOfficialCutoverPlan" class="secondary">正式版のデータ分離を診断</button><p id="officialCutoverPlanStatus" class="small" role="status">未診断</p><div id="officialCutoverPlanResults" class="small" aria-live="polite"></div></div><div class="official-sync-preflight"><h4>正式端末の初回セットアップ</h4><p class="small">正式クラウドのデータだけを独立保存領域に導入し、同期基準を作成します。既存の正式保存領域があるときは上書きしません。端末・クラウドのバックアップを確認してから初回セットアップを行ってください。</p><label><input type="checkbox" id="officialBootstrapBackupConfirmed"> 端末・クラウドのJSONバックアップを別途保管しました</label><button type="button" id="bootstrapOfficialDevice" class="secondary" disabled>正式クラウドから初回セットアップ</button><p id="officialBootstrapStatus" class="small" role="status">未実施</p></div><div class="official-backup-compare"><h4>元バックアップとの一致確認（読み取り専用）</h4><p class="small">正式運用ルームに保存する前の元JSONを選んでください。ファイルとクラウドを比較するだけで、記録を復元・変更・送信しません。完全一致しない場合は差異を表示します。</p><label for="officialBackupFile">比較する元JSONファイル</label><input type="file" id="officialBackupFile" accept=".json,application/json"><button type="button" class="secondary" id="compareOfficialBackup">元バックアップと比較する</button><p id="officialBackupCompareStatus" role="status" class="small">未比較</p><div id="officialBackupCompareResults"></div></div></details></section><details class="cloud-details" id="cloudViewerDetails"><summary>クラウド上の対局・成績を確認（閲覧のみ）</summary><div class="cloud-details-body"><section id="roomViewer" class="viewer-panel" aria-label="クラウド対局の閲覧"><h2>保存済みの対局を見る</h2><p id="viewerCount" class="small"></p><label for="viewerFilter">半荘名・プレイヤーで検索</label><input id="viewerFilter" class="viewer-filter" placeholder="半荘名やプレイヤー名を入力"><div id="viewerMatches" class="viewer-list"></div><h2 style="margin-top:18px">終了した半荘の成績</h2><p class="viewer-caption">完了した半荘のみ集計します。進行中・中断中は含みません。</p><div id="viewerStats"></div></section>
 </div></details><div id="syncGuide" class="sync-guide"><h2>同期状況</h2><p id="autoSyncTopStatus" role="status" aria-live="polite" class="small" style="font-weight:700;background:#eef5ff;border:1px solid #bdd4fa;border-radius:10px;padding:10px">自動同期：接続先を確認しています</p><p id="lastSyncConfirmed" class="small" aria-live="polite">最終確認：まだありません</p><p class="small">正式ルームは初回セットアップを完了してから使用します。自動同期は初期状態OFFです。バックアップと端末データを確認後、必要な場合だけONにしてください。</p><div class="sync-direct-action"><button id="guideSync" class="secondary" type="button">同期状況を手動で確認</button><button id="openConflictReview" class="secondary" type="button">停止中の競合を確認</button><p class="small">上の操作は、変更が反映されない場合や競合時に使用します。</p></div><p id="guideStatus" class="hidden" role="status" aria-live="polite"></p><div id="conflictReview" class="hidden" role="region" aria-label="同期競合の比較"><h3>同期の競合を確認</h3><p class="small">双方で変更された半荘を比較します。表示するだけでは端末・クラウドのデータは変更されません。</p><p id="conflictReviewStatus" role="status"></p><div id="conflictReviewItems"></div><button id="refreshConflictReview" type="button" class="secondary">最新の差分を再確認</button><div class="conflict-choices"><h4>競合への対応を選ぶ</h4><p class="small">複数の競合がある場合、クラウド版を採用する準備は全競合半荘が対象です。半荘ごとの選択にはまだ対応していません。</p><button type="button" id="conflictKeepDevice" class="secondary">端末版をバックアップして残す</button><button type="button" id="conflictPreferCloud" class="secondary">クラウド版を採用する内容を確認</button><p id="conflictChoiceStatus" class="small" role="status">どちらの操作でも、確認なく記録は上書きされません。</p></div></div><div id="guideReview"><div id="pullReview" class="hidden"><p id="pullStatus"></p><button id="downloadLocalBeforePull" class="secondary">現在の試験入力をバックアップ</button>
 <label style="display:flex;align-items:center;gap:8px;font-weight:normal;font-size:13px"><input type="checkbox" id="pullBackupConfirmed" style="width:auto;margin:0"><span id="pullBackupLabel">バックアップファイルを保存・確認しました</span></label>
 <button id="applyPull" disabled>クラウド → この端末へ取り込む</button></div><div id="updateReview" class="hidden"><p id="updateStatus"></p><label for="updateTarget">クラウドへ反映する半荘</label><select id="updateTarget"></select><p id="updateTargetDetails" class="small" aria-live="polite"></p><button id="applyUpdate">この端末 → クラウドへ保存</button></div></div><small>手動で取り込む場合はバックアップと変更内容の確認が必要です。</small></div><details class="cloud-details" id="advancedSync"><summary>詳細設定・トラブル対応</summary><div class="cloud-details-body"><p class="small">招待・初回移行・競合時の復旧など、通常は操作しない項目です。</p><details class="cloud-details"><summary>ルームの招待・管理</summary><div class="cloud-details-body"><div id="ownerInvite"><h2>招待リンク</h2><button id="invite">招待リンクを作成（24時間・1回限り）</button><p id="inviteOutput" class="small"></p></div></div></details><div id="syncOverview" class="sync-overview" role="status" aria-live="polite" data-state="unknown"><strong id="syncOverviewTitle">同期状況：未確認</strong><p id="syncOverviewDetails" class="small">確認しても記録は変更されません。</p><ul id="syncChangeList" class="sync-change-list" aria-label="未送信の半荘一覧"></ul><button id="checkSyncOverview" class="secondary">同期状況を確認</button></div><h2>クラウド側の保存記録</h2><p id="metaStatus" class="small"></p><ul id="matches"></ul><button class="secondary" id="export" disabled>クラウド全体のバックアップを保存</button>
@@ -930,7 +948,7 @@ function automaticMatchTitle(day){
  const pattern=new RegExp('^'+prefix+'_(\\d+)$');
  const all=[...(Array.isArray(db.matches)?db.matches:[]),...(Array.isArray(db.suspendedMatches)?db.suspendedMatches:[]),...(db.active?[db.active]:[])];
  const used=new Set();
- for(const m of all){const match=String(m.title||'').match(pattern);if(match)used.add(Number(match[1]));}
+ for(const m of all){if(m?.status==='削除済み')continue;const match=String(m.title||'').match(pattern);if(match)used.add(Number(match[1]));}
  let n=1;while(used.has(n))n++;
  return prefix+'_'+String(n).padStart(2,'0');
 }
@@ -942,7 +960,7 @@ function clearStartTitle(){document.getElementById("startMatchTitle").value="";s
 function startTitleWasEdited(){startTitleCustomized=!!document.getElementById('startMatchTitle').value.trim()}
 function updateStartDateDisplay(){const el=document.getElementById('startMatchDateDisplay');if(!el)return;const v=document.getElementById('startMatchDate').value;el.textContent=/^\d{4}-\d{2}-\d{2}$/.test(v)?v.replace(/-/g,'/'):'日付を選択'}
 function startDateChanged(){updateStartDateDisplay();if(!startTitleCustomized||!document.getElementById('startMatchTitle').value.trim())fillAutoTitle()}
-function latestMatchForInheritance(data){return allStoredMatches(data).filter(m=>m.status!=="無効"&&Array.isArray(m.names)&&m.names.length===4).sort((a,b)=>Number(b.id)-Number(a.id))[0]||null;}
+function latestMatchForInheritance(data){return allStoredMatches(data).filter(m=>m.status!=="無効"&&m.status!=="削除済み"&&Array.isArray(m.names)&&m.names.length===4).sort((a,b)=>Number(b.id)-Number(a.id))[0]||null;}
 function inheritanceNames(m,registry){return m.names.map((name,i)=>{const id=m.playerIds?.[i];const p=id?registry.find(x=>x.id===id&&!x.deleted):registry.find(x=>x.name===name&&!x.deleted);return p?.name||"";});}
 function refreshInheritanceButton(){const m=latestMatchForInheritance(db),button=document.getElementById("inheritPreviousButton"),note=document.getElementById("inheritPreviousNote");button.disabled=!m;note.textContent=m?"引き継ぎ元："+(m.title||m.names.join("・")):"引き継げる対局がありません。";}
 function inheritPreviousPlayers(){const m=latestMatchForInheritance(db);if(!m)return;const names=inheritanceNames(m,db.playerRegistry);names.forEach((name,i)=>document.getElementById("startPlayer"+i).value=name);applyRuleFields(rulesFor(m),"start");const select=document.getElementById("startRuleFormat");const old=select.querySelector("option[data-inherited]");if(old)old.remove();const option=document.createElement("option");option.value="__inherited";option.dataset.inherited="true";option.textContent="前回の対局ルール（引き継ぎ）";select.appendChild(option);select.value=option.value;document.getElementById("startRuleError").classList.add("hidden");refreshStartRuleSummary();closeStartPlayerChoices();clearStartError();syncStartPlayerChoices();document.getElementById("inheritPreviousNote").textContent=names.some(n=>!n)?"登録解除済みの参加者は空欄にしました。残りの名前を選択してください。":"前回の参加者と適用ルールを引き継ぎました。";}
@@ -951,11 +969,17 @@ function rotateStartPlayers(){const names=[0,1,2,3].map(i=>document.getElementBy
 function shuffleStartPlayers(){const names=[0,1,2,3].map(i=>document.getElementById("startPlayer"+i).value.trim());if(names.some(n=>!n)||new Set(names).size!==4){alert("異なる4人の名前を入力してからシャッフルしてください。");return;}for(let i=3;i>0;i--){const j=Math.floor(Math.random()*(i+1));[names[i],names[j]]=[names[j],names[i]];}names.forEach((name,i)=>document.getElementById("startPlayer"+i).value=name);closeStartPlayerChoices();clearStartError();syncStartPlayerChoices();}
 function showStartForm(){if(db.active){alert('進行中の半荘があります。「中断して保存」してから新しい半荘を開始してください。');showPage('record');return;}document.getElementById('startForm').classList.remove('hidden');for(let i=0;i<4;i++){let el=document.getElementById('startPlayer'+i);if(!el.value)el.value='';}document.getElementById('startMatchDate').value=statsLocalDay(new Date());updateStartDateDisplay();if(!startTitleCustomized||!document.getElementById('startMatchTitle').value.trim())fillAutoTitle();syncStartPlayerChoices();closeStartPlayerChoices();applyRuleFields(db.rules||ruleDefaults(),'start');updateRuleFormatSelects();refreshInheritanceButton();} 
 function cancelStartForm(){clearStartError();closeStartPlayerChoices();document.getElementById('startForm').classList.add('hidden')}
+function refreshStartScrollRunway(){
+ const openChoice=document.querySelector('.start-player-choices:not(.hidden)');
+ const openRules=document.getElementById('startRulesDetails')?.open;
+ document.getElementById('home')?.classList.toggle('scroll-target-open',!!openChoice||!!openRules);
+}
 function closeStartPlayerChoices(){
  for(let i=0;i<4;i++){
   document.getElementById('startPlayerChoices'+i)?.classList.add('hidden');
   document.querySelectorAll('.start-player-choose')[i]?.setAttribute('aria-expanded','false');
  }
+ refreshStartScrollRunway();
 }
 function syncStartPlayerChoices(){
  const chosen=[0,1,2,3].map(i=>document.getElementById('startPlayer'+i)?.value.trim()||'');
@@ -973,8 +997,13 @@ function toggleStartPlayerChoices(i){
  if(!box)return;
  const opening=box.classList.contains('hidden');
  closeStartPlayerChoices();
- if(opening){syncStartPlayerChoices();box.classList.remove('hidden');document.querySelectorAll('.start-player-choose')[i]?.setAttribute('aria-expanded','true');}
+ if(opening){syncStartPlayerChoices();box.classList.remove('hidden');const button=document.querySelectorAll('.start-player-choose')[i];button?.setAttribute('aria-expanded','true');refreshStartScrollRunway();requestAnimationFrame(()=>button?.scrollIntoView({behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'}));}
 }
+document.getElementById('startRulesDetails')?.addEventListener('toggle',()=>{
+ const detail=document.getElementById('startRulesDetails');
+ refreshStartScrollRunway();
+ if(detail?.open)requestAnimationFrame(()=>detail.querySelector('summary')?.scrollIntoView({behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'}));
+});
 function chooseStartPlayer(seat,index){
  const name=db.players[index];if(typeof name!=='string'||!name.trim())return;
  const target=document.getElementById('startPlayer'+seat);
@@ -1000,8 +1029,8 @@ function showStartError(missing){
  missing.forEach(i=>document.getElementById('startPlayer'+i).classList.add('start-invalid'));
  document.getElementById('startPlayer'+missing[0]).focus();
 }
-function newMatch(){if(db.active){alert('進行中の半荘があります。先に中断して保存してください。');showPage('record');return;}clearStartError();let names=[0,1,2,3].map(i=>document.getElementById('startPlayer'+i).value.trim());let missing=names.map((n,i)=>n?-1:i).filter(i=>i>=0);if(missing.length){showStartError(missing);return;}if(new Set(names).size!==4){const error=document.getElementById('startError');error.textContent='同じプレイヤーを複数の家に指定できません。';error.classList.remove('hidden');names.forEach((n,i)=>{if(names.indexOf(n)!==i)document.getElementById('startPlayer'+i).classList.add('start-invalid')});return;}let chosenRules;try{chosenRules=JSON.parse(JSON.stringify(validateRules(ruleInput('start'))))}catch(e){ruleErrorMessage(e.message,'start');document.getElementById('startRulesDetails').open=true;return;}names.forEach(n=>{if(!findActivePlayer(n)){const p={id:playerIdentityId(),name:n,deleted:false};db.playerRegistry.push(p);db.players.push(n)}});const playerIds=names.map(n=>findActivePlayer(n).id);const title=document.getElementById('startMatchTitle').value.trim()||automaticMatchTitle(document.getElementById('startMatchDate').value||statsLocalDay(new Date()));const day=document.getElementById('startMatchDate').value||statsLocalDay(new Date());if(!/^\d{4}-\d{2}-\d{2}$/.test(day)||!Number.isFinite(new Date(day+'T12:00:00').getTime())){alert('正しい対局日を入力してください。');return;}db.active={id:Date.now(),title,date:day+'T12:00:00',names,playerIds,rules:chosenRules,points:Array(4).fill(chosenRules.start),dealer:0,round:0,honba:0,sticks:0,hands:[],status:'進行中'};undoStack=[];save();document.getElementById('startForm').classList.add('hidden');document.getElementById('startMatchTitle').value='';startTitleCustomized=false;showPage('record')}
-function renderHome(){updateBackupReminder();document.getElementById('matchCount').textContent=db.matches.length;document.getElementById('playerCount').textContent=db.players.length;document.getElementById('totalHands').textContent=db.matches.reduce((a,m)=>a+(m.hands?.length||0),0)+(db.suspendedMatches||[]).reduce((a,m)=>a+(m.hands?.length||0),0)+(db.active?.hands.length||0);document.getElementById('homeCurrent').textContent=db.active?`${db.active.title?db.active.title+' ・ ':''}${db.active.names.join('・')}`:(db.suspendedMatches?.length?'中断中の半荘が'+db.suspendedMatches.length+'件あります':'対局はありません');document.getElementById('homeTag').textContent=db.active?'進行中':(db.suspendedMatches?.length?'中断あり':'待機中');document.getElementById('resumeBtn').classList.toggle('hidden',!db.active&&!(db.suspendedMatches?.length));document.getElementById('resumeBtn').textContent=db.active?'対局を再開する':'中断中の半荘を選ぶ';let r=document.getElementById('recentMatches');if(!db.matches.length)r.className='empty',r.textContent='まだ対局記録がありません。';else r.className='',r.innerHTML=db.matches.slice(-3).reverse().map(m=>`<div class="logitem"><div class="logtitle">${esc(m.title||m.names.join(' / '))}</div><div class="small muted">${new Date(m.date).toLocaleDateString('ja-JP')} ・ ${m.hands.length}局 ・ 完了</div></div>`).join('')}
+function newMatch(){if(db.active){alert('進行中の半荘があります。先に中断して保存してください。');showPage('record');return;}clearStartError();let names=[0,1,2,3].map(i=>document.getElementById('startPlayer'+i).value.trim());let missing=names.map((n,i)=>n?-1:i).filter(i=>i>=0);if(missing.length){showStartError(missing);return;}if(new Set(names).size!==4){const error=document.getElementById('startError');error.textContent='同じプレイヤーを複数の家に指定できません。';error.classList.remove('hidden');names.forEach((n,i)=>{if(names.indexOf(n)!==i)document.getElementById('startPlayer'+i).classList.add('start-invalid')});return;}let chosenRules;try{chosenRules=JSON.parse(JSON.stringify(validateRules(ruleInput('start'))))}catch(e){ruleErrorMessage(e.message,'start');document.getElementById('startRulesDetails').open=true;return;}names.forEach(n=>{if(!findActivePlayer(n)){const p={id:playerIdentityId(),name:n,deleted:false};db.playerRegistry.push(p);db.players.push(n)}});const playerIds=names.map(n=>findActivePlayer(n).id);const title=document.getElementById('startMatchTitle').value.trim()||automaticMatchTitle(document.getElementById('startMatchDate').value||statsLocalDay(new Date()));const day=document.getElementById('startMatchDate').value||statsLocalDay(new Date());if(!/^\d{4}-\d{2}-\d{2}$/.test(day)||!Number.isFinite(new Date(day+'T12:00:00').getTime())){alert('正しい対局日を入力してください。');return;}let nextMatchId=Date.now();while(allStoredMatches(db).some(m=>String(m.id)===String(nextMatchId)))nextMatchId++;db.active={id:nextMatchId,title,date:day+'T12:00:00',names,playerIds,rules:chosenRules,points:Array(4).fill(chosenRules.start),dealer:0,round:0,honba:0,sticks:0,hands:[],status:'進行中'};undoStack=[];save();document.getElementById('startForm').classList.add('hidden');document.getElementById('startMatchTitle').value='';startTitleCustomized=false;showPage('record')}
+function renderHome(){const visibleMatches=db.matches.filter(m=>m.status!=='削除済み');updateBackupReminder();document.getElementById('matchCount').textContent=visibleMatches.length;document.getElementById('playerCount').textContent=db.players.length;document.getElementById('totalHands').textContent=visibleMatches.reduce((a,m)=>a+(m.hands?.length||0),0)+(db.suspendedMatches||[]).reduce((a,m)=>a+(m.hands?.length||0),0)+(db.active?.hands.length||0);document.getElementById('homeCurrent').textContent=db.active?`${db.active.title?db.active.title+' ・ ':''}${db.active.names.join('・')}`:(db.suspendedMatches?.length?'中断中の半荘が'+db.suspendedMatches.length+'件あります':'対局はありません');document.getElementById('homeTag').textContent=db.active?'進行中':(db.suspendedMatches?.length?'中断あり':'待機中');document.getElementById('resumeBtn').classList.toggle('hidden',!db.active&&!(db.suspendedMatches?.length));document.getElementById('resumeBtn').textContent=db.active?'対局を再開する':'中断中の半荘を選ぶ';let r=document.getElementById('recentMatches');if(!visibleMatches.length)r.className='empty',r.textContent='まだ対局記録がありません。';else r.className='',r.innerHTML=visibleMatches.slice(-3).reverse().map(m=>`<div class="logitem"><div class="logtitle">${esc(m.title||m.names.join(' / '))}</div><div class="small muted">${new Date(m.date).toLocaleDateString('ja-JP')} ・ ${m.hands.length}局 ・ 完了</div></div>`).join('')}
 function seatIndex(a,i){return (i-a.dealer+4)%4}
 function seatName(a,i){return ['東','南','西','北'][seatIndex(a,i)]}
 function roundName(a){let wind=['東','南','西','北'][Math.floor(a.round/4)]||'北';return wind+(a.round%4+1)+'局'}
@@ -1178,7 +1207,7 @@ function renderHandLogEntry(m,h,index,source){
 function renderRecord(){
  const draftKey=recordDraftKey(db.active);
 
- renderRecordMatchList();if(db.active){const el=document.getElementById('recordTitleLabel');if(el)el.textContent=db.active.title||'半荘';}let a=db.active;document.getElementById('noMatch').classList.toggle('hidden',!!a);document.getElementById('matchArea').classList.toggle('hidden',!a);if(!a){renderedRecordKey=null;scoreReference=null;scoreReferenceMatch=null;return;}const applied=document.getElementById('recordAppliedRules');const same=applied.dataset.matchId===String(a.id),wasOpen=same&&applied.querySelector('details')?.open;applied.innerHTML=renderAppliedRules(a,wasOpen);applied.dataset.matchId=String(a.id);document.getElementById('roundLabel').textContent=roundName(a);document.getElementById('honbaLabel').textContent=`${a.honba}本場 ・ 供託${a.sticks}本`;renderScorePlayers(a);let opts='<option value="">放銃者を選択</option>'+a.names.map((n,i)=>`<option value="${i}">${seatName(a,i)}家 ${esc(n)}</option>`).join('');document.getElementById('loser').innerHTML=opts;document.getElementById('loser').value='';if(document.getElementById('loserList'))document.getElementById('loserList').innerHTML=a.names.map((n,i)=>`<label class="check"><input type="radio" name="loserChoice" value="${i}" onchange="document.getElementById('loser').value=this.value;syncWinLoser()">${seatName(a,i)} ${esc(n)}</label>`).join('');document.getElementById('winnerList').innerHTML=a.names.map((n,i)=>`<label class="check"><input type="checkbox" value="${i}" class="winner" onchange="renderWinnerDetails();syncWinLoser()">${seatName(a,i)} ${esc(n)}</label>`).join('');document.getElementById('tenpaiList').innerHTML=a.names.map((n,i)=>`<label class="check"><input type="checkbox" value="${i}" class="tenpai">${seatName(a,i)} ${esc(n)}</label>`).join('');document.getElementById('riichiList').innerHTML=a.names.map((n,i)=>`<label class="check"><input type="checkbox" value="${i}" class="riichi" onchange="onRiichiChanged()">${seatName(a,i)} ${esc(n)}</label>`).join('');renderedRecordKey=draftKey;document.getElementById('handCountLabel').textContent=a.hands.length+'局';document.getElementById('handLog').innerHTML=a.hands.length?a.hands.slice().reverse().map((h,rev)=>renderHandLogEntry(a,h,a.hands.length-1-rev,'active')).join(''):'<div class="empty">まだ局の記録がありません。</div>';restoreRecordDraft(a)}
+ renderRecordMatchList();document.getElementById('deleteEmptyMatch')?.classList.toggle('hidden',!db.active||db.active.hands.length!==0);if(db.active){const el=document.getElementById('recordTitleLabel');if(el)el.textContent=db.active.title||'半荘';}let a=db.active;document.getElementById('noMatch').classList.toggle('hidden',!!a);document.getElementById('matchArea').classList.toggle('hidden',!a);if(!a){renderedRecordKey=null;scoreReference=null;scoreReferenceMatch=null;return;}const applied=document.getElementById('recordAppliedRules');const same=applied.dataset.matchId===String(a.id),wasOpen=same&&applied.querySelector('details')?.open;applied.innerHTML=renderAppliedRules(a,wasOpen);applied.dataset.matchId=String(a.id);document.getElementById('roundLabel').textContent=roundName(a);document.getElementById('honbaLabel').textContent=`${a.honba}本場 ・ 供託${a.sticks}本`;renderScorePlayers(a);let opts='<option value="">放銃者を選択</option>'+a.names.map((n,i)=>`<option value="${i}">${seatName(a,i)}家 ${esc(n)}</option>`).join('');document.getElementById('loser').innerHTML=opts;document.getElementById('loser').value='';if(document.getElementById('loserList'))document.getElementById('loserList').innerHTML=a.names.map((n,i)=>`<label class="check"><input type="radio" name="loserChoice" value="${i}" onchange="document.getElementById('loser').value=this.value;syncWinLoser()">${seatName(a,i)} ${esc(n)}</label>`).join('');document.getElementById('winnerList').innerHTML=a.names.map((n,i)=>`<label class="check"><input type="checkbox" value="${i}" class="winner" onchange="renderWinnerDetails();syncWinLoser()">${seatName(a,i)} ${esc(n)}</label>`).join('');document.getElementById('tenpaiList').innerHTML=a.names.map((n,i)=>`<label class="check"><input type="checkbox" value="${i}" class="tenpai">${seatName(a,i)} ${esc(n)}</label>`).join('');document.getElementById('riichiList').innerHTML=a.names.map((n,i)=>`<label class="check"><input type="checkbox" value="${i}" class="riichi" onchange="onRiichiChanged()">${seatName(a,i)} ${esc(n)}</label>`).join('');renderedRecordKey=draftKey;document.getElementById('handCountLabel').textContent=a.hands.length+'局';document.getElementById('handLog').innerHTML=a.hands.length?a.hands.slice().reverse().map((h,rev)=>renderHandLogEntry(a,h,a.hands.length-1-rev,'active')).join(''):'<div class="empty">まだ局の記録がありません。</div>';restoreRecordDraft(a)}
 function syncWinLoser(){
  const type=document.querySelector('input[name=resultType]:checked')?.value;
  if(type!=='ron')return;
@@ -1619,6 +1648,38 @@ function historyEntryToggled(el){
  else openHistoryMatches.delete(el.dataset.matchId);
 }
 function toggleHistoryDetails(id){expandedHistoryId=expandedHistoryId===id?null:id;renderHistory()}
+function createDeletedTombstone(m){
+ if(!m||!Array.isArray(m.names)||m.names.length!==4||!Array.isArray(m.playerIds)||m.playerIds.length!==4||!Array.isArray(m.hands))throw Error('半荘の保存形式を確認できません。');
+ return {id:m.id,title:'',date:m.date,names:m.names.slice(),playerIds:m.playerIds.slice(),points:[0,0,0,0],hands:[],status:'削除済み',deletedAt:new Date().toISOString()};
+}
+function deleteEmptyActiveMatch(){
+ const m=db.active;
+ if(!m||m.hands.length!==0){alert('この操作は0局の半荘だけに使用できます。');return;}
+ if(db.matches.some(x=>String(x.id)===String(m.id)))return alert('同じ半荘IDが存在するため削除を停止しました。');
+ if(!confirm('「'+(m.title||'新しい半荘')+'」を削除しますか？作成した半荘は履歴から消え、同じ日付の番号が再利用できます。'))return;
+ if(!confirm('【最終確認】記録内容を削除します。同期に必要な半荘ID・参加者識別情報は残ります。よろしいですか？'))return;
+ const oldMatches=db.matches,oldActive=db.active;
+ try{
+  db.matches=[...oldMatches,createDeletedTombstone(m)];db.active=null;
+  if(!save())throw Error('保存に失敗しました。削除は確定していません。');
+  undoStack=[];showPage('home');
+ }catch(e){db.matches=oldMatches;db.active=oldActive;alert('削除できません：'+e.message);}
+}
+function deleteInvalidMatch(id){
+ const i=db.matches.findIndex(m=>String(m.id)===String(id));
+ if(i<0||db.matches[i].status!=='無効')return alert('無効な半荘だけを削除できます。');
+ const m=db.matches[i];
+ if(!confirm('「'+(m.title||'半荘')+'」を履歴から削除しますか？記録内容は削除され、復元できません。'))return;
+ if(!confirm('【最終確認】対局結果は消去され、同期用の識別情報だけ残ります。削除しますか？'))return;
+ const oldMatches=db.matches;
+ try{
+  db.matches=oldMatches.map((x,j)=>j===i?createDeletedTombstone(x):x);
+  if(!save())throw Error('保存に失敗しました。削除は確定していません。');
+  openHistoryMatches.delete(String(m.id));
+  if(expandedHistoryId===m.id)expandedHistoryId=null;
+  statsApplied=null;renderHistory();renderHome();
+ }catch(e){db.matches=oldMatches;alert('削除できません：'+e.message);}
+}
 function toggleMatchVoid(id){
  const m=db.matches.find(x=>x.id===id);
  if(!m){alert('対象の対局が見つかりません。');return;}
@@ -1684,11 +1745,11 @@ function renderAppliedRules(m,open=false){
 }
 function renderHistory(){
  const q=(document.getElementById('historyFilter').value||'').toLowerCase();
- const arr=db.matches.filter(m=>m.names.some(n=>n.toLowerCase().includes(q)||String(m.title||'').toLowerCase().includes(q)));
+ const arr=db.matches.filter(m=>m.status!=='削除済み'&&m.names.some(n=>n.toLowerCase().includes(q)||String(m.title||'').toLowerCase().includes(q)));
  document.getElementById('historyList').innerHTML=arr.length?arr.slice().reverse().map(m=>{
  const expanded=expandedHistoryId===m.id;
  const log=expanded?`<div class="edit-history-heading">局ごとの記録</div><div class="edit-hand-list">${m.hands.map((h,i)=>renderHandLogEntry(m,h,i,m.id)).join('')}</div>`:'';
- return `<details class="history-entry ${m.status==='無効'?'match-inactive':''}" data-match-id="${esc(String(m.id))}" ontoggle="historyEntryToggled(this)" ${openHistoryMatches.has(String(m.id))?'open':''}><summary class="history-entry-summary"><span class="history-entry-overview"><span class="history-entry-top"><strong class="logtitle">${esc(m.title||m.names.join(' / '))}</strong><span class="tag">${m.status==='無効'?'無効':'完了'}</span></span><span class="small muted history-entry-meta">${statsLocalDay(m.date)} ・ ${m.hands.length}局</span><span class="small muted history-entry-names">${m.names.map(name=>`<span>${esc(name)}</span>`).join('<span class="history-name-separator" aria-hidden="true"> / </span>')}</span></span><span class="settings-chevron" aria-hidden="true"></span></summary><div class="history-entry-body"><button class="btn ghost" style="margin:6px 0" onclick="toggleMatchMeta(${m.id})">名称・日付を編集</button><div id="matchMeta${m.id}" class="hidden"></div>${renderAppliedRules(m)}${finalTable(m)}${matchActivityTable(m)}${m.status==='無効'?'<div class="small muted" style="margin:8px 0">※無効：成績集計の対象外です。</div>':''}<div class="match-management">${m.status==='無効'?'':`<button class="btn secondary full" type="button" onclick="reopenFinishedMatch(${m.id})">対局を再開する</button>`}<button class="btn ${m.status==='無効'?'secondary':'ghost'}" onclick="toggleMatchVoid(${m.id})">${m.status==='無効'?'復元して集計に含める':'無効にして集計から除外'}</button></div><button class="btn secondary" style="margin-top:9px;width:100%" onclick="toggleHistoryDetails(${m.id})">${expanded?'局の詳細を閉じる':'局の詳細・編集'}</button>${log}</div></details>`
+ return `<details class="history-entry ${m.status==='無効'?'match-inactive':''}" data-match-id="${esc(String(m.id))}" ontoggle="historyEntryToggled(this)" ${openHistoryMatches.has(String(m.id))?'open':''}><summary class="history-entry-summary"><span class="history-entry-overview"><span class="history-entry-top"><strong class="logtitle">${esc(m.title||m.names.join(' / '))}</strong><span class="tag">${m.status==='無効'?'無効':'完了'}</span></span><span class="small muted history-entry-meta">${statsLocalDay(m.date)} ・ ${m.hands.length}局</span><span class="small muted history-entry-names">${m.names.map(name=>`<span>${esc(name)}</span>`).join('<span class="history-name-separator" aria-hidden="true"> / </span>')}</span></span><span class="settings-chevron" aria-hidden="true"></span></summary><div class="history-entry-body"><button class="btn ghost" style="margin:6px 0" onclick="toggleMatchMeta(${m.id})">名称・日付を編集</button><div id="matchMeta${m.id}" class="hidden"></div>${renderAppliedRules(m)}${finalTable(m)}${matchActivityTable(m)}${m.status==='無効'?'<div class="small muted" style="margin:8px 0">※無効：成績集計の対象外です。</div>':''}<div class="match-management">${m.status==='無効'?'':`<button class="btn secondary full" type="button" onclick="reopenFinishedMatch(${m.id})">対局を再開する</button>`}<button class="btn ${m.status==='無効'?'secondary':'ghost'}" onclick="toggleMatchVoid(${m.id})">${m.status==='無効'?'復元して集計に含める':'無効にして集計から除外'}</button>${m.status==='無効'?'<button type="button" class="btn danger full" onclick="deleteInvalidMatch('+m.id+')">無効な半荘を削除する</button>':''}</div><button class="btn secondary" style="margin-top:9px;width:100%" onclick="toggleHistoryDetails(${m.id})">${expanded?'局の詳細を閉じる':'局の詳細・編集'}</button>${log}</div></details>`
  }).join(''):'<div class="empty">該当する対局がありません。</div>';
 }
 
@@ -1748,7 +1809,7 @@ function statsLocalDay(date){
  return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
 }
 function statsSortedMatches(matches){return [...matches].sort((a,b)=>new Date(a.finished||a.date)-new Date(b.finished||b.date)||Number(a.id||0)-Number(b.id||0))}
-function statsValidRecords(){return (Array.isArray(db.matches)?db.matches:[]).filter(m=>m&&m.status!=='無効'&&Array.isArray(m.names)&&m.names.length===4&&Array.isArray(m.points)&&m.points.length===4)}
+function statsValidRecords(){return (Array.isArray(db.matches)?db.matches:[]).filter(m=>m&&m.status!=='無効'&&m.status!=='削除済み'&&Array.isArray(m.names)&&m.names.length===4&&Array.isArray(m.points)&&m.points.length===4)}
 function statsMatchesExtra(m,filters){
  const game=filters.gameType||'all',members=filters.members||[];
  // Before per-match rules were introduced, the recorder used hanchan.
@@ -2610,7 +2671,7 @@ async function exportExcel(){
   if(file)await wb.xlsx.load(await file.arrayBuffer());
   const old=xlsReadRows(wb),allValid=statsValidRecords(),valid=allValid.filter(m=>xlsInPeriod(statsLocalDay(m.date),bounds));
   if(!old.length&&!valid.length)throw Error('出力できる完了済み対局がありません。');
-  const plan=xlsMerge(old,valid,allStoredMatches(db),mode,custom,(title,day,reason)=>confirm(day+' '+title+'\nサイト側：'+reason+'\nこの対局をExcelから削除しますか？\nキャンセルすると保持します。'),bounds,allValid);
+  const plan=xlsMerge(old,valid,allStoredMatches(db).filter(m=>m.status!=='削除済み'),mode,custom,(title,day,reason)=>confirm(day+' '+title+'\nサイト側：'+reason+'\nこの対局をExcelから削除しますか？\nキャンセルすると保持します。'),bounds,allValid);
   if(!confirm('新規 '+plan.added+'件 / 更新・照合 '+plan.updated+'件 / 削除 '+plan.removed+'件 / 保持 '+plan.kept+'件\n出力しますか？'))return;
   status.textContent='Excelを作成中…';xlsBuild(wb,plan.rows,old);
   const buffer=await wb.xlsx.writeBuffer(),url=URL.createObjectURL(new Blob([buffer],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}));
@@ -2689,6 +2750,8 @@ const refreshTopAutoSyncStatus=()=>{
 function setSyncDisplayState(state,confirmed=false){
  syncDisplayState=state;
  if(confirmed)lastSuccessfulSyncAt=new Date();
+ const simple=$("syncEasyStatus");
+ if(simple)simple.textContent=syncStateLabels[state]||syncStateLabels.disconnected;
  refreshTopAutoSyncStatus();
 }
 refreshTopAutoSyncStatus();
@@ -2940,6 +3003,43 @@ async function rpc(name,args){
  return data;
 }
 $("create").onclick=async()=>{try{const id=await rpc("mahjong_v3_create_room",{p_title:$("title").value.trim()});$("title").value="";await refreshRooms(id);notice("非公開ルームを作成しました。","ok");}catch(e){err(e);}};
+$("downloadRoomBackupForDelete").onclick=()=>{
+ if(!$("export").disabled)$("export").click();
+ else $("roomDeletionStatus").textContent="保存記録がないルームではバックアップは不要です。";
+};
+$("deleteSelectedRoom").onclick=async()=>{
+ const button=$("deleteSelectedRoom"),room=currentRoom;
+ try{
+  if(!room||!me||room.owner_id!==me.id||room.id===OFFICIAL_AUDIT_ROOM_ID||room.title===OFFICIAL_AUDIT_ROOM_TITLE)
+   throw Error("削除できる非公開ルームの作成者ではありません。");
+  if(autoSyncEnabled)throw Error("自動同期をOFFにしてからルームを削除してください。");
+  button.disabled=true;
+  const [matchInfo,memberInfo]=await Promise.all([
+   sb.from("mahjong_v3_room_matches").select("match_key",{count:"exact",head:true}).eq("room_id",room.id),
+   sb.from("mahjong_v3_room_members").select("user_id",{count:"exact",head:true}).eq("room_id",room.id)
+  ]);
+  if(matchInfo.error)throw matchInfo.error;
+  if(memberInfo.error)throw memberInfo.error;
+  const total=matchInfo.count||0,members=memberInfo.count||0;
+  if(total>0&&!$("roomDeletionBackupConfirmed").checked)
+   throw Error("このルームには"+total+"件の半荘があります。先にJSONバックアップを保存して確認欄へチェックしてください。");
+  if(!confirm("ルーム「"+room.title+"」と保存済み"+total+"半荘・共有メンバー"+members+"件を完全に削除しますか？"))return;
+  const typed=prompt("最終確認：削除するルーム名を正確に入力してください。","");
+  if(typed!==room.title){$("roomDeletionStatus").textContent="ルーム名が一致しないため削除しませんでした。";return;}
+  if(currentRoom?.id!==room.id||me?.id!==room.owner_id||autoSyncEnabled)
+   throw Error("確認中にルーム・アカウント・同期状態が変わりました。");
+  const result=await rpc("mahjong_v3_delete_room",{
+   p_room_id:room.id,p_confirm_title:room.title,
+   p_expected_matches:total,p_expected_members:members
+  });
+  if(result?.room_id!==room.id)throw Error("削除結果を確認できません。ルーム一覧を更新してください。");
+  localStorage.removeItem(AUTO_SYNC_ROOM);
+  currentRoom=null;
+  await refreshRooms();
+  notice("非公開ルームを削除しました（"+total+"半荘）。端末側の対局データは削除していません。","ok");
+ }catch(e){$("roomDeletionStatus").textContent=e?.message||String(e);}
+ finally{button.disabled=false;}
+};
 $("join").onclick=async()=>{try{const token=getInvite();if(!token)throw Error("有効な招待トークンがありません。");const room=await rpc("mahjong_v3_accept_invite",{p_token:token});clearInvite();pending();await refreshRooms(room);notice("ルームに参加しました（閲覧専用）。","ok");}catch(e){err(e);}};
 async function refreshRooms(chosen=null){
  const {data,error}=await sb.from("mahjong_v3_rooms").select("id,owner_id,title,created_at").order("created_at",{ascending:false});
@@ -2992,8 +3092,9 @@ function viewerStatsData(records){
 function renderRoomViewer(){
  const input=$("viewerFilter"),list=$("viewerMatches"),stats=$("viewerStats");
  const q=input.value.trim().toLocaleLowerCase("ja");
- const matches=snapshots.map(viewerMatchInfo).filter(m=>(m.title+" "+m.names.join(" ")).toLocaleLowerCase("ja").includes(q));
- $("viewerCount").textContent="クラウド保存："+snapshots.length+"半荘"+(q?" ／ 検索結果："+matches.length+"半荘":"");
+ const viewable=snapshots.filter(m=>m.payload?.match?.status!=='削除済み');
+ const matches=viewable.map(viewerMatchInfo).filter(m=>(m.title+" "+m.names.join(" ")).toLocaleLowerCase("ja").includes(q));
+ $("viewerCount").textContent="クラウド保存："+viewable.length+"半荘"+(q?" ／ 検索結果："+matches.length+"半荘":"");
  list.replaceChildren();
  if(!matches.length){
   const p=document.createElement("p");p.className="small";p.textContent="該当する半荘はありません。";list.append(p);
@@ -3036,7 +3137,7 @@ function renderRoomViewer(){
   body.append(hands);card.append(heading,body);list.append(card);
  }
  stats.replaceChildren();
- const rows=viewerStatsData(snapshots);
+ const rows=viewerStatsData(viewable);
  if(!rows.length){const p=document.createElement("p");p.className="small";p.textContent="終了した半荘の成績はまだありません。";stats.append(p);return;}
  const table=document.createElement("table");table.className="viewer-data";
  const head=document.createElement("tr");
@@ -3055,15 +3156,15 @@ $("viewerFilter").oninput=renderRoomViewer;
 function officialAuditSummary(meta,records){
  const complete=reconstructBackup(meta,records);
  const checked=checkedBackup(complete);
- const matches=[...complete.matches,...complete.suspendedMatches,...(complete.active?[complete.active]:[])];
+ const matches=[...complete.matches,...complete.suspendedMatches,...(complete.active?[complete.active]:[])].filter(m=>m.status!=='削除済み');
  const wrongScores=matches.filter(m=>m.points.length!==4||m.points.some(n=>!Number.isSafeInteger(n)));
  const invalidHands=matches.filter(m=>!Array.isArray(m.hands)||m.hands.some(h=>!h||typeof h!=="object"));
  const c=checked.counts;
  const warnings=[];
- if(matches.length<OFFICIAL_EXPECTED_MATCHES)warnings.push("正式クラウドの半荘数が移行基準を下回っています。");
+ // Deleted-match tombstones are excluded from visible counts.
  if(wrongScores.length)warnings.push("所持点の形式が不正な半荘があります。");
  if(invalidHands.length)warnings.push("局履歴の形式が不正な半荘があります。");
- return {total:matches.length,completed:c.completed,suspended:c.suspended,active:c.active,
+ return {total:matches.length,completed:complete.matches.filter(m=>m.status!=='削除済み').length,suspended:c.suspended,active:c.active,
   players:c.players,handCount:matches.reduce((n,m)=>n+m.hands.length,0),
   identities:checked.items.map(x=>x.key).sort(),warnings};
 }
@@ -3134,7 +3235,7 @@ $("runOfficialAudit").onclick=async()=>{
   if(currentRoom?.id!==room.id)throw Error("点検中にルームが変わりました。");
   const report=officialAuditSummary(metaResult.data?.payload,dataResult.data||[]);
   const lines=[
-   "クラウドの半荘数："+report.total+"件（想定：18件）",
+   "クラウドの半荘数："+report.total+"件（削除済みを除く）",
    "完了："+report.completed+"件／中断："+report.suspended+"件／進行中："+report.active+"件",
    "登録プレイヤー："+report.players+"人／記録局数合計："+report.handCount+"局",
    "半荘IDの重複・保存形式：検査済み",
@@ -3384,6 +3485,9 @@ async function selectRoom(id){
   return;
  }
  const owner=currentRoom.owner_id===me.id;
+ $("roomDeletionDetails").classList.toggle("hidden",!owner||currentRoom.id===OFFICIAL_AUDIT_ROOM_ID||currentRoom.title===OFFICIAL_AUDIT_ROOM_TITLE);
+ $("roomDeletionBackupConfirmed").checked=false;
+ $("roomDeletionStatus").textContent="";
  $("syncGuide").classList.toggle("hidden",!owner);
  $("advancedSync").classList.toggle("hidden",!owner);
  $("ownerInvite").classList.toggle("hidden",!owner);$("invite").classList.toggle("hidden",!owner);$("ownerActions").classList.toggle("hidden",!owner);$("ownerPull").classList.toggle("hidden",!owner);

@@ -7,9 +7,10 @@ import path from "node:path";
 const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),"..");
 const official=readFileSync(path.join(root,"index.html"),"utf8");
 const candidate=readFileSync(path.join(root,"v3/candidates/ux-match-deletion-and-scroll.html"),"utf8");
-test("production stays unchanged and candidate is isolated",()=>{
+test("official v3.0 release matches the tested UX candidate",()=>{
  assert.match(official,/<title>麻雀対局記録サイト v3\.0<\/title>/);
- assert.doesNotMatch(official,/function createDeletedTombstone\(/);
+ assert.equal(official,candidate);
+ assert.match(official,/function createDeletedTombstone\(/);
  assert.match(candidate,/function createDeletedTombstone\(/);
  assert.match(candidate,/function deleteInvalidMatch\(id\)/);
 });

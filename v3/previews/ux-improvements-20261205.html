@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>麻雀記録 v3.0 改善UIプレビュー</title>
+<style>
+:root{font-family:system-ui,-apple-system,"Hiragino Kaku Gothic ProN",sans-serif;color:#17243a;background:#f4f6fa}
+*{box-sizing:border-box}body{margin:0}button,input,select{font:inherit}button{cursor:pointer}
+.app{max-width:900px;margin:auto;padding:18px 15px 100px}.banner{background:#fff6db;border:1px solid #e8d69a;border-radius:13px;padding:11px 13px;margin-bottom:13px;color:#75500e;font-size:13px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:8px}.brand{font-size:18px;font-weight:800}.tag{font-size:11px;border-radius:20px;padding:5px 9px;background:#e8eefc;color:#254ca9;font-weight:700}
+.page{display:none}.page.active{display:block}h1{font-size:24px;margin:20px 0 7px}h2{font-size:17px;margin:0 0 12px}h3{font-size:15px;margin:0 0 8px}p{line-height:1.65}.lead,.small{color:#657186;font-size:13px}
+.card{background:white;padding:17px;margin:13px 0;border:1px solid #e4e8f0;border-radius:15px;box-shadow:0 3px 12px #202a3c07}
+.row{display:flex;align-items:center;justify-content:space-between;gap:10px}.actions{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}button{background:#285edd;color:white;border:1px solid #285edd;border-radius:10px;padding:11px 13px;font-weight:700}
+button.secondary{background:white;color:#264a85;border-color:#cbd7ea}button.danger{background:white;border-color:#efb7b7;color:#ab2b2b}button.full{width:100%}button:disabled{opacity:.45;cursor:not-allowed}
+input,select{border:1px solid #cbd4e1;border-radius:9px;padding:11px;width:100%;background:white;color:#17243a}
+label{font-size:13px;font-weight:650;display:block;margin:12px 0 5px}.field{margin:11px 0}.muted{color:#667388}
+details{margin-top:12px;border:1px solid #e0e6ef;border-radius:12px;padding:12px;background:#fbfcff}summary{font-weight:730;cursor:pointer;line-height:1.4}details>div{margin-top:13px}
+.good{color:#197246}.status{display:inline-flex;align-items:center;gap:7px;font-weight:750;padding:8px 11px;border-radius:9px;background:#eaf8ef;color:#176e43}
+.step{display:flex;gap:12px;padding:11px 0;border-bottom:1px solid #edf0f5}.step:last-child{border:0}
+.step-num{display:grid;place-items:center;background:#e9effe;color:#3156b3;border-radius:50%;width:27px;height:27px;flex:none;font-size:13px;font-weight:750}
+.step b{display:block;margin-bottom:4px}.step small{color:#627086}
+.option{display:block;border-radius:10px;padding:10px;background:#f3f7ff;border:1px solid #d5e1f5;margin:7px 0}
+.player-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin-top:9px}
+.player-list button{padding:10px;background:white;color:#2c518e;border-color:#bdcce3}
+.match{border:1px solid #e1e6ee;border-radius:11px;padding:13px;margin:9px 0}
+.danger-area{border:1px solid #f3cccc;background:#fff8f8;border-radius:11px;padding:13px}
+hr{border:none;border-top:1px solid #e5eaf2;margin:17px 0}
+.nav{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid #dce3ef;display:flex;justify-content:center;padding-bottom:env(safe-area-inset-bottom)}
+.nav-inner{display:flex;width:min(900px,100%);padding:5px 6px}.nav button{flex:1;background:transparent;border:0;color:#62718b;border-radius:8px;padding:9px 2px;font-size:12px}
+.nav button.active{background:#eaf1ff;color:#2157c5}.notice{padding:10px;border-radius:9px;background:#eef3fc;font-size:13px;color:#2b4c84}
+#startRules,#playerAnchor{scroll-margin-top:16px}.hidden{display:none!important}
+@media(max-width:440px){.app{padding:12px 12px 100px}.card{padding:14px}.player-list{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style></head>
+<body><div class="app"><header class="top"><span class="brand">麻雀対局記録サイト <small>v3.0</small></span><span class="tag">改善案プレビュー</span></header>
+<div class="banner"><b>操作確認用のデモ画面です。</b> ここで操作しても実際の対局記録・クラウド・端末保存には一切影響しません。サンプルデータのみを使用します。</div>
+<section id="home" class="page active"><h1>ホーム</h1><p class="lead">① 作成直後の半荘削除と自動採番を確認できます。</p>
+<div class="card"><h2>新しい半荘を始める</h2><div class="field"><label for="day">対局日</label><input id="day" type="date"></div>
+<div class="field"><label for="newTitle">半荘名（自動採番）</label><input id="newTitle"></div>
+<div class="notice" id="titleHelp">前回作成した半荘が削除された場合は、空いた番号を自動的に再利用します。</div>
+<div class="field" id="playerAnchor"><label>参加プレイヤー</label><div id="playerInputs"></div></div>
+<details id="choosePeople"><summary>登録済みプレイヤーから選択する</summary><div><div class="player-list" id="players"></div><p class="small">ボタンを押すと、選択欄が画面の上部に移動します。</p></div></details>
+<details id="startRules"><summary>ルールの詳細を設定する</summary><div class="option">開始点数：25,000点　／　返し：30,000点</div><div class="option">東南戦・飛びあり・ウマ 10 / 5 / -5 / -10</div><label><input type="checkbox" style="width:auto"> 切り上げ満貫を採用</label><p class="small">開くと「ルールの詳細を設定する」の位置へ自動スクロールします。</p></details>
+<div class="actions"><button class="full" id="createMatch">この4人で半荘を開始（デモ）</button></div></div>
+<div class="card"><h2>サンプルの保存済み半荘</h2><div id="homeMatches"></div></div></section>
+<section id="record" class="page"><h1>対局記録</h1><p class="lead">① 作成を間違えた半荘を、その場で削除できます。</p><div class="card" id="recordView"></div></section>
+<section id="history" class="page"><h1>対局履歴</h1><p class="lead">② 無効にした半荘を履歴から削除する操作例です。</p><div class="card" id="historyView"></div></section>
+<section id="sync" class="page"><h1>同期</h1><p class="lead">③ 初めて利用する人にも分かりやすくする構成案です。</p>
+<div class="card"><div class="row"><h2 style="margin:0">現在の同期状況</h2><span class="status">● 同期済み</span></div><p class="small">この端末の記録とクラウドは一致しています。</p><div class="option"><b>同期先：</b>v3.0正式運用<br><span class="small">最終確認：デモ表示 / 自動同期：ON</span></div><p class="small">通常は何も操作する必要はありません。記録は自動で送受信されます。</p></div>
+<div class="card"><h2>初めて利用する方へ</h2>
+<div class="step"><span class="step-num">1</span><div><b>アカウントでログイン</b><small>メールアドレスとパスワード、またはログインリンクを利用します。</small></div></div>
+<div class="step"><span class="step-num">2</span><div><b>共有ルームを選択</b><small>誰と記録を共有するか選びます。招待された場合は招待リンクから参加できます。</small></div></div>
+<div class="step"><span class="step-num">3</span><div><b>初回だけ記録を取り込む</b><small>バックアップを保存してからクラウドの記録を端末に導入します。確認後、自動同期をONにします。</small></div></div>
+<p class="small">初回セットアップが済んだ端末には、操作の説明だけが残り、案内は折りたためる設計を想定しています。</p></div>
+<div class="card"><h2>共有ルーム</h2><label for="roomSel">現在のルーム</label><select id="roomSel"></select><p class="small" id="roomInfo"></p>
+<details id="roomManage"><summary>ルームの作成・管理</summary><div><label for="roomTitle">新しいルーム名</label><input id="roomTitle" placeholder="例：友人との練習対局"><button class="secondary" id="addRoom" style="margin-top:8px;width:100%">非公開ルームを作成（デモ）</button>
+<div class="danger-area" style="margin-top:12px"><b>ルームを削除</b><p class="small">ルームを削除すると、そこに保存された対局・招待リンク・メンバー情報も削除されます。実装時は作成者だけが削除できます。</p><button id="deleteRoom" class="danger full">選択中のルームを削除（デモ）</button></div></div></details></div>
+<details><summary>詳細設定・困ったときの操作</summary><div><div class="option">自動同期をON・OFF</div><div class="option">バックアップを書き出す</div><div class="option">通信障害・競合を確認する</div><div class="option">旧端末からの移行、詳細診断</div><p class="small">普段使わない専門機能は折りたたみ、必要なときだけ開きます。</p></div></details></section>
+<section id="settings" class="page"><h1>今回の改善案について</h1><div class="card">
+<h2>削除と同期の安全性</h2><p>このデモでの削除は表示上のサンプル操作です。本番では他端末との同期を保つため、削除した記録の識別子を残して復活を防ぐ方式を検討します。</p>
+<p>データ内容の消去、バックアップ、復元可能期間などは、正式実装時に動作試験を行います。</p>
+<h2>正式サイトについて</h2><p>このプレビューから正式サイトの対局やルームを変更することはできません。</p>
+</div></section></div>
+<nav class="nav"><div class="nav-inner"><button class="active" data-tab="home">ホーム</button><button data-tab="record">記録</button><button data-tab="history">履歴</button><button data-tab="sync">同期</button><button data-tab="settings">説明</button></div></nav>
+<script>
+"use strict";
+const names=["ゆうい","たいち","しゅんすけ","ゲスト"];
+const today=new Date();const todayStr=[today.getFullYear(),String(today.getMonth()+1).padStart(2,"0"),String(today.getDate()).padStart(2,"0")].join("-");
+const state={matches:[{id:1,title:todayStr.replaceAll("-","")+"_01",status:"完了",hands:9},{id:2,title:"20261204_03",status:"無効",hands:0}],active:null,selected:[...names],rooms:[{id:"official",title:"v3.0正式運用",official:true},{id:"sample",title:"試験用ルーム",official:false}],room:"official",seq:3};
+const byId=id=>document.getElementById(id);
+function esc(x){return String(x).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function notify(msg){alert(msg)}
+function nextTitle(){const prefix=byId("day").value.replaceAll("-","");const used=new Set(state.matches.concat(state.active?[state.active]:[]).map(x=>x.title).filter(t=>t.startsWith(prefix+"_")).map(t=>Number(t.slice(prefix.length+1))));let n=1;while(used.has(n))n++;return prefix+"_"+String(n).padStart(2,"0");}
+function refreshTitle(){byId("newTitle").value=nextTitle()}
+function renderPeople(){byId("playerInputs").innerHTML=state.selected.map((p,i)=>'<label class="small">'+["東家","南家","西家","北家"][i]+'</label><input data-seat="'+i+'" value="'+esc(p)+'">').join("");byId("playerInputs").querySelectorAll("input").forEach(el=>el.addEventListener("input",()=>{state.selected[Number(el.dataset.seat)]=el.value}));}
+function render(){byId("homeMatches").innerHTML=state.matches.filter(x=>x.status!=="削除済み").map(x=>'<div class="match"><b>'+esc(x.title)+'</b><span class="small"> ・ '+esc(x.status)+' ・ '+x.hands+'局</span></div>').join("");byId("recordView").innerHTML=state.active?'<h2>'+esc(state.active.title)+'</h2><p>参加プレイヤー：'+state.selected.map(esc).join(" / ")+'</p><p class="small">記録局数：0局。誤って作成した場合は、記録のない半荘に限り削除できます。</p><button id="removeActive" class="danger full">この半荘を削除する</button>':'<h2>進行中の半荘はありません</h2><p class="small">ホームから新しい半荘を作成すると、ここに表示されます。</p><button id="goHome">ホームで新規作成</button>';if(byId("removeActive"))byId("removeActive").onclick=()=>{if(!confirm("「"+state.active.title+"」を削除しますか？ 記録と成績から除外されます。"))return;state.active=null;refreshTitle();render();show("home")};if(byId("goHome"))byId("goHome").onclick=()=>show("home");
+const hs=state.matches.filter(x=>x.status!=="削除済み");byId("historyView").innerHTML=hs.map(x=>'<div class="match"><b>'+esc(x.title)+'</b><span class="tag" style="margin-left:8px">'+esc(x.status)+'</span><p class="small">'+x.hands+'局</p>'+(x.status==="無効"?'<button class="danger" data-remove="'+x.id+'">削除する</button>':'<button class="secondary" data-void="'+x.id+'">無効にする</button>')+'</div>').join("")||'<p>履歴はありません。</p>';byId("historyView").querySelectorAll("[data-void]").forEach(el=>el.onclick=()=>{const m=state.matches.find(x=>x.id===Number(el.dataset.void));m.status="無効";render()});byId("historyView").querySelectorAll("[data-remove]").forEach(el=>el.onclick=()=>{const m=state.matches.find(x=>x.id===Number(el.dataset.remove));if(!confirm("「"+m.title+"」の記録を削除しますか？"))return;if(!confirm("最終確認：本当にこの半荘を削除しますか？"))return;m.status="削除済み";refreshTitle();render()});
+renderRooms();}
+function renderRooms(){const sel=byId("roomSel");sel.innerHTML=state.rooms.map(r=>'<option value="'+esc(r.id)+'">'+esc(r.title)+'</option>').join("");sel.value=state.room;const r=state.rooms.find(x=>x.id===state.room);byId("roomInfo").textContent=r.official?"作成者 / 正式運用ルーム（削除は保護）":"作成者 / 非公開の試験用ルーム";byId("deleteRoom").disabled=r.official;}
+function show(tab){document.querySelectorAll(".page").forEach(el=>el.classList.toggle("active",el.id===tab));document.querySelectorAll(".nav button").forEach(el=>el.classList.toggle("active",el.dataset.tab===tab));window.scrollTo({top:0});render();}
+document.querySelectorAll(".nav button").forEach(el=>el.onclick=()=>show(el.dataset.tab));
+byId("day").value=todayStr;byId("day").addEventListener("change",refreshTitle);
+byId("players").innerHTML=names.map((name,i)=>'<button data-choice="'+i+'">'+esc(name)+'</button>').join("");
+byId("players").querySelectorAll("button").forEach(b=>b.onclick=()=>{state.selected[0]=names[Number(b.dataset.choice)];renderPeople();byId("choosePeople").open=false});
+function scrollToTop(el){requestAnimationFrame(()=>el.scrollIntoView({behavior:"smooth",block:"start"}))}
+byId("choosePeople").addEventListener("toggle",()=>{if(byId("choosePeople").open)scrollToTop(byId("playerAnchor"))});
+byId("startRules").addEventListener("toggle",()=>{if(byId("startRules").open)scrollToTop(byId("startRules"))});
+byId("createMatch").onclick=()=>{if(state.active){notify("すでに進行中の対局があります。");show("record");return;}const title=byId("newTitle").value.trim()||nextTitle();state.active={id:++state.seq,title,status:"進行中",hands:0};refreshTitle();show("record")};
+byId("roomSel").addEventListener("change",e=>{state.room=e.target.value;renderRooms()});
+byId("addRoom").onclick=()=>{const title=byId("roomTitle").value.trim();if(!title){notify("ルーム名を入力してください。");return;}const id="sample-"+(++state.seq);state.rooms.push({id,title,official:false});state.room=id;byId("roomTitle").value="";renderRooms();notify("ルームを作成しました（デモ）。")};
+byId("deleteRoom").onclick=()=>{const room=state.rooms.find(x=>x.id===state.room);if(!room||room.official)return;if(!confirm("「"+room.title+"」を削除すると、保存された対局も消えます。よろしいですか？"))return;const name=prompt("最終確認：削除するルーム名を入力してください。", "");if(name!==room.title){notify("ルーム名が一致しませんでした。削除していません。");return;}state.rooms=state.rooms.filter(r=>r.id!==room.id);state.room="official";renderRooms();notify("デモ用ルームを削除しました。")};
+renderPeople();refreshTitle();render();
+</script></body></html>

@@ -100,7 +100,7 @@ function closeChoices(){
 function scrollToVeryTop(element){
  if(!element)return;
  requestAnimationFrame(()=>element.scrollIntoView({
-  behavior:window.matchMedia("(prefers-reduced-motion: reduce)").matches?"instant":"smooth",
+  behavior:window.matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth",
   block:"start",inline:"nearest"
  }));
 }

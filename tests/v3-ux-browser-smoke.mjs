@@ -69,7 +69,7 @@ try{
  const after=await page.evaluate(()=>({active:db.active,tombstones:db.matches.filter(m=>m.status==="削除済み").length,name:automaticMatchTitle("2026-12-05")}));
  assert.equal(after.active,null);assert.equal(after.tombstones,1);assert.equal(after.name,"20261205_02");
  await page.locator('.nav button[data-page="history"]').click();
- await page.locator('.history-entry[data-match-id="102"] summary').click();
+ await page.locator('.history-entry[data-match-id="102"] > summary').click();
  await page.locator('button[onclick="deleteInvalidMatch(102)"]').click();
  const hist=await page.evaluate(()=>({deleted:db.matches.filter(m=>m.status==="削除済み").length,visible:[...document.querySelectorAll(".history-entry")].map(x=>x.dataset.matchId),checkpoint:!!localStorage.getItem("mahjongV3OfficialCloudCheckpoint:"+OFFICIAL_AUDIT_ROOM_ID)}));
  assert.equal(hist.deleted,2);assert.deepEqual(hist.visible,["101"]);assert.equal(hist.checkpoint,true);

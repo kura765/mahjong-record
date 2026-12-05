@@ -436,7 +436,8 @@ html,body{width:100%;max-width:100%;overflow-x:hidden;overscroll-behavior-x:none
 #sync .conflict-choices h4{margin:0 0 8px;font-size:14px}
 #sync .conflict-choices button{margin:4px 6px 4px 0}
 @media(max-width:560px){#sync .conflict-columns{grid-template-columns:1fr}}
-#startRulesDetails,.start-player-choose{scroll-margin-top:20px}
+#startRulesDetails>summary,.start-player-choose{scroll-margin-top:0}
+#home.scroll-target-open::after{content:"";display:block;height:100dvh;min-height:650px;pointer-events:none}
 </style></head>
 <body><div class="app">
 <header class="top"><div><div class="brand">麻雀対局記録サイト <span id="siteVersion" style="font-size:11px;font-weight:500;color:var(--muted)">v3.0 正式版</span></div></div><div class="status" id="saveStatus">● この端末に保存</div><span id="globalCloudStatus" role="status" aria-live="polite" title="同期状態：確認中">クラウド確認中</span></header>
@@ -968,11 +969,17 @@ function rotateStartPlayers(){const names=[0,1,2,3].map(i=>document.getElementBy
 function shuffleStartPlayers(){const names=[0,1,2,3].map(i=>document.getElementById("startPlayer"+i).value.trim());if(names.some(n=>!n)||new Set(names).size!==4){alert("異なる4人の名前を入力してからシャッフルしてください。");return;}for(let i=3;i>0;i--){const j=Math.floor(Math.random()*(i+1));[names[i],names[j]]=[names[j],names[i]];}names.forEach((name,i)=>document.getElementById("startPlayer"+i).value=name);closeStartPlayerChoices();clearStartError();syncStartPlayerChoices();}
 function showStartForm(){if(db.active){alert('進行中の半荘があります。「中断して保存」してから新しい半荘を開始してください。');showPage('record');return;}document.getElementById('startForm').classList.remove('hidden');for(let i=0;i<4;i++){let el=document.getElementById('startPlayer'+i);if(!el.value)el.value='';}document.getElementById('startMatchDate').value=statsLocalDay(new Date());updateStartDateDisplay();if(!startTitleCustomized||!document.getElementById('startMatchTitle').value.trim())fillAutoTitle();syncStartPlayerChoices();closeStartPlayerChoices();applyRuleFields(db.rules||ruleDefaults(),'start');updateRuleFormatSelects();refreshInheritanceButton();} 
 function cancelStartForm(){clearStartError();closeStartPlayerChoices();document.getElementById('startForm').classList.add('hidden')}
+function refreshStartScrollRunway(){
+ const openChoice=document.querySelector('.start-player-choices:not(.hidden)');
+ const openRules=document.getElementById('startRulesDetails')?.open;
+ document.getElementById('home')?.classList.toggle('scroll-target-open',!!openChoice||!!openRules);
+}
 function closeStartPlayerChoices(){
  for(let i=0;i<4;i++){
   document.getElementById('startPlayerChoices'+i)?.classList.add('hidden');
   document.querySelectorAll('.start-player-choose')[i]?.setAttribute('aria-expanded','false');
  }
+ refreshStartScrollRunway();
 }
 function syncStartPlayerChoices(){
  const chosen=[0,1,2,3].map(i=>document.getElementById('startPlayer'+i)?.value.trim()||'');
@@ -990,11 +997,12 @@ function toggleStartPlayerChoices(i){
  if(!box)return;
  const opening=box.classList.contains('hidden');
  closeStartPlayerChoices();
- if(opening){syncStartPlayerChoices();box.classList.remove('hidden');const button=document.querySelectorAll('.start-player-choose')[i];button?.setAttribute('aria-expanded','true');requestAnimationFrame(()=>button?.scrollIntoView({behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'}));}
+ if(opening){syncStartPlayerChoices();box.classList.remove('hidden');const button=document.querySelectorAll('.start-player-choose')[i];button?.setAttribute('aria-expanded','true');refreshStartScrollRunway();requestAnimationFrame(()=>button?.scrollIntoView({behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'}));}
 }
 document.getElementById('startRulesDetails')?.addEventListener('toggle',()=>{
  const detail=document.getElementById('startRulesDetails');
- if(detail?.open)requestAnimationFrame(()=>detail.scrollIntoView({behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'}));
+ refreshStartScrollRunway();
+ if(detail?.open)requestAnimationFrame(()=>detail.querySelector('summary')?.scrollIntoView({behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'}));
 });
 function chooseStartPlayer(seat,index){
  const name=db.players[index];if(typeof name!=='string'||!name.trim())return;

@@ -31,4 +31,4 @@ jobs:
         with:
           node-version: '22'
       - name: Run regression tests
-        run: node --test tests/v3-integrity.test.mjs tests/v3-official-cutover.test.mjs tests/v3-release-builder.test.mjs tests/v3-match-delete-protocol.test.mjs tests/v3-ux-candidate.test.mjs
+        run: node --test tests/v3-integrity.test.mjs tests/v3-official-cutover.test.mjs tests/v3-release-builder.test.mjs tests/v3-match-delete-protocol.test.mjs tests/v3-ux-candidate.test.mjs tests/v3-delete-sync.test.mjs

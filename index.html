@@ -696,15 +696,15 @@ html,body{width:100%;max-width:100%;overflow-x:hidden;overscroll-behavior-x:none
  const help=document.createElement('p');help.className='small';help.textContent='新しくルームを作る、招待リンクで参加・招待するときに使用します。';
  createBody.append(help,byId('roomCreateDetails'),byId('pending'),byId('join'),byId('ownerInvite'));room.append(createFold);
  const roomDetails=byId('roomDetails');
- const roomInfo=byId('roomInfo'),deleteDetails=byId('roomDeletionDetails'),audit=byId('officialReadOnlyAudit'),viewer=byId('cloudViewerDetails');
+ const roomInfo=byId('roomInfo'),deleteDetails=byId('roomDeletionDetails'),audit=byId('officialReadOnlyAudit'),viewer=byId('cloudViewerDetails'),guide=byId('syncGuide'),advancedDetails=byId('advancedSync');
  const [adminFold,adminBody]=details('ルームの削除・詳細点検（通常は不要）');
  adminBody.append(deleteDetails,audit);
  roomDetails.replaceChildren(roomInfo,viewer,adminFold);
  room.append(roomDetails);
  const routine=card('syncRoutineCard','STEP 3 / 同期','同期状態の確認','「同期済み」の表示なら通常は操作不要です。変更が反映されない場合に確認してください。');
- routine.append(byId('syncGuide'));
+ routine.append(guide);
  const advanced=card('syncAdvancedCard','必要な場合のみ','初回セットアップ・復旧・高度な管理','バックアップ、初回移行、競合の手動対応など、通常は操作しない項目です。');
- advanced.append(byId('advancedSync'));
+ advanced.append(advancedDetails);
  const oldHeading=Array.from(dash.children).filter(e=>e.tagName==='H2'||(e.tagName==='P'&&e.classList.contains('small')));
  oldHeading.forEach(e=>e.remove());
  dash.append(account,room,routine,advanced);

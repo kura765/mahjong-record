@@ -61,7 +61,7 @@ hr{border:none;border-top:1px solid #e5eaf2;margin:17px 0}
 <nav class="nav"><div class="nav-inner"><button class="active" data-tab="home">ホーム</button><button data-tab="record">記録</button><button data-tab="history">履歴</button><button data-tab="sync">同期</button><button data-tab="settings">説明</button></div></nav>
 <script>
 "use strict";
-const names=["ゆうい","たいち","しゅんすけ","ゲスト"];
+const names=["プレイヤーA","プレイヤーB","プレイヤーC","プレイヤーD"];
 const today=new Date();const todayStr=[today.getFullYear(),String(today.getMonth()+1).padStart(2,"0"),String(today.getDate()).padStart(2,"0")].join("-");
 const state={matches:[{id:1,title:todayStr.replaceAll("-","")+"_01",status:"完了",hands:9},{id:2,title:"20261204_03",status:"無効",hands:0}],active:null,selected:[...names],rooms:[{id:"official",title:"v3.0正式運用",official:true},{id:"sample",title:"試験用ルーム",official:false}],room:"official",seq:3};
 const byId=id=>document.getElementById(id);

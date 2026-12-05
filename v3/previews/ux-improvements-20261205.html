@@ -18,16 +18,25 @@ details{margin-top:12px;border:1px solid #e0e6ef;border-radius:12px;padding:12px
 .step-num{display:grid;place-items:center;background:#e9effe;color:#3156b3;border-radius:50%;width:27px;height:27px;flex:none;font-size:13px;font-weight:750}
 .step b{display:block;margin-bottom:4px}.step small{color:#627086}
 .option{display:block;border-radius:10px;padding:10px;background:#f3f7ff;border:1px solid #d5e1f5;margin:7px 0}
-.player-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin-top:9px}
-.player-list button{padding:10px;background:white;color:#2c518e;border-color:#bdcce3}
+.seat-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.start-player-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:stretch}
+.start-player-row input{min-width:0;width:100%}
+.start-player-choose{min-width:78px;white-space:nowrap;padding:8px 10px}
+.start-player-choices{margin:7px 0 3px;border:1px solid #e0e6ef;border-radius:11px;overflow:hidden;background:#fff}
+.start-player-item{display:block;width:100%;min-height:45px;padding:11px 14px;background:#fff;border:0;border-bottom:1px solid #e0e6ef;color:#17243a;text-align:left;font-size:14px;font-weight:500}
+.start-player-item:last-child{border-bottom:0}
+.start-player-item:hover{background:#eef3fc}
+.start-player-empty{padding:12px;color:#657186;font-size:12px}
+.start-player-choose,#startRules summary{scroll-margin-top:0}
 .match{border:1px solid #e1e6ee;border-radius:11px;padding:13px;margin:9px 0}
 .danger-area{border:1px solid #f3cccc;background:#fff8f8;border-radius:11px;padding:13px}
 hr{border:none;border-top:1px solid #e5eaf2;margin:17px 0}
 .nav{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid #dce3ef;display:flex;justify-content:center;padding-bottom:env(safe-area-inset-bottom)}
 .nav-inner{display:flex;width:min(900px,100%);padding:5px 6px}.nav button{flex:1;background:transparent;border:0;color:#62718b;border-radius:8px;padding:9px 2px;font-size:12px}
 .nav button.active{background:#eaf1ff;color:#2157c5}.notice{padding:10px;border-radius:9px;background:#eef3fc;font-size:13px;color:#2b4c84}
-#startRules,#playerAnchor{scroll-margin-top:16px}.hidden{display:none!important}
-@media(max-width:440px){.app{padding:12px 12px 100px}.card{padding:14px}.player-list{grid-template-columns:repeat(2,minmax(0,1fr))}}
+#home.scroll-target-open::after{content:"";display:block;height:100dvh;min-height:650px;pointer-events:none}
+.hidden{display:none!important}
+@media(max-width:440px){.app{padding:12px 12px 100px}.card{padding:14px}.seat-grid{grid-template-columns:1fr}}
 </style></head>
 <body><div class="app"><header class="top"><span class="brand">麻雀対局記録サイト <small>v3.0</small></span><span class="tag">改善案プレビュー</span></header>
 <div class="banner"><b>操作確認用のデモ画面です。</b> ここで操作しても実際の対局記録・クラウド・端末保存には一切影響しません。サンプルデータのみを使用します。</div>
@@ -35,9 +44,8 @@ hr{border:none;border-top:1px solid #e5eaf2;margin:17px 0}
 <div class="card"><h2>新しい半荘を始める</h2><div class="field"><label for="day">対局日</label><input id="day" type="date"></div>
 <div class="field"><label for="newTitle">半荘名（自動採番）</label><input id="newTitle"></div>
 <div class="notice" id="titleHelp">前回作成した半荘が削除された場合は、空いた番号を自動的に再利用します。</div>
-<div class="field" id="playerAnchor"><label>参加プレイヤー</label><div id="playerInputs"></div></div>
-<details id="choosePeople"><summary>登録済みプレイヤーから選択する</summary><div><div class="player-list" id="players"></div><p class="small">ボタンを押すと、選択欄が画面の上部に移動します。</p></div></details>
-<details id="startRules"><summary>ルールの詳細を設定する</summary><div class="option">開始点数：25,000点　／　返し：30,000点</div><div class="option">東南戦・飛びあり・ウマ 10 / 5 / -5 / -10</div><label><input type="checkbox" style="width:auto"> 切り上げ満貫を採用</label><p class="small">開くと「ルールの詳細を設定する」の位置へ自動スクロールします。</p></details>
+<div class="field" id="playerAnchor"><h3>参加プレイヤー</h3><p class="small">現行v3.0と同じく、各座席の「選択 ▾」から登録済みのプレイヤーを選べます。選択済みの人を別の座席で選ぶと座席が入れ替わります。</p><div id="playerInputs" class="seat-grid"></div></div>
+<details id="startRules"><summary>ルールの詳細を設定する</summary><div class="option">開始点数：25,000点　／　返し：30,000点</div><div class="option">東南戦・飛びあり・ウマ 10 / 5 / -5 / -10</div><label><input type="checkbox" style="width:auto"> 切り上げ満貫を採用</label><p class="small">開くと、この「ルールの詳細を設定する」ボタンが画面最上部に来るように移動します。</p></details>
 <div class="actions"><button class="full" id="createMatch">この4人で半荘を開始（デモ）</button></div></div>
 <div class="card"><h2>サンプルの保存済み半荘</h2><div id="homeMatches"></div></div></section>
 <section id="record" class="page"><h1>対局記録</h1><p class="lead">① 作成を間違えた半荘を、その場で削除できます。</p><div class="card" id="recordView"></div></section>
@@ -69,7 +77,64 @@ function esc(x){return String(x).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",
 function notify(msg){alert(msg)}
 function nextTitle(){const prefix=byId("day").value.replaceAll("-","");const used=new Set(state.matches.concat(state.active?[state.active]:[]).map(x=>x.title).filter(t=>t.startsWith(prefix+"_")).map(t=>Number(t.slice(prefix.length+1))));let n=1;while(used.has(n))n++;return prefix+"_"+String(n).padStart(2,"0");}
 function refreshTitle(){byId("newTitle").value=nextTitle()}
-function renderPeople(){byId("playerInputs").innerHTML=state.selected.map((p,i)=>'<label class="small">'+["東家","南家","西家","北家"][i]+'</label><input data-seat="'+i+'" value="'+esc(p)+'">').join("");byId("playerInputs").querySelectorAll("input").forEach(el=>el.addEventListener("input",()=>{state.selected[Number(el.dataset.seat)]=el.value}));}
+function renderPeople(){
+ byId("playerInputs").innerHTML=state.selected.map((name,i)=>
+  '<div class="field"><label for="startPlayer'+i+'">'+["東家","南家","西家","北家"][i]+'</label>'+
+  '<div class="start-player-row"><input id="startPlayer'+i+'" data-seat="'+i+'" autocomplete="off" value="'+esc(name)+'" placeholder="'+["東家","南家","西家","北家"][i]+'の名前">'+
+  '<button type="button" class="secondary start-player-choose" data-open-seat="'+i+'" aria-expanded="false" aria-label="'+["東家","南家","西家","北家"][i]+'の登録済みプレイヤーを選択">選択 <span aria-hidden="true">▾</span></button></div>'+
+  '<div id="choicesSeat'+i+'" class="start-player-choices hidden"></div></div>'
+ ).join("");
+ byId("playerInputs").querySelectorAll("input").forEach(input=>input.addEventListener("input",()=>{
+  state.selected[Number(input.dataset.seat)]=input.value;
+  closeChoices();
+ }));
+}
+function updateScrollRunway(){
+ byId("home").classList.toggle("scroll-target-open",!!document.querySelector(".start-player-choices:not(.hidden)")||byId("startRules").open);
+}
+function closeChoices(){
+ document.querySelectorAll(".start-player-choices").forEach(box=>box.classList.add("hidden"));
+ document.querySelectorAll(".start-player-choose").forEach(button=>button.setAttribute("aria-expanded","false"));
+ updateScrollRunway();
+}
+function scrollToVeryTop(element){
+ if(!element)return;
+ requestAnimationFrame(()=>element.scrollIntoView({
+  behavior:window.matchMedia("(prefers-reduced-motion: reduce)").matches?"instant":"smooth",
+  block:"start",inline:"nearest"
+ }));
+}
+function toggleSeatChoices(seat){
+ const box=byId("choicesSeat"+seat);
+ if(!box)return;
+ const opening=box.classList.contains("hidden");
+ closeChoices();
+ if(!opening)return;
+ box.innerHTML=names.length?names.map((name,index)=>
+  '<button type="button" class="start-player-item" data-seat-choice="'+seat+'" data-choice-index="'+index+'">'+esc(name)+'</button>'
+ ).join(""):'<div class="start-player-empty">選択できる登録プレイヤーがいません。</div>';
+ box.classList.remove("hidden");
+ const button=byId("playerInputs").querySelector('[data-open-seat="'+seat+'"]');
+ button?.setAttribute("aria-expanded","true");
+ updateScrollRunway();
+ scrollToVeryTop(button);
+}
+function chooseSeatPlayer(seat,index){
+ const name=names[index];
+ if(!name)return;
+ const previous=state.selected[seat];
+ const other=state.selected.findIndex((value,i)=>i!==seat&&value.trim()===name);
+ if(other>=0)state.selected[other]=previous;
+ state.selected[seat]=name;
+ closeChoices();
+ renderPeople();
+}
+byId("playerInputs").addEventListener("click",e=>{
+ const open=e.target.closest("[data-open-seat]");
+ if(open){toggleSeatChoices(Number(open.dataset.openSeat));return;}
+ const choice=e.target.closest("[data-seat-choice]");
+ if(choice)chooseSeatPlayer(Number(choice.dataset.seatChoice),Number(choice.dataset.choiceIndex));
+});
 function render(){byId("homeMatches").innerHTML=state.matches.filter(x=>x.status!=="削除済み").map(x=>'<div class="match"><b>'+esc(x.title)+'</b><span class="small"> ・ '+esc(x.status)+' ・ '+x.hands+'局</span></div>').join("");byId("recordView").innerHTML=state.active?'<h2>'+esc(state.active.title)+'</h2><p>参加プレイヤー：'+state.selected.map(esc).join(" / ")+'</p><p class="small">記録局数：0局。誤って作成した場合は、記録のない半荘に限り削除できます。</p><button id="removeActive" class="danger full">この半荘を削除する</button>':'<h2>進行中の半荘はありません</h2><p class="small">ホームから新しい半荘を作成すると、ここに表示されます。</p><button id="goHome">ホームで新規作成</button>';if(byId("removeActive"))byId("removeActive").onclick=()=>{if(!confirm("「"+state.active.title+"」を削除しますか？ 記録と成績から除外されます。"))return;state.active=null;refreshTitle();render();show("home")};if(byId("goHome"))byId("goHome").onclick=()=>show("home");
 const hs=state.matches.filter(x=>x.status!=="削除済み");byId("historyView").innerHTML=hs.map(x=>'<div class="match"><b>'+esc(x.title)+'</b><span class="tag" style="margin-left:8px">'+esc(x.status)+'</span><p class="small">'+x.hands+'局</p>'+(x.status==="無効"?'<button class="danger" data-remove="'+x.id+'">削除する</button>':'<button class="secondary" data-void="'+x.id+'">無効にする</button>')+'</div>').join("")||'<p>履歴はありません。</p>';byId("historyView").querySelectorAll("[data-void]").forEach(el=>el.onclick=()=>{const m=state.matches.find(x=>x.id===Number(el.dataset.void));m.status="無効";render()});byId("historyView").querySelectorAll("[data-remove]").forEach(el=>el.onclick=()=>{const m=state.matches.find(x=>x.id===Number(el.dataset.remove));if(!confirm("「"+m.title+"」の記録を削除しますか？"))return;if(!confirm("最終確認：本当にこの半荘を削除しますか？"))return;m.status="削除済み";refreshTitle();render()});
 renderRooms();}
@@ -77,11 +142,10 @@ function renderRooms(){const sel=byId("roomSel");sel.innerHTML=state.rooms.map(r
 function show(tab){document.querySelectorAll(".page").forEach(el=>el.classList.toggle("active",el.id===tab));document.querySelectorAll(".nav button").forEach(el=>el.classList.toggle("active",el.dataset.tab===tab));window.scrollTo({top:0});render();}
 document.querySelectorAll(".nav button").forEach(el=>el.onclick=()=>show(el.dataset.tab));
 byId("day").value=todayStr;byId("day").addEventListener("change",refreshTitle);
-byId("players").innerHTML=names.map((name,i)=>'<button data-choice="'+i+'">'+esc(name)+'</button>').join("");
-byId("players").querySelectorAll("button").forEach(b=>b.onclick=()=>{state.selected[0]=names[Number(b.dataset.choice)];renderPeople();byId("choosePeople").open=false});
-function scrollToTop(el){requestAnimationFrame(()=>el.scrollIntoView({behavior:"smooth",block:"start"}))}
-byId("choosePeople").addEventListener("toggle",()=>{if(byId("choosePeople").open)scrollToTop(byId("playerAnchor"))});
-byId("startRules").addEventListener("toggle",()=>{if(byId("startRules").open)scrollToTop(byId("startRules"))});
+byId("startRules").addEventListener("toggle",()=>{
+ updateScrollRunway();
+ if(byId("startRules").open)scrollToVeryTop(byId("startRules").querySelector("summary"));
+});
 byId("createMatch").onclick=()=>{if(state.active){notify("すでに進行中の対局があります。");show("record");return;}const title=byId("newTitle").value.trim()||nextTitle();state.active={id:++state.seq,title,status:"進行中",hands:0};refreshTitle();show("record")};
 byId("roomSel").addEventListener("change",e=>{state.room=e.target.value;renderRooms()});
 byId("addRoom").onclick=()=>{const title=byId("roomTitle").value.trim();if(!title){notify("ルーム名を入力してください。");return;}const id="sample-"+(++state.seq);state.rooms.push({id,title,official:false});state.room=id;byId("roomTitle").value="";renderRooms();notify("ルームを作成しました（デモ）。")};

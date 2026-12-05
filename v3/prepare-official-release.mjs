@@ -40,6 +40,16 @@ export function buildOfficialReleaseHtml(template){
  R("18半荘を読み取り専用で点検","正式クラウドを読み取り専用で点検","正式監査ボタン");
  R('<body><div role="status" style="position:sticky;top:0;z-index:150;background:#fff0d9;color:#633b0c;border-bottom:2px solid #d2922b;padding:12px 16px;text-align:center;font-weight:750">v3.0正式版の公開準備ファイルです。未承認のため対局保存・クラウド書き込み・自動同期はすべて無効です。普段の記録にはv2.41を使用してください。</div>',
    '<body>',"試験バナー");
+ R("<h4>正式公開前の必須確認</h4>","<h4>正式運用の確認事項</h4>","公開後の確認見出し");
+ R("aria-label=\"正式公開前の必須確認\"","aria-label=\"正式運用の確認事項\"","公開後の確認ラベル");
+ R("安全のため、未確認の項目がある間は正式公開できません。この表示は公開操作ではありません。","初回セットアップ前に端末のバックアップと正式クラウドの内容を確認してください。","公開後の説明");
+ R("正式端末の初回セットアップ（正式公開の承認後のみ）","正式端末の初回セットアップ","初回セットアップ見出し");
+ R("公開承認までボタンは使用できません。","端末・クラウドのバックアップを確認してから初回セットアップを行ってください。","初回セットアップ説明");
+ R("専用テストルームまたは「V3_移行復旧テスト_複製専用」では、初回復元で同期基準を作成した後に利用できます。保存時と約15秒ごとに確認し、競合時は停止します。正式運用ルームでは無効です。","正式ルームでは初回セットアップと記録の確認後に自動同期を利用できます。初期状態はOFFです。保存時と約15秒ごとに確認し、競合時は停止します。","公開後の同期説明");
+ R("{name:\"正式公開の明示的な承認\",state:\"pending\",description:\"未承認\"}","{name:\"正式公開の明示的な承認\",state:\"verified\",description:\"2026-12-05に承認済み\"}","最終承認の表示");
+ R("<p id=\"officialBootstrapStatus\" class=\"small\" role=\"status\">正式公開前：利用不可</p>","<p id=\"officialBootstrapStatus\" class=\"small\" role=\"status\">未実施</p>","初回セットアップ初期表示");
+ R("事前診断完了：データ分離の準備条件は確認できました。正式同期は未承認・無効のままです。","事前診断完了：データ分離を確認しました。初回セットアップ後に正式同期を利用できます。","データ分離診断結果");
+ R("{name:\"切替直前の端末同期基準・最新バックアップ・新規変更の再確認\",state:\"pending\",description:\"12/4追加分を含む最新JSONと正式クラウドは照合済み。両端末の同期基準・切替直前の追加変更は別途確認\"}","{name:\"各端末の初回セットアップと同期基準の確認\",state:\"pending\",description:\"正式クラウド18半荘は照合済み。各端末で初回セットアップと記録確認が必要\"}","未実施の端末準備");
  for(const forbidden of ['const OFFICIAL_SYNC_RELEASED=false;','const OFFICIAL_STAGE_READ_ONLY=true;',
    'const OFFICIAL_DEVICE_SETUP_RELEASED=false;',"new URL('./play-unified-sync-preview.html'","const KEY='mahjongV3Trial'"])
   if(template.includes(forbidden))throw Error("未公開設定が残っています");

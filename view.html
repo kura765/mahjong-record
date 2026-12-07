@@ -4,142 +4,254 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="referrer" content="no-referrer">
-<meta name="theme-color" content="#f5f6f8">
-<title>麻雀ルーム・閲覧専用</title>
+<meta name="theme-color" content="#f6f7f9">
+<title>麻雀対局記録サイト v3.0｜閲覧専用</title>
 <style>
-:root{--line:#dce4ee;--text:#172334;--muted:#657286;--blue:#2563eb}
-*{box-sizing:border-box}body{margin:0;background:#f5f6f8;color:var(--text);font-family:system-ui,-apple-system,"Noto Sans JP",sans-serif;font-size:14px}
-main{max-width:760px;margin:0 auto;padding:20px 14px 70px}
-h1{font-size:23px;margin:0 0 8px}h2{font-size:18px;margin:0 0 12px}h3{font-size:15px;margin:0}
-.card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:17px;margin:14px 0;box-shadow:0 4px 18px #14203606}
-.small{color:var(--muted);font-size:12px;line-height:1.7}
-.badge{background:#eaf1ff;color:#1d4ed8;padding:5px 9px;border-radius:20px;font-size:11px;font-weight:700}
-button{font:inherit;border:0;border-radius:10px;padding:11px 14px;background:#eaf1ff;color:#1d4ed8;font-weight:700;cursor:pointer}
-button:disabled{opacity:.5}input{width:100%;border:1px solid #cbd5e1;border-radius:10px;padding:12px;font:inherit}
-.bar{display:flex;justify-content:space-between;gap:10px;align-items:start}.bar>*{min-width:0}
-.hidden{display:none!important}.muted{color:var(--muted)}.error{color:#b42318;background:#fff4f2;padding:12px;border-radius:10px}
-.match{border:1px solid #e2e8f0;border-radius:12px;margin:10px 0;background:#fff;overflow:hidden}
-.match summary{padding:13px;cursor:pointer;display:flex;justify-content:space-between;gap:10px;align-items:center}
-.match summary span{color:var(--muted);font-size:12px}.match-body{padding:0 12px 12px}
-table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;table-layout:fixed}
-th,td{border-bottom:1px solid #edf0f3;padding:8px 3px;font-size:12px;text-align:right;overflow-wrap:anywhere}
-th:first-child,td:first-child{text-align:left;width:34%}
-th{color:#64748b;font-weight:700}.names{line-height:1.7}
-.hand{border-bottom:1px solid #e8edf4;padding:9px 0;font-size:12px;line-height:1.6}
-.hand:last-child{border:0}.hand small{display:block;color:var(--muted)}
-.stats-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
-.stat{background:#f6f8fb;padding:10px;border-radius:10px;font-size:12px}.stat strong{display:block;font-size:17px;margin:5px 0}
-.note{line-height:1.8}.footer{text-align:center;font-size:12px;color:var(--muted);margin-top:22px}
-@media(max-width:390px){main{padding-left:10px;padding-right:10px}.card{padding:12px}.match summary{padding:12px 9px}th,td{font-size:11px}}
+:root{--bg:#f5f6f8;--fg:#192331;--muted:#687386;--border:#dce3ec;--accent:#2563eb;--soft:#eaf1ff;--positive:#14794c;--negative:#b42318}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:14px system-ui,-apple-system,"Noto Sans JP",sans-serif}button,input,select{font:inherit}
+main{max-width:810px;margin:auto;padding:16px 14px 112px}.heading{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:8px 0 14px}.heading h1{font-size:23px;margin:0}.subtitle{font-size:12px;color:var(--muted);margin:5px 0 0}
+h2{font-size:18px;margin:0 0 13px}h3{font-size:15px;margin:14px 0 8px}
+.card{border:1px solid var(--border);border-radius:16px;background:#fff;padding:16px;margin:14px 0;box-shadow:0 4px 15px #16233708}
+.muted,.hint{color:var(--muted)}.hint{font-size:12px;line-height:1.65}.tag{background:var(--soft);color:#1d4ed8;font-size:11px;font-weight:750;padding:6px 9px;border-radius:15px;white-space:nowrap}
+button{border:0;border-radius:10px;background:#e9f0ff;color:#1d4ed8;font-weight:750;padding:11px 12px;cursor:pointer}button:disabled{opacity:.5}input,select{width:100%;background:#fff;border:1px solid #cbd5e1;border-radius:10px;padding:10px 11px;min-width:0}
+.controlrow{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}
+.view{display:none}.view.active{display:block}
+#navigation{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid #e6eaf0;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));z-index:10;padding:6px 4px max(8px,env(safe-area-inset-bottom));box-shadow:0 -6px 18px #2636490c}
+#navigation button{background:none;color:#6b7280;border-radius:11px;min-width:0;padding:6px 0;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:10px;font-weight:600}
+#navigation button .glyph{font-size:22px;line-height:24px}#navigation button.selected{background:#eaf1ff;color:#1d4ed8}
+.mini-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.statbox{border-radius:11px;background:#f5f7fa;padding:12px;min-width:0}
+.statbox small{font-size:11px;color:#64748b}.statbox strong{display:block;margin:5px 0;font-size:20px;font-variant-numeric:tabular-nums}
+.match-item{width:100%;background:#fff;border:1px solid #e1e6ee;border-radius:12px;display:flex;justify-content:space-between;align-items:center;text-align:left;gap:10px;padding:14px;margin:9px 0;color:var(--fg);font-weight:500}
+.match-item strong{display:block;font-size:14px}.match-item small{display:block;color:var(--muted);font-size:11px;margin-top:5px;line-height:1.5}
+.match-item .state{font-size:12px;color:#657386;white-space:nowrap}
+table{width:100%;border-collapse:collapse;table-layout:fixed;font-variant-numeric:tabular-nums}
+th,td{border-bottom:1px solid #edf0f3;padding:9px 3px;font-size:12px;text-align:right;overflow-wrap:anywhere}
+th:first-child,td:first-child{text-align:left;width:32%}th{color:#64748b}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin:12px 0}.chips span{background:#f2f5fa;color:#42536b;border-radius:9px;padding:7px 9px;font-size:12px}
+.back{margin-bottom:12px}.hand{border:1px solid #e5eaf1;border-radius:12px;margin:10px 0;padding:11px}
+.hand-top{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px}
+.hand-top strong{font-size:14px}.hand-top .tag{padding:4px 8px}
+.hand-line{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr) auto;align-items:start;gap:6px;padding:7px 0;border-top:1px solid #edf0f3;font-size:12px}
+.hand-line span:last-child{font-variant-numeric:tabular-nums;font-weight:700;text-align:right}
+.positive{color:var(--positive)}.negative{color:var(--negative)}
+.chart-legend{display:flex;flex-wrap:wrap;gap:9px;font-size:11px;color:var(--muted);justify-content:center;margin-top:7px}
+.rankbar{display:flex;width:100%;height:24px;overflow:hidden;border-radius:6px}
+.rankbar span{display:flex;align-items:center;justify-content:center;font-size:10px;color:white;font-weight:700}
+.tab-btns{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.tab-btns button.active{color:#fff;background:#2563eb}
+.error{background:#fff2f0;border:1px solid #ffc9c2;padding:12px;border-radius:11px;color:#b42318;line-height:1.65}
+.footer{text-align:center;color:var(--muted);font-size:11px;margin:26px 0}
+@media(max-width:390px){main{padding:12px 10px 104px}.card{padding:12px}.heading h1{font-size:21px}th,td{font-size:10px;padding:8px 1px}}
 </style>
 </head>
 <body>
 <main>
-<div class="bar"><div><h1>麻雀ルーム</h1><p class="small" style="margin:0">ログイン不要の閲覧専用ページ</p></div><span class="badge">閲覧専用</span></div>
-<section class="card">
- <div class="bar"><div><h2 id="roomTitle">ルームを確認しています…</h2><p class="small" id="expiration"></p></div><button id="reload" type="button" disabled>最新の記録を取得</button></div>
- <p class="small" id="status" role="status" aria-live="polite">リンクを確認しています。</p>
+<div class="heading"><div><h1 id="siteTitle">麻雀対局記録サイト</h1><p class="subtitle">v3.0・ログイン不要の共有閲覧</p></div><span class="tag">閲覧専用</span></div>
+<div id="statusCard" class="card"><p id="status" class="hint" role="status" aria-live="polite">ルームの記録を確認しています。</p><button id="refresh" type="button" disabled>最新の記録を取得</button></div>
+<section id="homeView" class="view active">
+ <div class="card"><h2>ホーム</h2><div class="mini-grid" id="summary"></div><p class="hint" id="latestDate"></p></div>
+ <div class="card"><h2>最近の対局</h2><div id="recentMatches"></div></div>
 </section>
-<section id="content" class="hidden">
-<div class="card"><h2>半荘履歴</h2><input id="filter" type="search" placeholder="半荘名・プレイヤー名で検索"><p id="count" class="small"></p><div id="matches"></div></div>
-<div class="card"><h2>プレイヤー別成績</h2><p class="small">終了した半荘のみを集計しています。ポイントと平均順位は記録された結果に基づきます。</p><div id="stats"></div></div>
+<section id="recordView" class="view">
+ <div class="card"><h2>記録中・中断中の対局</h2><p class="hint">入力・編集はできません。現在クラウドに保存されている記録を閲覧できます。</p><div id="ongoingMatches"></div></div>
 </section>
-<p class="footer">リンクを持つ人は、有効期限内であればログインせずに記録を閲覧できます。閲覧・更新操作によって元データは変更されません。</p>
+<section id="historyView" class="view">
+ <div class="card"><h2>対局履歴</h2><input id="historyQuery" type="search" placeholder="半荘名・プレイヤー名で検索" aria-label="履歴検索">
+ <div class="controlrow"><select id="historyStatus" aria-label="対局状態"><option value="all">状態：すべて</option><option value="completed">完了</option><option value="active">進行中</option><option value="suspended">中断中</option></select><input id="historyDate" type="date" aria-label="対局日"></div>
+ <button id="clearHistory" type="button">検索条件をクリア</button><p id="historyCount" class="hint"></p><div id="historyMatches"></div></div>
+</section>
+<section id="statsView" class="view">
+ <div class="card"><h2>成績</h2><p class="hint">完了済み半荘の記録を対象とします。集計項目は閲覧用です。</p><div class="controlrow"><select id="statsPlayer" aria-label="プレイヤー"><option value="">全プレイヤー</option></select><select id="statsOrder" aria-label="並び順"><option value="score">総ポイント順</option><option value="average">平均順位順</option><option value="matches">半荘数順</option></select></div>
+ <p id="statsCount" class="hint"></p><div id="statsTable"></div></div>
+ <div class="card"><h2>順位分布</h2><div id="rankDistribution"></div><div class="chart-legend"><span>🟨 1位</span><span>🟦 2位</span><span>🟩 3位</span><span>🟥 4位</span></div></div>
+</section>
+<section id="syncView" class="view">
+ <div class="card"><h2>共有ルームの状態</h2><p class="hint">このページは閲覧専用です。編集用端末とのデータ同期、競合解決、バックアップの復元はできません。</p><div id="syncInfo"></div><button type="button" class="refresh-alt">最新の記録を取得</button></div>
+</section>
+<section id="settingsView" class="view">
+ <div class="card"><h2>閲覧設定</h2><p class="hint">このリンクはルーム作成者が発行した閲覧専用リンクです。閲覧期限内でも、作成者が無効化するとアクセスできなくなります。</p><p id="expiry" class="hint"></p><p class="hint">記録の編集・対局の作成・プレイヤー登録・ルール変更・Excel出力はできません。</p><button type="button" class="refresh-alt">最新の記録を取得</button></div>
+</section>
+<section id="detailView" class="view">
+ <div class="card"><button class="back" type="button" id="backDetail">← 一覧に戻る</button><h2 id="detailTitle"></h2><p id="detailMeta" class="hint"></p>
+ <h3>プレイヤー別の結果</h3><div id="detailScores"></div>
+ <h3>局ごとの記録</h3><div id="detailHands"></div></div>
+</section>
+<p class="footer">閲覧するだけでは元の記録は変更されません。リンクは第三者へ転送しないでください。</p>
 </main>
+<nav id="navigation" aria-label="画面切り替え">
+ <button data-page="home" class="selected" type="button"><span class="glyph">⌂</span>ホーム</button>
+ <button data-page="record" type="button"><span class="glyph">＋</span>記録</button>
+ <button data-page="history" type="button"><span class="glyph">◴</span>履歴</button>
+ <button data-page="stats" type="button"><span class="glyph">▥</span>成績</button>
+ <button data-page="sync" type="button"><span class="glyph">☁</span>同期</button>
+ <button data-page="settings" type="button"><span class="glyph">⚙</span>設定</button>
+</nav>
 <script>
 "use strict";
-(function(){
- const endpoint="https://slwqyxkpruclsxiawvlu.supabase.co";
- const apiKey="sb_publishable_El_tXWOUqeWlDXlHfgrFBA_TP4fwFii";
- const $=id=>document.getElementById(id);
- const fragment=new URLSearchParams(location.hash.slice(1));
- const token=fragment.get("view")||"";
- let records=[];
- const txt=(tag,value,cls)=>{const el=document.createElement(tag);if(value!=null)el.textContent=String(value);if(cls)el.className=cls;return el};
- const score=n=>Number.isFinite(n)?(n>0?"+":"")+Math.round(n*10)/10:"—";
+(()=>{
+ const API="https://slwqyxkpruclsxiawvlu.supabase.co";
+ const KEY="sb_publishable_El_tXWOUqeWlDXlHfgrFBA_TP4fwFii";
+ const $=id=>document.getElementById(id),a=x=>Array.isArray(x)?x:[],num=x=>Number.isFinite(x)?x:null;
+ const colorRanks=["#c4a049","#668fc4","#56a08d","#bd7c86"];
+ const params=new URLSearchParams(location.hash.slice(1)),token=params.get("view")||"";
+ let records=[],roomTitle="",expiration="",activePage="home",returnPage="history";
+ const element=(tag,content,cls)=>{let e=document.createElement(tag);if(content!==undefined&&content!==null)e.textContent=String(content);if(cls)e.className=cls;return e};
+ const number=(v)=>Number.isFinite(v)?v.toLocaleString("ja-JP"):"—";
+ const signed=(v,d=1)=>Number.isFinite(v)?(v>0?"+":"")+v.toFixed(d):"—";
  const state=k=>({completed:"完了",active:"進行中",suspended:"中断中"})[k]||"不明";
- const valid=()=>/^[a-f0-9]{64}$/.test(token);
- const getRanks=record=>Array.isArray(record.final)?record.final:[];
- const nfmt=n=>Number.isFinite(n)?Number(n).toLocaleString("ja-JP"):"—";
- function showMatches(){
-  const q=$("filter").value.trim().toLocaleLowerCase("ja-JP");
-  const selected=records.filter(r=>(String(r.title||"")+" "+(Array.isArray(r.names)?r.names.join(" "):"")).toLocaleLowerCase("ja-JP").includes(q));
-  $("count").textContent="表示："+selected.length+"半荘 ／ 全"+records.length+"半荘";
-  const list=$("matches");list.replaceChildren();
-  if(!selected.length){list.append(txt("p","該当する半荘はありません。","small"));return}
-  for(const r of selected){
-   const names=Array.isArray(r.names)?r.names:[];
-   const hands=Array.isArray(r.hands)?r.hands:[];
-   const details=txt("details",null,"match"),head=document.createElement("summary");
-   const heading=txt("strong",r.title||"半荘"),label=txt("span",state(r.kind)+" ／ "+hands.length+"局");
-   head.append(heading,label);details.append(head);
-   const body=txt("div",null,"match-body");
-   body.append(txt("p",(r.date?String(r.date).slice(0,10)+" ／ ":"")+"参加者："+names.join("・"),"small names"));
-   const table=document.createElement("table"),thead=document.createElement("tr");
-   for(const title of ["プレイヤー","持ち点","順位・収支"])thead.append(txt("th",title));
-   table.append(thead);
-   for(let i=0;i<names.length;i++){
-    const tr=document.createElement("tr");
-    const final=getRanks(r).find(x=>x.player===i);
-    tr.append(txt("td",names[i]),txt("td",nfmt(Array.isArray(r.points)?r.points[i]:null)),txt("td",r.kind==="completed"&&final?final.rank+"位 ／ "+score(final.score)+"pt":"—"));
-    table.append(tr);
-   }
-   body.append(table,txt("h3","局ごとの記録"));
-   if(!hands.length)body.append(txt("p","記録された局はありません。","small"));
-   for(const h of hands){
-    const line=txt("div",null,"hand");line.append(txt("div",String(h?.label||"局")+"： "+String(h?.result||"結果なし")));
-    const deltas=Array.isArray(h?.delta)?h.delta.map((x,i)=>names[i]&&Number.isFinite(x)?names[i]+" "+(x>0?"+":"")+nfmt(x):"").filter(Boolean).join(" ／ "):"";
-    if(deltas)line.append(txt("small",deltas));body.append(line);
-   }
-   details.append(body);list.append(details);
-  }
+ const mOf=r=>r.match||{};
+ const matchKey=r=>String(mOf(r).id||r.key);
+ const matchDate=r=>String(mOf(r).date||"").slice(0,10);
+ const visible=()=>records.filter(r=>mOf(r).status!=="削除済み");
+ const finished=()=>visible().filter(r=>r.kind==="completed");
+ const players=r=>a(mOf(r).names);
+ const title=r=>String(mOf(r).title||"名称未設定");
+ const countHands=r=>a(mOf(r).hands).length;
+ const createButton=(r)=>{
+  const b=element("button",null,"match-item"),left=element("span"),right=element("span",state(r.kind)+" ／ "+countHands(r)+"局","state");
+  left.append(element("strong",title(r)),element("small",matchDate(r)+" ・ "+players(r).join(" / ")));
+  b.append(left,right);b.addEventListener("click",()=>openDetail(r));return b;
+ };
+ function go(page){
+  activePage=page;
+  document.querySelectorAll(".view").forEach(e=>e.classList.toggle("active",e.id===page+"View"));
+  document.querySelectorAll("#navigation button").forEach(e=>e.classList.toggle("selected",e.dataset.page===page||(page==="detail"&&e.dataset.page===returnPage)));
+  window.scrollTo(0,0);
  }
- function showStats(){
-  const data=new Map();
-  for(const r of records){
-   if(r.kind!=="completed"||!Array.isArray(r.final)||!Array.isArray(r.names))continue;
-   for(const f of r.final){
-    if(!Number.isInteger(f.player)||f.player<0||f.player>=r.names.length||!Number.isInteger(f.rank)||f.rank<1||f.rank>4||!Number.isFinite(f.score))continue;
-    const id=Array.isArray(r.playerIds)?r.playerIds[f.player]:null;
-    const key=typeof id==="string"&&id?"id:"+id:"name:"+r.names[f.player];
-    const row=data.get(key)||{name:r.names[f.player],n:0,points:0,sumRank:0,ranks:[0,0,0,0]};
-    row.n++;row.points+=f.score;row.sumRank+=f.rank;row.ranks[f.rank-1]++;data.set(key,row);
+ function openDetail(record){
+  returnPage=activePage==="detail"?returnPage:activePage;
+  const m=mOf(record),names=players(record),final=a(m.final?.byPlayer);
+  $("detailTitle").textContent=title(record);
+  $("detailMeta").textContent=matchDate(record)+" ／ "+state(record.kind)+" ／ "+countHands(record)+"局 ／ "+names.join("・");
+  const table=document.createElement("table"),head=document.createElement("tr");
+  for(const label of ["プレイヤー","持ち点","順位・pt"])head.append(element("th",label));table.append(head);
+  for(let i=0;i<names.length;i++){
+   const tr=document.createElement("tr"),f=final.find(x=>x.player===i);
+   const result=record.kind==="completed"&&f?f.rank+"位／"+signed(f.score)+"pt":"—";
+   tr.append(element("td",names[i]),element("td",number(a(m.points)[i])),element("td",result));table.append(tr);
+  }
+  $("detailScores").replaceChildren(table);
+  const section=$("detailHands");section.replaceChildren();
+  if(!countHands(record))section.append(element("p","記録済みの局はありません。","hint"));
+  a(m.hands).forEach((h,i)=>{
+   const type=h.type??h.input?.type,win=a(h.winners??h.input?.winners),reach=a(h.riichi??h.input?.riichi),ten=a(h.tenpai??h.input?.tenpai),loser=h.loser??h.input?.loser;
+   const label=type==="ron"?(win.length===3?"トリロン":win.length===2?"ダブロン":"ロン"):({tsumo:"ツモ",draw:"流局",intermediate:"途中流局",fourRiichi:"四人立直"})[type]||String(h.result||"記録");
+   const panel=element("div",null,"hand"),heading=element("div",null,"hand-top");
+   heading.append(element("strong",String(h.label||"第"+(i+1)+"局")),element("span",label,"tag"));panel.append(heading);
+   if(h.result&&!["ron","tsumo","draw","intermediate","fourRiichi"].includes(type))panel.append(element("p",h.result,"hint"));
+   let any=false;
+   for(let k=0;k<names.length;k++){
+    let role=[],info=h.hands?.[k]??h.input?.hands?.[k];
+    if(win.includes(k)){
+     if(info&&Number.isFinite(Number(info.han))){
+      const han=Number(info.han),fu=Number(info.fu),yakuman=Number(info.yakuman||0);
+      role.push(yakuman?yakuman+"倍役満":han>=5?han+"翻":han+"翻 "+(Number.isFinite(fu)?fu+"符":""));
+     }else role.push("和了");
+    }else if(type==="ron"&&Number(loser)===k)role.push("放銃");
+    else if(type==="draw"&&ten.includes(k))role.push("聴牌");
+    if(reach.includes(k))role.push("立直");
+    const delta=a(h.delta)[k];
+    if(!role.length&&(!Number.isFinite(delta)||delta===0))continue;
+    any=true;
+    const line=element("div",null,"hand-line"),points=element("span",Number.isFinite(delta)?(delta>0?"+":"")+number(delta):"—");
+    if(Number.isFinite(delta))points.className=delta>0?"positive":delta<0?"negative":"muted";
+    line.append(element("span",names[k]),element("span",role.join("・")||"点数移動"),points);panel.append(line);
+   }
+   if(!any)panel.append(element("p","点数移動なし","hint"));
+   section.append(panel);
+  });
+  go("detail");
+ }
+ function makeSimpleTable(headers,rows){
+  const table=document.createElement("table"),head=document.createElement("tr");
+  headers.forEach(x=>head.append(element("th",x)));table.append(head);
+  rows.forEach(row=>{const tr=document.createElement("tr");row.forEach(x=>tr.append(element("td",x)));table.append(tr)});
+  return table;
+ }
+ function renderHome(){
+  const all=visible(),done=finished(),latest=all[0],ongoing=all.filter(r=>r.kind!=="completed");
+  $("summary").replaceChildren();
+  [["保存半荘",all.length+"件"],["完了",done.length+"件"],["進行・中断",ongoing.length+"件"],["参加者",new Set(all.flatMap(players)).size+"人"]].forEach(([label,val])=>{
+   const stat=element("div",null,"statbox");stat.append(element("small",label),element("strong",val));$("summary").append(stat);
+  });
+  $("latestDate").textContent="最新の保存記録："+(latest?title(latest):"ありません");
+  $("recentMatches").replaceChildren();
+  all.slice(0,6).forEach(r=>$("recentMatches").append(createButton(r)));
+  if(!all.length)$("recentMatches").append(element("p","まだ対局記録がありません。","hint"));
+  const container=$("ongoingMatches");container.replaceChildren();
+  ongoing.forEach(r=>container.append(createButton(r)));
+  if(!ongoing.length)container.append(element("p","進行中・中断中の半荘はありません。","hint"));
+ }
+ function renderHistory(){
+  const q=$("historyQuery").value.trim().toLocaleLowerCase("ja-JP"),status=$("historyStatus").value,date=$("historyDate").value;
+  const chosen=visible().filter(r=>(status==="all"||r.kind===status)&&(!date||matchDate(r)===date)&&(!q||(title(r)+" "+players(r).join(" ")).toLocaleLowerCase("ja-JP").includes(q)));
+  $("historyCount").textContent="表示："+chosen.length+"件 ／ 全"+visible().length+"件";
+  $("historyMatches").replaceChildren();
+  chosen.forEach(r=>$("historyMatches").append(createButton(r)));
+  if(!chosen.length)$("historyMatches").append(element("p","条件に一致する半荘はありません。","hint"));
+ }
+ function statsRows(){
+  const rows=new Map();
+  for(const r of finished()){
+   const m=mOf(r),names=players(r),ids=a(m.playerIds);
+   for(const f of a(m.final?.byPlayer)){
+    if(!Number.isInteger(f.player)||f.player<0||f.player>=names.length||!Number.isInteger(f.rank)||f.rank<1||f.rank>4||!Number.isFinite(f.score))continue;
+    const key=typeof ids[f.player]==="string"&&ids[f.player]?"id:"+ids[f.player]:"name:"+names[f.player];
+    const row=rows.get(key)||{id:key,name:names[f.player],n:0,pt:0,rankSum:0,ranks:[0,0,0,0]};
+    row.n++;row.pt+=f.score;row.rankSum+=f.rank;row.ranks[f.rank-1]++;rows.set(key,row);
    }
   }
-  const rows=[...data.values()].sort((a,b)=>b.points-a.points);
-  const box=$("stats");box.replaceChildren();
-  if(!rows.length){box.append(txt("p","完了した半荘はまだありません。","small"));return}
-  const table=document.createElement("table"),tr=document.createElement("tr");
-  for(const col of ["名前","半荘数","総pt","平均順位"])tr.append(txt("th",col));table.append(tr);
-  for(const r of rows){const line=document.createElement("tr");line.append(txt("td",r.name),txt("td",r.n),txt("td",score(r.points)),txt("td",(r.sumRank/r.n).toFixed(2)));table.append(line)}
-  box.append(table);
+  return [...rows.values()];
  }
- async function load(){
-  $("reload").disabled=true;$("status").className="small";$("status").textContent="クラウドの記録を確認中…";
+ function renderStats(){
+  const all=statsRows(),sel=$("statsPlayer"),current=sel.value;
+  sel.replaceChildren(new Option("全プレイヤー",""),...all.map(r=>new Option(r.name,r.id)));
+  if(all.some(r=>r.id===current))sel.value=current;
+  const selected=all.filter(r=>!sel.value||r.id===sel.value),order=$("statsOrder").value;
+  selected.sort((a,b)=>order==="average"?a.rankSum/a.n-b.rankSum/b.n:order==="matches"?b.n-a.n:b.pt-a.pt);
+  $("statsCount").textContent="対象：完了した"+finished().length+"半荘 ／ "+selected.length+"人";
+  $("statsTable").replaceChildren();
+  $("rankDistribution").replaceChildren();
+  if(!selected.length){$("statsTable").append(element("p","該当する成績がありません。","hint"));return;}
+  $("statsTable").append(makeSimpleTable(["名前","半荘数","総pt","平均順位"],selected.map(r=>[r.name,r.n,signed(r.pt),(r.rankSum/r.n).toFixed(2)])));
+  selected.forEach(r=>{
+   const section=element("div"),label=element("p",r.name+" ／ "+r.n+"半荘","hint"),bar=element("div",null,"rankbar");
+   r.ranks.forEach((n,i)=>{let part=element("span",n/r.n>=.15?(100*n/r.n).toFixed(0)+"%":"");part.style.background=["#c4a049","#668fc4","#56a08d","#bd7c86"][i];part.style.width=(100*n/r.n)+"%";part.title=(i+1)+"位："+n+"半荘";bar.append(part)});
+   section.append(label,bar);$("rankDistribution").append(section);
+  });
+ }
+ async function refresh(){
+  $("refresh").disabled=true;$("status").className="hint";$("status").textContent="クラウドの最新の対局を確認しています…";
   try{
-   if(!valid())throw Error("閲覧リンクが無効です。作成者から新しいリンクを受け取ってください。");
-   const response=await fetch(endpoint+"/rest/v1/rpc/mahjong_v3_view_by_link",{
-    method:"POST",headers:{"apikey":apiKey,"Content-Type":"application/json"},
-    body:JSON.stringify({p_token:token}),cache:"no-store",referrerPolicy:"no-referrer"
+   if(!/^[a-f0-9]{64}$/.test(token))throw Error("閲覧リンクが無効です。作成者から新しいリンクを受け取ってください。");
+   const response=await fetch(API+"/rest/v1/rpc/mahjong_v3_view_by_link",{
+    method:"POST",headers:{"apikey":KEY,"Content-Type":"application/json"},body:JSON.stringify({p_token:token}),cache:"no-store",referrerPolicy:"no-referrer"
    });
-   if(!response.ok)throw Error("有効期限切れ・無効化済み、またはアクセスできないリンクです。作成者へ確認してください。");
+   if(!response.ok)throw Error("期限切れ・無効化済み、または閲覧できないリンクです。作成者に確認してください。");
    const data=await response.json();
-   if(!data||!Array.isArray(data.matches))throw Error("クラウドからのデータが不正です。");
-   records=data.matches;
-   $("roomTitle").textContent=data.room||"麻雀ルーム";
-   $("expiration").textContent="閲覧期限："+new Date(data.expires_at).toLocaleString("ja-JP");
+   if(!data||!Array.isArray(data.matches)||data.matches.some(r=>!r||!r.match||!Array.isArray(r.match.names)))throw Error("クラウドの記録形式を確認できません。");
+   records=data.matches;roomTitle=String(data.room||"共有ルーム");expiration=new Date(data.expires_at).toLocaleString("ja-JP");
+   $("siteTitle").textContent=roomTitle;
    $("status").textContent="クラウドの最新の記録を取得しました。";
-   $("content").classList.remove("hidden");
-   showMatches();showStats();
+   $("expiry").textContent="閲覧期限："+expiration;
+   $("syncInfo").replaceChildren(element("p","ルーム："+roomTitle),element("p","クラウド上の記録："+visible().length+"件"),element("p","閲覧期限："+expiration));
+   renderHome();renderHistory();renderStats();
+   if(activePage==="detail")go(returnPage);
   }catch(e){
-   $("roomTitle").textContent="ルームを表示できません";
    $("status").className="error";$("status").textContent=e.message||String(e);
-   $("content").classList.add("hidden");
-  }finally{$("reload").disabled=false}
+   records=[];renderHome();renderHistory();renderStats();if(activePage==="detail")go("home");
+  }finally{$("refresh").disabled=false;}
  }
- $("filter").addEventListener("input",showMatches);
- $("reload").addEventListener("click",load);
- load();
+ document.querySelectorAll("#navigation button").forEach(btn=>btn.addEventListener("click",()=>go(btn.dataset.page)));
+ $("backDetail").addEventListener("click",()=>go(returnPage));
+ $("historyQuery").addEventListener("input",renderHistory);
+ $("historyStatus").addEventListener("change",renderHistory);
+ $("historyDate").addEventListener("change",renderHistory);
+ $("clearHistory").addEventListener("click",()=>{$("historyQuery").value="";$("historyStatus").value="all";$("historyDate").value="";renderHistory()});
+ $("statsPlayer").addEventListener("change",renderStats);
+ $("statsOrder").addEventListener("change",renderStats);
+ $("refresh").addEventListener("click",refresh);
+ document.querySelectorAll(".refresh-alt").forEach(b=>b.addEventListener("click",refresh));
+ refresh();
 })();
 </script>
 </body>

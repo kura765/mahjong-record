@@ -271,9 +271,44 @@ button{border-radius:12px;font-weight:700}
    section.append(label,bar);$("rankDistribution").append(section);
   });
  }
+
+ const DEMO_MODE=location.hash==="#demo";
+ function demoData(){
+  const names=["Aさん","Bさん","Cさん","Dさん"],playerIds=["pa","pb","pc","pd"];
+  const hand=(label,type,delta,winners=[],loser=null,riichi=[],tenpai=[])=>({
+   label,type,delta,winners,loser,riichi,tenpai,
+   hands:Object.fromEntries(winners.map(i=>[i,{han:3,fu:40,yakuman:0}]))
+  });
+  const completed=(id,title,date,points,ranks,scores,hands)=>({
+   key:"completed:"+id,kind:"completed",match:{id,title,date,names,playerIds,points,hands,status:"完了",final:{byPlayer:ranks.map((rank,i)=>({player:i,rank,score:scores[i]}))}}
+  });
+  return [
+   {key:"active:sample03",kind:"active",match:{id:"sample03",title:"20261207_03",date:"2026-12-07",names,playerIds,points:[27000,23000,25000,25000],status:"進行中",hands:[hand("東1局","ron",[2000,-2000,0,0],[0],1,[0])] }},
+   completed("sample02","20261207_02","2026-12-07",[34300,28500,21200,16000],[1,2,3,4],[44.3,8.5,-13.8,-39.0],[
+    hand("東1局","ron",[3900,-3900,0,0],[0],1,[0]),
+    hand("東2局","tsumo",[-1300,5200,-2600,-1300],[1],null,[1]),
+    hand("南1局","draw",[1500,-1500,1500,-1500],[],null,[0,2],[0,2])
+   ]),
+   completed("sample01","20261207_01","2026-12-07",[23200,31000,27000,18800],[3,1,2,4],[-16.8,41.0,2.0,-26.2],[
+    hand("東1局","ron",[-5200,5200,0,0],[1],0,[1]),
+    hand("東2局","tsumo",[-2000,-2000,6000,-2000],[2],null,[2]),
+    hand("南1局","draw",[-1500,1500,-1500,1500],[],null,[1,3],[1,3])
+   ])
+  ];
+ }
  async function refresh(){
   $("refresh").disabled=true;$("status").className="hint";$("status").textContent="クラウドの最新の対局を確認しています…";
   try{
+   if(DEMO_MODE){
+    records=demoData();roomTitle="v3.0 閲覧専用デモ";expiration="デモ表示のため有効期限なし";
+    $("siteTitle").textContent=roomTitle;
+    $("status").textContent="架空の半荘によるデザインプレビューです。実際のクラウド記録ではありません。";
+    $("expiry").textContent="デモ表示（架空データ）";
+    $("syncInfo").replaceChildren(element("p","ルーム："+roomTitle),element("p","サンプルの記録："+records.length+"件"));
+    renderHome();renderHistory();renderStats();
+    if(activePage==="detail")go(returnPage);
+    return;
+   }
    if(!/^[a-f0-9]{64}$/.test(token))throw Error("閲覧リンクが無効です。作成者から新しいリンクを受け取ってください。");
    const response=await fetch(API+"/rest/v1/rpc/mahjong_v3_view_by_link",{
     method:"POST",headers:{"apikey":KEY,"Content-Type":"application/json"},body:JSON.stringify({p_token:token}),cache:"no-store",referrerPolicy:"no-referrer"

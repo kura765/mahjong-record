@@ -5,7 +5,8 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#f6f7f9">
-<title>麻雀対局記録サイト v3.0｜閲覧専用</title>
+<meta name="mahjong-viewer-preview" content="matching-v3-layout-1"><title>麻雀対局記録サイト v3.0｜閲覧専用UIプレビュー</title>
+<link rel="stylesheet" href="./shared-v3.css">
 <style>
 :root{--bg:#f5f6f8;--fg:#192331;--muted:#687386;--border:#dce3ec;--accent:#2563eb;--soft:#eaf1ff;--positive:#14794c;--negative:#b42318}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:14px system-ui,-apple-system,"Noto Sans JP",sans-serif}button,input,select{font:inherit}
@@ -41,50 +42,107 @@ th:first-child,td:first-child{text-align:left;width:32%}th{color:#64748b}
 .error{background:#fff2f0;border:1px solid #ffc9c2;padding:12px;border-radius:11px;color:#b42318;line-height:1.65}
 .footer{text-align:center;color:var(--muted);font-size:11px;margin:26px 0}
 @media(max-width:390px){main{padding:12px 10px 104px}.card{padding:12px}.heading h1{font-size:21px}th,td{font-size:10px;padding:8px 1px}}
+
+
+/* Preview: current v3.0 visual system adapted to read-only viewing */
+:root{--bg:#f5f6f8;--fg:#18212f;--muted:#6b7280;--border:#e5e7eb;--accent:#2563eb;--soft:#eaf1ff;--positive:#16834a;--negative:#c24141;--shadow:0 5px 20px rgba(25,35,55,.06)}
+body{font-size:15px;background:var(--bg)}
+main{max-width:1080px;margin:0 auto;padding:8px 14px 108px}
+.heading{padding:20px 4px 12px;margin:0;align-items:center}
+.brand{font-size:20px;font-weight:800;letter-spacing:.02em}
+.version-mark{font-size:11px;font-weight:500;color:var(--muted)}
+.subtitle{margin-top:3px;font-size:12px;color:var(--muted)}
+.view-only-status{font-size:11px;color:#16834a;background:#e8f6ed;border-radius:99px;padding:6px 9px;white-space:nowrap}
+.h1{font-size:23px;font-weight:800;margin:10px 4px 5px}
+.lead{color:var(--muted);font-size:13px;margin:0 4px 18px}
+.card{background:#fff;border:1px solid var(--border);border-radius:17px;padding:16px;margin:0 0 13px;box-shadow:var(--shadow)}
+.card h2{font-size:16px;font-weight:750;margin:0 0 13px}
+.card h3{font-size:14px}
+.home-current{font-size:19px;font-weight:800;margin-top:3px;overflow-wrap:anywhere}
+.row{display:flex;gap:10px;align-items:center}.between{justify-content:space-between}
+.divider{height:1px;background:var(--border);margin:14px 0}
+.mini-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
+.statbox{background:#f7f8fa;border-radius:12px;padding:12px}
+.statbox strong{font-size:20px}.statbox small{font-size:11px;color:var(--muted)}
+input,select{font-size:16px;min-height:46px;border:1px solid #d9dee7;border-radius:11px;color:var(--fg)}
+input:focus,select:focus{outline:2px solid #c9d9ff;border-color:var(--accent)}
+button{border-radius:12px;font-weight:700}
+.btn{border:0;border-radius:12px;padding:11px 14px;font-weight:700;background:var(--accent);color:white;min-height:43px}
+.btn.secondary{background:var(--soft);color:var(--accent)}
+.status-row{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.status-row .hint{flex:1;margin:0;min-width:0}
+.tag{background:var(--soft);color:#1d4ed8;font-weight:700}
+#navigation.nav{position:fixed;bottom:0;left:0;right:0;background:rgba(255,255,255,.96);backdrop-filter:blur(12px);border-top:1px solid var(--border);display:flex;justify-content:center;z-index:10;padding:7px max(8px,env(safe-area-inset-right)) calc(7px + env(safe-area-inset-bottom));box-shadow:none}
+#navigation .navin{display:flex;max-width:600px;width:100%;justify-content:space-around}
+#navigation button{border:0;background:transparent;color:#7b8492;font-size:10px;padding:6px 12px;display:flex;flex-direction:column;align-items:center;gap:3px;border-radius:10px;min-width:0;font-weight:500}
+#navigation button b{font-size:19px;font-weight:500}
+#navigation .nav-icon{width:21px;height:21px;display:block;flex-shrink:0}
+#navigation button.selected{color:var(--accent);background:var(--soft)}
+#navigation button:active,.btn:active{transform:scale(.98)}
+.match-item{border:1px solid var(--border);border-radius:13px;min-height:72px;padding:13px 12px;margin:9px 0;background:#fff}
+.match-item strong{font-weight:750}
+.match-item .state{font-size:12px}
+.hand{border:0;border-bottom:1px solid var(--border);border-radius:0;padding:10px 0;margin:0}
+.hand:last-child{border-bottom:0}
+.hand-top{margin-bottom:6px}.hand-line{padding:4px 0;font-size:13px;line-height:1.4}
+.back{margin-bottom:12px}
+.chips span{background:#eef2f7;color:#475569}
+#detailScores{margin-bottom:12px}
+.footer{font-size:11px}
+@media(max-width:390px){main{padding:8px 10px 108px}.heading{padding:18px 4px 12px}.brand{font-size:17px}.version-mark{font-size:10px}.card{padding:13px}#navigation button{padding:6px 7px}.mini-grid{gap:7px}.statbox{padding:10px}.statbox strong{font-size:18px}}
+
+
+/* Unified v3 history and hand display surface */
+#historyMatches .history-entry{margin:9px 0;border-radius:13px}
+#historyMatches .history-entry-summary{min-height:72px;text-align:left}
+#historyMatches .history-entry-body{padding:12px}
+#detailHands .hand-compact-entry{padding:10px 0}
+#detailHands .hand-compact-row{grid-template-columns:minmax(0,1fr) minmax(0,1.2fr) minmax(70px,auto)}
 </style>
 </head>
 <body>
 <main>
-<div class="heading"><div><h1 id="siteTitle">麻雀対局記録サイト</h1><p class="subtitle">v3.0・ログイン不要の共有閲覧</p></div><span class="tag">閲覧専用</span></div>
-<div id="statusCard" class="card"><p id="status" class="hint" role="status" aria-live="polite">ルームの記録を確認しています。</p><button id="refresh" type="button" disabled>最新の記録を取得</button></div>
+<header class="heading"><div><div class="brand">麻雀対局記録サイト <span class="version-mark">v3.0 正式版</span></div><p class="subtitle" id="siteTitle">共有ルームの閲覧</p></div><span class="view-only-status">● 閲覧専用</span></header>
+<div id="statusCard" class="card"><div class="status-row"><p id="status" class="hint" role="status" aria-live="polite">ルームの記録を確認しています。</p><button id="refresh" class="btn secondary" type="button" disabled>最新の記録を取得</button></div></div>
 <section id="homeView" class="view active">
- <div class="card"><h2>ホーム</h2><div class="mini-grid" id="summary"></div><p class="hint" id="latestDate"></p></div>
+ <div class="h1">ホーム</div><p class="lead">共有ルームの対局記録を閲覧できます。</p><div class="card"><div class="row between"><div><div class="small muted">現在の対局</div><div id="currentMatch" class="home-current">対局はありません</div></div><span class="tag" id="homeTag">待機中</span></div><div class="divider"></div><h2>共有ルームの記録</h2><div class="mini-grid" id="summary"></div><p class="hint" id="latestDate"></p></div>
  <div class="card"><h2>最近の対局</h2><div id="recentMatches"></div></div>
 </section>
 <section id="recordView" class="view">
- <div class="card"><h2>記録中・中断中の対局</h2><p class="hint">入力・編集はできません。現在クラウドに保存されている記録を閲覧できます。</p><div id="ongoingMatches"></div></div>
+ <div class="h1">記録</div><p class="lead">現在の対局を閲覧できます。</p><div class="card"><h2>記録中・中断中の対局</h2><p class="hint">入力・編集はできません。現在クラウドに保存されている記録を閲覧できます。</p><div id="ongoingMatches"></div></div>
 </section>
 <section id="historyView" class="view">
- <div class="card"><h2>対局履歴</h2><input id="historyQuery" type="search" placeholder="半荘名・プレイヤー名で検索" aria-label="履歴検索">
+ <div class="h1">対局履歴</div><p class="lead">保存した対局を確認できます。</p><div class="card"><h2>検索・絞り込み</h2><input id="historyQuery" type="search" placeholder="半荘名・プレイヤー名で検索" aria-label="履歴検索">
  <div class="controlrow"><select id="historyStatus" aria-label="対局状態"><option value="all">状態：すべて</option><option value="completed">完了</option><option value="active">進行中</option><option value="suspended">中断中</option></select><input id="historyDate" type="date" aria-label="対局日"></div>
  <button id="clearHistory" type="button">検索条件をクリア</button><p id="historyCount" class="hint"></p><div id="historyMatches"></div></div>
 </section>
 <section id="statsView" class="view">
- <div class="card"><h2>成績</h2><p class="hint">完了済み半荘の記録を対象とします。集計項目は閲覧用です。</p><div class="controlrow"><select id="statsPlayer" aria-label="プレイヤー"><option value="">全プレイヤー</option></select><select id="statsOrder" aria-label="並び順"><option value="score">総ポイント順</option><option value="average">平均順位順</option><option value="matches">半荘数順</option></select></div>
+ <div class="h1">成績</div><p class="lead">保存した半荘の結果を閲覧できます。</p><div class="card"><h2>集計条件</h2><p class="hint">完了済み半荘の記録を対象とします。集計項目は閲覧用です。</p><div class="controlrow"><select id="statsPlayer" aria-label="プレイヤー"><option value="">全プレイヤー</option></select><select id="statsOrder" aria-label="並び順"><option value="score">総ポイント順</option><option value="average">平均順位順</option><option value="matches">半荘数順</option></select></div>
  <p id="statsCount" class="hint"></p><div id="statsTable"></div></div>
  <div class="card"><h2>順位分布</h2><div id="rankDistribution"></div><div class="chart-legend"><span>🟨 1位</span><span>🟦 2位</span><span>🟩 3位</span><span>🟥 4位</span></div></div>
 </section>
 <section id="syncView" class="view">
- <div class="card"><h2>共有ルームの状態</h2><p class="hint">このページは閲覧専用です。編集用端末とのデータ同期、競合解決、バックアップの復元はできません。</p><div id="syncInfo"></div><button type="button" class="refresh-alt">最新の記録を取得</button></div>
+ <div class="h1">同期</div><p class="lead">共有ルームの保存状況を表示します。</p><div class="card"><h2>共有ルームの状態</h2><p class="hint">このページは閲覧専用です。編集用端末とのデータ同期、競合解決、バックアップの復元はできません。</p><div id="syncInfo"></div><button type="button" class="refresh-alt">最新の記録を取得</button></div>
 </section>
 <section id="settingsView" class="view">
- <div class="card"><h2>閲覧設定</h2><p class="hint">このリンクはルーム作成者が発行した閲覧専用リンクです。閲覧期限内でも、作成者が無効化するとアクセスできなくなります。</p><p id="expiry" class="hint"></p><p class="hint">記録の編集・対局の作成・プレイヤー登録・ルール変更・Excel出力はできません。</p><button type="button" class="refresh-alt">最新の記録を取得</button></div>
+ <div class="h1">設定</div><p class="lead">閲覧専用リンクの情報</p><div class="card"><h2>閲覧設定</h2><p class="hint">このリンクはルーム作成者が発行した閲覧専用リンクです。閲覧期限内でも、作成者が無効化するとアクセスできなくなります。</p><p id="expiry" class="hint"></p><p class="hint">記録の編集・対局の作成・プレイヤー登録・ルール変更・Excel出力はできません。</p><button type="button" class="refresh-alt">最新の記録を取得</button></div>
 </section>
 <section id="detailView" class="view">
- <div class="card"><button class="back" type="button" id="backDetail">← 一覧に戻る</button><h2 id="detailTitle"></h2><p id="detailMeta" class="hint"></p>
+ <div class="h1">半荘の詳細</div><div class="card"><button class="back btn secondary" type="button" id="backDetail">← 一覧に戻る</button><h2 id="detailTitle"></h2><p id="detailMeta" class="hint"></p>
  <h3>プレイヤー別の結果</h3><div id="detailScores"></div>
  <h3>局ごとの記録</h3><div id="detailHands"></div></div>
 </section>
 <p class="footer">閲覧するだけでは元の記録は変更されません。リンクは第三者へ転送しないでください。</p>
 </main>
-<nav id="navigation" aria-label="画面切り替え">
- <button data-page="home" class="selected" type="button"><span class="glyph">⌂</span>ホーム</button>
- <button data-page="record" type="button"><span class="glyph">＋</span>記録</button>
- <button data-page="history" type="button"><span class="glyph">◴</span>履歴</button>
- <button data-page="stats" type="button"><span class="glyph">▥</span>成績</button>
- <button data-page="sync" type="button"><span class="glyph">☁</span>同期</button>
- <button data-page="settings" type="button"><span class="glyph">⚙</span>設定</button>
-</nav>
+<nav class="nav" id="navigation" aria-label="画面切り替え"><div class="navin">
+<button type="button" data-page="home" class="selected"><b>⌂</b>ホーム</button>
+<button type="button" data-page="record"><b>＋</b>記録</button>
+<button type="button" data-page="history"><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 2.64-6.36L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l3 2"/></svg>履歴</button>
+<button type="button" data-page="stats"><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V12h4v8"/><path d="M10 20V4h4v16"/><path d="M16 20v-9h4v9"/><path d="M3 20h18"/></svg>成績</button>
+<button type="button" data-page="sync"><b>☁</b>同期</button>
+<button type="button" data-page="settings"><b>⚙</b>設定</button>
+</div></nav>
+<script src="./shared-v3-ui.js"></script>
 <script>
 "use strict";
 (()=>{
@@ -132,33 +190,11 @@ th:first-child,td:first-child{text-align:left;width:32%}th{color:#64748b}
   $("detailScores").replaceChildren(table);
   const section=$("detailHands");section.replaceChildren();
   if(!countHands(record))section.append(element("p","記録済みの局はありません。","hint"));
-  a(m.hands).forEach((h,i)=>{
-   const type=h.type??h.input?.type,win=a(h.winners??h.input?.winners),reach=a(h.riichi??h.input?.riichi),ten=a(h.tenpai??h.input?.tenpai),loser=h.loser??h.input?.loser;
-   const label=type==="ron"?(win.length===3?"トリロン":win.length===2?"ダブロン":"ロン"):({tsumo:"ツモ",draw:"流局",intermediate:"途中流局",fourRiichi:"四人立直"})[type]||String(h.result||"記録");
-   const panel=element("div",null,"hand"),heading=element("div",null,"hand-top");
-   heading.append(element("strong",String(h.label||"第"+(i+1)+"局")),element("span",label,"tag"));panel.append(heading);
-   if(h.result&&!["ron","tsumo","draw","intermediate","fourRiichi"].includes(type))panel.append(element("p",h.result,"hint"));
-   let any=false;
-   for(let k=0;k<names.length;k++){
-    let role=[],info=h.hands?.[k]??h.input?.hands?.[k];
-    if(win.includes(k)){
-     if(info&&Number.isFinite(Number(info.han))){
-      const han=Number(info.han),fu=Number(info.fu),yakuman=Number(info.yakuman||0);
-      role.push(yakuman?yakuman+"倍役満":han>=5?han+"翻":han+"翻 "+(Number.isFinite(fu)?fu+"符":""));
-     }else role.push("和了");
-    }else if(type==="ron"&&Number(loser)===k)role.push("放銃");
-    else if(type==="draw"&&ten.includes(k))role.push("聴牌");
-    if(reach.includes(k))role.push("立直");
-    const delta=a(h.delta)[k];
-    if(!role.length&&(!Number.isFinite(delta)||delta===0))continue;
-    any=true;
-    const line=element("div",null,"hand-line"),points=element("span",Number.isFinite(delta)?(delta>0?"+":"")+number(delta):"—");
-    if(Number.isFinite(delta))points.className=delta>0?"positive":delta<0?"negative":"muted";
-    line.append(element("span",names[k]),element("span",role.join("・")||"点数移動"),points);panel.append(line);
-   }
-   if(!any)panel.append(element("p","点数移動なし","hint"));
-   section.append(panel);
-  });
+  if(window.MahjongV3SharedUI){
+   section.innerHTML=a(m.hands).map((h,i)=>window.MahjongV3SharedUI.renderHandLogEntry(m,h,i)).join("");
+  }else{
+   section.append(element("p","局の詳細表示を読み込めませんでした。ページを再読み込みしてください。","hint"));
+  }
   go("detail");
  }
  function makeSimpleTable(headers,rows){
@@ -169,6 +205,9 @@ th:first-child,td:first-child{text-align:left;width:32%}th{color:#64748b}
  }
  function renderHome(){
   const all=visible(),done=finished(),latest=all[0],ongoing=all.filter(r=>r.kind!=="completed");
+  const current=ongoing.find(r=>r.kind==="active")||ongoing[0];
+  $("currentMatch").textContent=current?title(current)+" ・ "+players(current).join("・"):"対局はありません";
+  $("homeTag").textContent=current?state(current.kind):"待機中";
   $("summary").replaceChildren();
   [["保存半荘",all.length+"件"],["完了",done.length+"件"],["進行・中断",ongoing.length+"件"],["参加者",new Set(all.flatMap(players)).size+"人"]].forEach(([label,val])=>{
    const stat=element("div",null,"statbox");stat.append(element("small",label),element("strong",val));$("summary").append(stat);
@@ -181,12 +220,33 @@ th:first-child,td:first-child{text-align:left;width:32%}th{color:#64748b}
   ongoing.forEach(r=>container.append(createButton(r)));
   if(!ongoing.length)container.append(element("p","進行中・中断中の半荘はありません。","hint"));
  }
+ function makeHistoryCard(r){
+  const m=mOf(r),details=document.createElement("details");details.className="history-entry";
+  const summary=document.createElement("summary");summary.className="history-entry-summary";
+  const overview=document.createElement("span");overview.className="history-entry-overview";
+  const top=document.createElement("span");top.className="history-entry-top";
+  top.append(element("strong",title(r),"logtitle"),element("span",state(r.kind),"tag"));
+  overview.append(top,element("span",matchDate(r)+" ・ "+countHands(r)+"局","small muted history-entry-meta"));
+  const names=element("span",players(r).join(" / "),"small muted history-entry-names");overview.append(names);
+  summary.append(overview,element("span",null,"settings-chevron"));details.append(summary);
+  const body=element("div",null,"history-entry-body");
+  const final=a(m.final?.byPlayer),namesArr=players(r);
+  const rows=namesArr.map((name,i)=>{
+   const f=final.find(x=>x.player===i);
+   return [name,number(a(m.points)[i]),r.kind==="completed"&&f?f.rank+"位／"+signed(f.score)+"pt":"—"];
+  });
+  body.append(element("h3","プレイヤー別の結果"),makeSimpleTable(["プレイヤー","持ち点","順位・pt"],rows));
+  const open=element("button","局の詳細を見る","btn secondary");
+  open.type="button";open.style.cssText="width:100%;margin:12px 0;";
+  open.addEventListener("click",()=>openDetail(r));body.append(open);
+  details.append(body);return details;
+ }
  function renderHistory(){
   const q=$("historyQuery").value.trim().toLocaleLowerCase("ja-JP"),status=$("historyStatus").value,date=$("historyDate").value;
   const chosen=visible().filter(r=>(status==="all"||r.kind===status)&&(!date||matchDate(r)===date)&&(!q||(title(r)+" "+players(r).join(" ")).toLocaleLowerCase("ja-JP").includes(q)));
   $("historyCount").textContent="表示："+chosen.length+"件 ／ 全"+visible().length+"件";
   $("historyMatches").replaceChildren();
-  chosen.forEach(r=>$("historyMatches").append(createButton(r)));
+  chosen.forEach(r=>$("historyMatches").append(makeHistoryCard(r)));
   if(!chosen.length)$("historyMatches").append(element("p","条件に一致する半荘はありません。","hint"));
  }
  function statsRows(){
@@ -219,6 +279,7 @@ th:first-child,td:first-child{text-align:left;width:32%}th{color:#64748b}
    section.append(label,bar);$("rankDistribution").append(section);
   });
  }
+
  async function refresh(){
   $("refresh").disabled=true;$("status").className="hint";$("status").textContent="クラウドの最新の対局を確認しています…";
   try{

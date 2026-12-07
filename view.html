@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#f5f6f8">
+<title>麻雀ルーム・閲覧専用</title>
+<style>
+:root{--line:#dce4ee;--text:#172334;--muted:#657286;--blue:#2563eb}
+*{box-sizing:border-box}body{margin:0;background:#f5f6f8;color:var(--text);font-family:system-ui,-apple-system,"Noto Sans JP",sans-serif;font-size:14px}
+main{max-width:760px;margin:0 auto;padding:20px 14px 70px}
+h1{font-size:23px;margin:0 0 8px}h2{font-size:18px;margin:0 0 12px}h3{font-size:15px;margin:0}
+.card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:17px;margin:14px 0;box-shadow:0 4px 18px #14203606}
+.small{color:var(--muted);font-size:12px;line-height:1.7}
+.badge{background:#eaf1ff;color:#1d4ed8;padding:5px 9px;border-radius:20px;font-size:11px;font-weight:700}
+button{font:inherit;border:0;border-radius:10px;padding:11px 14px;background:#eaf1ff;color:#1d4ed8;font-weight:700;cursor:pointer}
+button:disabled{opacity:.5}input{width:100%;border:1px solid #cbd5e1;border-radius:10px;padding:12px;font:inherit}
+.bar{display:flex;justify-content:space-between;gap:10px;align-items:start}.bar>*{min-width:0}
+.hidden{display:none!important}.muted{color:var(--muted)}.error{color:#b42318;background:#fff4f2;padding:12px;border-radius:10px}
+.match{border:1px solid #e2e8f0;border-radius:12px;margin:10px 0;background:#fff;overflow:hidden}
+.match summary{padding:13px;cursor:pointer;display:flex;justify-content:space-between;gap:10px;align-items:center}
+.match summary span{color:var(--muted);font-size:12px}.match-body{padding:0 12px 12px}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;table-layout:fixed}
+th,td{border-bottom:1px solid #edf0f3;padding:8px 3px;font-size:12px;text-align:right;overflow-wrap:anywhere}
+th:first-child,td:first-child{text-align:left;width:34%}
+th{color:#64748b;font-weight:700}.names{line-height:1.7}
+.hand{border-bottom:1px solid #e8edf4;padding:9px 0;font-size:12px;line-height:1.6}
+.hand:last-child{border:0}.hand small{display:block;color:var(--muted)}
+.stats-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.stat{background:#f6f8fb;padding:10px;border-radius:10px;font-size:12px}.stat strong{display:block;font-size:17px;margin:5px 0}
+.note{line-height:1.8}.footer{text-align:center;font-size:12px;color:var(--muted);margin-top:22px}
+@media(max-width:390px){main{padding-left:10px;padding-right:10px}.card{padding:12px}.match summary{padding:12px 9px}th,td{font-size:11px}}
+</style>
+</head>
+<body>
+<main>
+<div class="bar"><div><h1>麻雀ルーム</h1><p class="small" style="margin:0">ログイン不要の閲覧専用ページ</p></div><span class="badge">閲覧専用</span></div>
+<section class="card">
+ <div class="bar"><div><h2 id="roomTitle">ルームを確認しています…</h2><p class="small" id="expiration"></p></div><button id="reload" type="button" disabled>最新の記録を取得</button></div>
+ <p class="small" id="status" role="status" aria-live="polite">リンクを確認しています。</p>
+</section>
+<section id="content" class="hidden">
+<div class="card"><h2>半荘履歴</h2><input id="filter" type="search" placeholder="半荘名・プレイヤー名で検索"><p id="count" class="small"></p><div id="matches"></div></div>
+<div class="card"><h2>プレイヤー別成績</h2><p class="small">終了した半荘のみを集計しています。ポイントと平均順位は記録された結果に基づきます。</p><div id="stats"></div></div>
+</section>
+<p class="footer">リンクを持つ人は、有効期限内であればログインせずに記録を閲覧できます。閲覧・更新操作によって元データは変更されません。</p>
+</main>
+<script>
+"use strict";
+(function(){
+ const endpoint="https://slwqyxkpruclsxiawvlu.supabase.co";
+ const apiKey="sb_publishable_El_tXWOUqeWlDXlHfgrFBA_TP4fwFii";
+ const $=id=>document.getElementById(id);
+ const fragment=new URLSearchParams(location.hash.slice(1));
+ const token=fragment.get("view")||"";
+ let records=[];
+ const txt=(tag,value,cls)=>{const el=document.createElement(tag);if(value!=null)el.textContent=String(value);if(cls)el.className=cls;return el};
+ const score=n=>Number.isFinite(n)?(n>0?"+":"")+Math.round(n*10)/10:"—";
+ const state=k=>({completed:"完了",active:"進行中",suspended:"中断中"})[k]||"不明";
+ const valid=()=>/^[a-f0-9]{64}$/.test(token);
+ const getRanks=record=>Array.isArray(record.final)?record.final:[];
+ const nfmt=n=>Number.isFinite(n)?Number(n).toLocaleString("ja-JP"):"—";
+ function showMatches(){
+  const q=$("filter").value.trim().toLocaleLowerCase("ja-JP");
+  const selected=records.filter(r=>(String(r.title||"")+" "+(Array.isArray(r.names)?r.names.join(" "):"")).toLocaleLowerCase("ja-JP").includes(q));
+  $("count").textContent="表示："+selected.length+"半荘 ／ 全"+records.length+"半荘";
+  const list=$("matches");list.replaceChildren();
+  if(!selected.length){list.append(txt("p","該当する半荘はありません。","small"));return}
+  for(const r of selected){
+   const names=Array.isArray(r.names)?r.names:[];
+   const hands=Array.isArray(r.hands)?r.hands:[];
+   const details=txt("details",null,"match"),head=document.createElement("summary");
+   const heading=txt("strong",r.title||"半荘"),label=txt("span",state(r.kind)+" ／ "+hands.length+"局");
+   head.append(heading,label);details.append(head);
+   const body=txt("div",null,"match-body");
+   body.append(txt("p",(r.date?String(r.date).slice(0,10)+" ／ ":"")+"参加者："+names.join("・"),"small names"));
+   const table=document.createElement("table"),thead=document.createElement("tr");
+   for(const title of ["プレイヤー","持ち点","順位・収支"])thead.append(txt("th",title));
+   table.append(thead);
+   for(let i=0;i<names.length;i++){
+    const tr=document.createElement("tr");
+    const final=getRanks(r).find(x=>x.player===i);
+    tr.append(txt("td",names[i]),txt("td",nfmt(Array.isArray(r.points)?r.points[i]:null)),txt("td",r.kind==="completed"&&final?final.rank+"位 ／ "+score(final.score)+"pt":"—"));
+    table.append(tr);
+   }
+   body.append(table,txt("h3","局ごとの記録"));
+   if(!hands.length)body.append(txt("p","記録された局はありません。","small"));
+   for(const h of hands){
+    const line=txt("div",null,"hand");line.append(txt("div",String(h?.label||"局")+"： "+String(h?.result||"結果なし")));
+    const deltas=Array.isArray(h?.delta)?h.delta.map((x,i)=>names[i]&&Number.isFinite(x)?names[i]+" "+(x>0?"+":"")+nfmt(x):"").filter(Boolean).join(" ／ "):"";
+    if(deltas)line.append(txt("small",deltas));body.append(line);
+   }
+   details.append(body);list.append(details);
+  }
+ }
+ function showStats(){
+  const data=new Map();
+  for(const r of records){
+   if(r.kind!=="completed"||!Array.isArray(r.final)||!Array.isArray(r.names))continue;
+   for(const f of r.final){
+    if(!Number.isInteger(f.player)||f.player<0||f.player>=r.names.length||!Number.isInteger(f.rank)||f.rank<1||f.rank>4||!Number.isFinite(f.score))continue;
+    const id=Array.isArray(r.playerIds)?r.playerIds[f.player]:null;
+    const key=typeof id==="string"&&id?"id:"+id:"name:"+r.names[f.player];
+    const row=data.get(key)||{name:r.names[f.player],n:0,points:0,sumRank:0,ranks:[0,0,0,0]};
+    row.n++;row.points+=f.score;row.sumRank+=f.rank;row.ranks[f.rank-1]++;data.set(key,row);
+   }
+  }
+  const rows=[...data.values()].sort((a,b)=>b.points-a.points);
+  const box=$("stats");box.replaceChildren();
+  if(!rows.length){box.append(txt("p","完了した半荘はまだありません。","small"));return}
+  const table=document.createElement("table"),tr=document.createElement("tr");
+  for(const col of ["名前","半荘数","総pt","平均順位"])tr.append(txt("th",col));table.append(tr);
+  for(const r of rows){const line=document.createElement("tr");line.append(txt("td",r.name),txt("td",r.n),txt("td",score(r.points)),txt("td",(r.sumRank/r.n).toFixed(2)));table.append(line)}
+  box.append(table);
+ }
+ async function load(){
+  $("reload").disabled=true;$("status").className="small";$("status").textContent="クラウドの記録を確認中…";
+  try{
+   if(!valid())throw Error("閲覧リンクが無効です。作成者から新しいリンクを受け取ってください。");
+   const response=await fetch(endpoint+"/rest/v1/rpc/mahjong_v3_view_by_link",{
+    method:"POST",headers:{"apikey":apiKey,"Content-Type":"application/json"},
+    body:JSON.stringify({p_token:token}),cache:"no-store",referrerPolicy:"no-referrer"
+   });
+   if(!response.ok)throw Error("有効期限切れ・無効化済み、またはアクセスできないリンクです。作成者へ確認してください。");
+   const data=await response.json();
+   if(!data||!Array.isArray(data.matches))throw Error("クラウドからのデータが不正です。");
+   records=data.matches;
+   $("roomTitle").textContent=data.room||"麻雀ルーム";
+   $("expiration").textContent="閲覧期限："+new Date(data.expires_at).toLocaleString("ja-JP");
+   $("status").textContent="クラウドの最新の記録を取得しました。";
+   $("content").classList.remove("hidden");
+   showMatches();showStats();
+  }catch(e){
+   $("roomTitle").textContent="ルームを表示できません";
+   $("status").className="error";$("status").textContent=e.message||String(e);
+   $("content").classList.add("hidden");
+  }finally{$("reload").disabled=false}
+ }
+ $("filter").addEventListener("input",showMatches);
+ $("reload").addEventListener("click",load);
+ load();
+})();
+</script>
+</body>
+</html>

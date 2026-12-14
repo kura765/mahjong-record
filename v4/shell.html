@@ -139,7 +139,8 @@ async function login(slot,credentials,register=false){
    if(!current()||!loaded)return false
    const doc=frame.contentDocument
    const page=doc.querySelector('.page.active')?.id
-   return (['home','history','stats','sync'].includes(page)||page==='record')
+   return (['home','history','stats','sync','settings'].includes(page)||page==='record')
+    &&(page!=='settings'||!frame.contentWindow.settingsEditPending())
     &&doc.querySelector('#startForm')?.classList.contains('hidden')
     &&(!doc.activeElement?.matches('input,textarea,select,[contenteditable]')||!!doc.activeElement?.closest('#matchArea'))
     &&!doc.querySelector('dialog[open],.page.active .meta-title')
@@ -188,7 +189,7 @@ async function login(slot,credentials,register=false){
      appendOnly:onlyNewPlayersAdded,canRefresh,refresh:pull})
     display(message)
     if(message==='送信結果を確認中'||message.startsWith('復元済み'))delay=250
-    if(message.startsWith('更新あり'))delay=15000
+    if(message.startsWith('更新あり'))delay=2000
     retries=0
    }catch{
     display('同期未完了・再試行します')

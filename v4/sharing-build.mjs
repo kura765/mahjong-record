@@ -47,7 +47,7 @@ let guest=read('view.html')
 guest=guest.replace('<link rel="stylesheet" href="./shared-v3.css">',()=>'<style>'+read('shared-v3.css')+'</style>')
  .replace(/<script src="\.\/(shared-v3-ui|match-display|guest-view).js"><\/script>/g,(_,name)=>'<script>'+read(name+'.js').replaceAll('</script','<\\/script')+'</script>')
  .replace('<title>',`<meta name="referrer" content="no-referrer"><meta http-equiv="Content-Security-Policy" content="connect-src https://slwqyxkpruclsxiawvlu.supabase.co;object-src 'none';form-action 'none';script-src 'unsafe-inline'"><title>`)
- .replace('<body>',`<body><form id="viewCodeForm" style="padding:12px 18px;display:flex;gap:8px;align-items:center;flex-wrap:wrap"><label for="viewCode">閲覧コード</label><input id="viewCode" type="text" autocomplete="off" spellcheck="false" required><button class="btn" type="submit">閲覧する</button><span role="status" id="viewCodeStatus"></span></form>`)
+ .replace('<body data-guest>',`<body data-guest><form id="viewCodeForm" style="padding:12px 18px;display:flex;gap:8px;align-items:center;flex-wrap:wrap"><label for="viewCode">閲覧コード</label><input id="viewCode" type="text" autocomplete="off" spellcheck="false" required><button class="btn" type="submit">閲覧する</button><span role="status" id="viewCodeStatus"></span></form>`)
 guest=guest.replace("byId('refresh').onclick = refresh;",`const guestToken=()=>new URLSearchParams(location.hash.slice(1)).get('view');
 byId('viewCode').value=guestToken()||'';
 byId('viewCodeForm').onsubmit=event=>{
@@ -60,5 +60,6 @@ byId('viewCodeForm').onsubmit=event=>{
  else location.hash='view='+token;
 };
 byId('refresh').onclick = refresh;`)
-if(guest.includes('<script src=')||!guest.includes("byId('viewCodeForm').onsubmit"))throw Error('Guest build markers missing')
+guest=guest.replace("async function refresh() {", "async function refresh() { if(!guestToken()){byId('globalCloudStatus').textContent='コード入力待ち';return}")
+if(!guest.includes('id="viewCode"')||guest.includes('<script src=')||!guest.includes("byId('viewCodeForm').onsubmit"))throw Error('Guest build markers missing')
 writeFileSync('mahjong-v4-T7-view.html',guest)

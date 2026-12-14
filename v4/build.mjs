@@ -24,5 +24,8 @@ const scoped=game.replaceAll('localStorage','accountLocal').replaceAll('sessionS
 if(scoped.includes('06fc2370')||!scoped.includes('function save(){'))throw Error('Review v3 save guard')
 const shell=read('v4/shell.html').replace('/* CONFIG */',()=>config)
  .replace('/* STORAGE */',()=>read('v4/storage.mjs').replace('export function','function'))
+ .replace('/* RESTORE */',()=>cut('const OFFICIAL_AUDIT_ROOM_ID=', 'const OFFICIAL_EXPECTED_MATCHES=')+
+ cut('function reconstructBackup(meta,records)', '$("export").onclick')+
+ read('v4/restore.mjs').replace('export async function','async function'))
  .replace('/* GAME */',()=>JSON.stringify(scoped).replaceAll('</','<\\/'))
 writeFileSync('v4-local.html',shell)

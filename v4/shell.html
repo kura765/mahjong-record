@@ -93,6 +93,8 @@ async function login(slot,credentials){
    }
   })
   const opts={client:c,uid,store:accountLocal,current,pick,
+   normalize:data=>normalizeLegacyBackup(data).data,
+   migrate:args=>migrateDevice({...args,legacy:test?null:localStorage,canonical:stableJson,validate:checkedBackup}),
    fingerprint:data=>syncFingerprint(checkedBackup(data),stableJson),
    official:{id:OFFICIAL_AUDIT_ROOM_ID,owner:test?null:OFFICIAL_EXPECTED_OWNER_ID},testRoom:test?allowedRoom:null,reconstruct:reconstructBackup}
   const result=await restoreAccount(opts)
@@ -134,7 +136,7 @@ async function login(slot,credentials){
    let delay=60000
    busy=true
    try{
-    const message=await syncStep({...opts,allowedRoom,validate:checkedBackup,canonical:stableJson,
+    const message=await syncStep({...opts,allowedRoom,validate:data=>checkedBackup(opts.normalize(data)),canonical:stableJson,
      appendOnly:onlyNewPlayersAdded,canRefresh,refresh:async()=>{
       const value=await restoreAccount({...opts,current:()=>current()&&canRefresh()})
       if(current()&&value.startsWith('復元済み')){

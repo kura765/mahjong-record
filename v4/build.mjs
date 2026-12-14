@@ -1,0 +1,28 @@
+// From repository root: node v4/build.mjs. Serve v4-local.html locally only.
+import {readFileSync,writeFileSync} from 'node:fs'
+const read=p=>readFileSync(p,'utf8')
+const source=read('index.html')
+function cut(start,end){
+ const a=source.indexOf(start), b=source.indexOf(end,a+start.length)
+ if(a<0||b<0)throw Error('Missing marker: '+start)
+ return source.slice(a,b)
+}
+const config=cut('const PROJECT_DEFAULT_URL=', 'const PROJECT_PUBLISHABLE_KEY=')+
+ source.match(/const PROJECT_PUBLISHABLE_KEY="[^"]+";/)[0]
+const game=cut('<!doctype html>','<section class="page cloud-section" id="sync">')+
+ '<section class="page" id="sync"><h1>アカウント</h1><div class="card"><p id="owner"></p><p>開発版・この端末にのみ保存</p><button onclick="parent.choose()">アカウント切替・追加</button> <button onclick="parent.logout()">ログアウト</button></div></section>'+
+ cut('</main></div>','<script id="syncLayoutBootstrap">')+
+ cut('<script>\nconst APP_BUILD=', '</script>')+'</script>'
+const scoped=game.replaceAll('localStorage','accountLocal').replaceAll('sessionStorage','accountSession')
+ .replace('<head>','<head><script>const {accountLocal,accountSession}=parent.currentStores()</script>')
+ .replace("event.key==='mahjongV3Official'","event.key===accountLocal.prefix+KEY")
+ .replace("window.location.reload()","parent.location.reload()")
+ .replace(/.*if\(!accountLocal.getItem\('mahjongV3OfficialCloudCheckpoint:06fc.*\n/,'')
+ .replace('async function checkAppUpdate(manual=false){','async function checkAppUpdate(manual=false){return;')
+ .replace('<b>☁</b>同期','<b>◎</b>アカウント').replaceAll('v3.0 正式版','v4.0 開発版')
+ .replace('</head>','<style>#globalCloudStatus{display:none!important}.navin button{font-size:11px}</style></head>')
+if(scoped.includes('06fc2370')||!scoped.includes('function save(){'))throw Error('Review v3 save guard')
+const shell=read('v4/shell.html').replace('/* CONFIG */',()=>config)
+ .replace('/* STORAGE */',()=>read('v4/storage.mjs').replace('export function','function'))
+ .replace('/* GAME */',()=>JSON.stringify(scoped).replaceAll('</','<\\/'))
+writeFileSync('v4-local.html',shell)

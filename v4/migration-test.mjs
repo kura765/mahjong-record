@@ -1,14 +1,11 @@
 // node v4/migration-test.mjs [private backup filenames ...]
 // Private data stays in memory. No network, file edits or names in reports.
-import './build.mjs'
 import {readFileSync} from 'node:fs'
 import assert from 'node:assert/strict'
-import {restoreAccount} from './restore.mjs'
-import {syncFingerprint} from './sync.mjs'
-import {migrateDevice} from './migration.mjs'
-const shell=readFileSync('v4-local.html','utf8').split('<script type="module">')[1]
-const {canonical,validate,normalize,reconstruct}=new Function(shell.slice(shell.indexOf('function reconstructBackup('),shell.indexOf('const allowedRoom='))+
- 'return {canonical:stableJson,validate:checkedBackup,normalize:x=>normalizeLegacyBackup(x).data,reconstruct:reconstructBackup}')()
+import './compact-build.mjs'
+const shell=readFileSync('mahjong-v4-T8.html','utf8')
+const {canonical,validate,normalize,reconstruct,restoreAccount,syncFingerprint,migrateDevice}=new Function(shell.slice(shell.indexOf('function reconstructBackup('),shell.indexOf('const allowedRoom='))+
+ 'return {restoreAccount,syncFingerprint,migrateDevice,canonical:stableJson,validate:checkedBackup,normalize:x=>normalizeLegacyBackup(x).data,reconstruct:reconstructBackup}')()
 const official={owner:'owner',id:'room'},key='mahjongV3Official'
 const names=['A','B','C','D']
 const match={id:'m',names,playerIds:names,points:names.map(()=>25000),hands:[]}

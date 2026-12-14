@@ -52,11 +52,23 @@ export async function syncStep({client,uid,store,current,allowedRoom,official,va
   if(base.versions!==versions||base.hash!==hash||base.pending||base.cloud!==there)store.setItem(mark,JSON.stringify({room:id,hash,cloud:there,versions}))
   return '同期済み'
  }
- if(base.hash===hash&&!base.pending){
-  if(!canRefresh())return '更新あり・入力終了後に反映'
-  return refresh()
+ // A reordered list or opening a suspended match is not a hand edit.
+ // Prove equality with the last cloud snapshot before accepting remote changes.
+ let unchanged=here===base.cloud
+ if(!unchanged&&there!==base.cloud&&local.items.some(i=>i.payload.kind==='active')){
+  const items=local.items.map(item=>{
+   if(item.payload.kind!=='active')return item
+   const match={...item.payload.match,status:'中断'}
+   return {key:'suspended:'+match.id,payload:{kind:'suspended',match}}
+  })
+  unchanged=await fingerprint({meta:local.meta,items})===base.cloud
+  check()
  }
- if(there!==base.cloud&&there!==base.pending)return '競合・端末の変更を保持'
+ if((base.hash===hash||unchanged)&&!base.pending){
+  if(!canRefresh())return '更新あり・入力終了後に反映'
+  return refresh({raw,saved})
+ }
+ if(there!==base.cloud&&there!==base.pending)return '競合・両方に変更があります。端末の記録を保持しました。'
  if(!allowedRoom||id!==allowedRoom||id===official.id)return '端末保存済み・開発版は送信停止中'
  const byId=item=>String(item.payload.match.id)
  const indexed=new Map(local.items.map(item=>[byId(item),item]))

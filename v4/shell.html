@@ -1,0 +1,110 @@
+<!doctype html><html lang="ja"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>麻雀対局記録 v4.0 開発版</title>
+<style>
+body{margin:0;background:#f3f6fa;color:#162335;font:15px system-ui}
+main{max-width:380px;margin:9vh auto;padding:24px;background:white;border-radius:18px}
+button,input{box-sizing:border-box;width:100%;padding:13px;margin:6px 0;border:1px solid #cbd8e7;border-radius:10px;font:inherit;background:white}
+button{color:#1454a6;cursor:pointer}button[type=submit]{background:#165dc0;color:white}
+iframe{width:100%;height:calc(100dvh - 40px);border:none}header{background:#143766;color:white;padding:0 10px;line-height:40px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+</style>
+<header hidden></header><main><h2>麻雀対局記録</h2><p>v4.0 開発版 ・ この端末にのみ保存</p>
+<div id="list"></div><form><input type="email" autocomplete="username" placeholder="メールアドレス" required>
+<input type="password" autocomplete="current-password" placeholder="パスワード" required>
+<button type="submit">ログイン</button></form><p role="status"></p></main>
+<script type="module">
+/* CONFIG */
+/* STORAGE */
+const game=/* GAME */
+const $=q=>document.querySelector(q)
+const main=$('main'),status=$('[role=status]'),list=$('#list'),form=$('form')
+const key='mahjong:v4:sessions'
+const slots=()=>JSON.parse(localStorage.getItem(key)||'[]')
+const clients=new Map()
+let active,epoch=0,createClient
+function detach(){
+ epoch++
+ $('iframe')?.remove()
+ active?.accountLocal.close()
+ active?.accountSession.close()
+ active=null
+ $('header').hidden=true
+ main.hidden=false
+ form.reset()
+}
+window.currentStores=()=>({accountLocal:active.accountLocal,accountSession:active.accountSession})
+function choose(message=''){
+ detach()
+ status.textContent=message
+ list.replaceChildren()
+ for(const slot of slots()){
+  const button=document.createElement('button')
+  button.textContent=slot.email
+  button.onclick=()=>login(slot)
+  list.append(button)
+ }
+}
+window.choose=()=>choose()
+function client(id){
+ if(!clients.has(id)){
+  const c=createClient(PROJECT_DEFAULT_URL,PROJECT_PUBLISHABLE_KEY,{auth:{
+   storageKey:'mahjong:v4:auth:'+id,detectSessionInUrl:false,persistSession:true,autoRefreshToken:true
+  }})
+  c.auth.onAuthStateChange((event,session)=>{
+   if(active?.id===id&&session?.user?.id!==active.uid)choose('再ログインしてください。')
+  })
+  clients.set(id,c)
+ }
+ return clients.get(id)
+}
+async function login(slot,credentials){
+ detach()
+ const ticket=epoch
+ status.textContent='ログインを確認中…'
+ try{
+  const c=client(slot.id)
+  if(credentials){
+   const result=await c.auth.signInWithPassword(credentials)
+   if(result.error)throw result.error
+  }
+  const {data,error}=await c.auth.getUser()
+  if(ticket!==epoch)return
+  if(error||!data.user||(slot.uid&&slot.uid!==data.user.id))throw Error()
+  const {id:uid,email}=data.user
+  const accountLocal=accountStorage(localStorage,uid)
+  const accountSession=accountStorage(sessionStorage,uid)
+  const next={id:slot.id,email,uid}
+  localStorage.setItem(key,JSON.stringify([next,...slots().filter(x=>x.uid!==uid)]))
+  active={...next,accountLocal,accountSession}
+  main.hidden=true
+  $('header').textContent='端末保存のみ ｜ '+email
+  $('header').hidden=false
+  const frame=document.createElement('iframe')
+  frame.title='対局記録'
+  frame.onload=()=>{if(ticket===epoch)frame.contentDocument.getElementById('owner').textContent=email}
+  frame.srcdoc=game
+  document.body.append(frame)
+ }catch{if(ticket===epoch)choose('ログインを確認できません。通信状態と登録情報をご確認ください。')}
+}
+window.logout=async()=>{
+ const {id}=active
+ detach()
+ localStorage.setItem(key,JSON.stringify(slots().filter(s=>s.id!==id)))
+ choose()
+ const {error}=await client(id).auth.signOut({scope:'local'})
+ if(error)status.textContent='ログアウトを完了できませんでした。通信状態をご確認ください。'
+}
+form.onsubmit=e=>{
+ e.preventDefault()
+ const email=form.elements[0].value.trim()
+ const slot=slots().find(s=>s.email===email)||{id:crypto.randomUUID()}
+ login(slot,{email,password:form.elements[1].value})
+}
+try{
+ form.querySelector('button').disabled=true
+ ;({createClient}=await import('https://esm.sh/@supabase/supabase-js@2'))
+ form.querySelector('button').disabled=false
+ choose()
+ if(slots().length)login(slots()[0])
+}catch{status.textContent='接続設定または端末の保存領域を確認してください。'}
+</script></html>

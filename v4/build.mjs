@@ -10,7 +10,7 @@ function cut(start,end){
 const config=cut('const PROJECT_DEFAULT_URL=', 'const PROJECT_PUBLISHABLE_KEY=')+
  source.match(/const PROJECT_PUBLISHABLE_KEY="[^"]+";/)[0]
 const game=cut('<!doctype html>','<section class="page cloud-section" id="sync">')+
- '<section class="page" id="sync"><h1>アカウント</h1><div class="card"><p id="owner"></p><p>同期状態は画面上部に表示されます。</p><button onclick="parent.choose()">アカウント切替・追加</button> <button onclick="parent.logout()">ログアウト</button></div></section>'+
+ '<section class="page" id="sync"><h1>アカウント</h1><div class="card"><p id="owner"></p><p id="syncDetail" role="status"></p><button class="v4action" onclick="parent.choose()">アカウント切替・追加</button> <button class="v4action" onclick="parent.logout()">ログアウト</button></div></section>'+
  cut('</main></div>','<script id="syncLayoutBootstrap">')+
  cut('<script>\nconst APP_BUILD=', '</script>')+'</script>'
 const scoped=game.replaceAll('localStorage','accountLocal').replaceAll('sessionStorage','accountSession')
@@ -19,8 +19,9 @@ const scoped=game.replaceAll('localStorage','accountLocal').replaceAll('sessionS
  .replaceAll("window.location.reload()","parent.refreshView()")
  .replace(/.*if\(!accountLocal.getItem\('mahjongV3OfficialCloudCheckpoint:06fc.*\n/,'')
  .replace('async function checkAppUpdate(manual=false){','async function checkAppUpdate(manual=false){return;')
+ .replace('id="globalCloudStatus"','id="globalCloudStatus" tabindex="0" onclick="showPage(\'sync\')" onkeydown="if(event.key===\'Enter\')this.click()"')
  .replace('<b>☁</b>同期','<b>◎</b>アカウント').replaceAll('v3.0 正式版','v4.0 開発版')
- .replace('</head>','<style>#globalCloudStatus{display:none!important}.navin button{font-size:11px}</style></head>')
+ .replace('</head>','<style>#saveStatus{display:none!important}#globalCloudStatus{cursor:pointer;display:inline-block;background:#eff5ff;color:#215ca6;border-radius:99px;padding:6px 9px;line-height:1.4}#globalCloudStatus[data-sync-state="synced"]{background:#e8f6ed}#globalCloudStatus[data-sync-state="offline"],#globalCloudStatus[data-sync-state="conflict"]{background:#fff3db}.v4action{display:block;width:100%;margin-top:10px;padding:12px;background:#eef4fc;color:#1954a0;border:1px solid #d6e3f2;border-radius:12px}#owner{overflow-wrap:anywhere;font-weight:bold}.top{gap:5px;flex-wrap:wrap}@media(max-width:380px){.top{padding:14px 10px 10px}.top .brand{font-size:14px}}.navin button{font-size:11px}</style></head>')
 if(scoped.includes('06fc2370')||!scoped.includes('function save(){'))throw Error('Review v3 save guard')
 const shell=read('v4/shell.html').replace('/* CONFIG */',()=>config)
  .replace('/* STORAGE */',()=>read('v4/storage.mjs').replace('export function','function'))

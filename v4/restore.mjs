@@ -1,5 +1,5 @@
 // Read-only cloud adapter. Never infer ownership from membership or room title.
-export async function restoreAccount({client,uid,store,official,pick,reconstruct,current,fingerprint,testRoom}){
+export async function restoreAccount({client,uid,store,official,pick,reconstruct,current,fingerprint,testRoom,normalize=x=>x,migrate}){
  const key='mahjongV3Official', backup=key+'_recovery', mark='restore-v1'
  const initial=[key,backup,mark,key+'CloudPullJournal'].map(k=>store.getItem(k))
  function guard(){
@@ -45,11 +45,22 @@ export async function restoreAccount({client,uid,store,official,pick,reconstruct
  }
  const first=await snapshot()
  if(!first.meta&&!first.rows.length&&!previous)return '空のルーム'
- const data=reconstruct(first.meta?.payload,first.rows)
+ const data=normalize(reconstruct(first.meta?.payload,first.rows))
  for(const {payload:{match}} of first.rows){
   if(!match.id||!Array.isArray(match.names)||match.names.length!==4)throw Error('対局の形式を確認できません。')
  }
- const next=JSON.stringify(data),stamp=JSON.stringify({room:id,hash:await hash(next),cloud:await fingerprint?.(data)})
+ if(previous&&local){
+  const old=JSON.parse(local)
+  for(const field of ['matches','suspendedMatches']){
+   const order=new Map((old[field]||[]).map((match,i)=>[String(match.id),i]))
+   const rank=m=>order.get(String(m.id))??Number.MAX_SAFE_INTEGER
+   data[field].sort((a,b)=>rank(a)-rank(b))
+  }
+ }
+ const migration=!previous&&local===null&&copy===null&&migrate?
+  migrate({room:id,uid,official,remote:data,normalize,reconstruct}):null
+ const next=JSON.stringify(migration?.data??data)
+ const stamp=JSON.stringify({room:id,hash:await hash(migration?.pending?JSON.stringify(data):next),cloud:await fingerprint?.(data)})
  if(JSON.stringify(first)!==JSON.stringify(await snapshot()))throw Error('復元中に更新がありました。再試行してください。')
  const auth=await client.auth.getUser()
  guard()
@@ -60,6 +71,7 @@ export async function restoreAccount({client,uid,store,official,pick,reconstruct
   if([...old.matches,...old.suspendedMatches,old.active].some(m=>m&&!ids.has(String(m.id))))
    return '対局の削除を検出・復元保留'
  }
+ migration?.verify()
  if(next!==local||!previous?.cloud){
   // Write the primary last. A failed commit must not replace the user's main copy.
   try{
@@ -71,5 +83,6 @@ export async function restoreAccount({client,uid,store,official,pick,reconstruct
    throw Error('端末の保存容量を確認してください。')
   }
  }
+ if(migration?.pending)return '移行済み・端末の未送信記録あり'
  return '復元済み '+first.rows.length+'件'
 }

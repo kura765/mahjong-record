@@ -16,20 +16,28 @@ const game=cut('<!doctype html>','<section class="page cloud-section" id="sync">
 const scoped=game.replaceAll('localStorage','accountLocal').replaceAll('sessionStorage','accountSession')
  .replace('<head>','<head><script>const {accountLocal,accountSession}=parent.currentStores()</script>')
  .replace("event.key==='mahjongV3Official'","event.key===accountLocal.prefix+KEY")
- .replaceAll("window.location.reload()","parent.refreshView()")
+ .replace(/window.addEventListener\('mahjong-v3-integrated-cloud-pull'[\s\S]*?(?=function exportCloudBackupFromSettings)/,()=>read('v4/local-view.js')+'\n')
+ .replace(/ a\.recordDraft=(.*);\n save\(\);/, ' writeDraft(a,$1);')
+ .replace('const d=a.recordDraft?.key===recordDraftKey(a)?a.recordDraft:null;', 'const d=readDraft(a);')
+ .replaceAll('delete a.recordDraft;', 'clearDraft(a);')
+ .replace('function normalizeMatchStorage(data){','function normalizeMatchStorage(data){for(const m of allStoredMatches(data))delete m.recordDraft;')
  .replace(/.*if\(!accountLocal.getItem\('mahjongV3OfficialCloudCheckpoint:06fc.*\n/,'')
  .replace('async function checkAppUpdate(manual=false){','async function checkAppUpdate(manual=false){return;')
  .replace('id="globalCloudStatus"','id="globalCloudStatus" tabindex="0" onclick="showPage(\'sync\')" onkeydown="if(event.key===\'Enter\')this.click()"')
  .replace('<b>☁</b>同期','<b>◎</b>アカウント').replaceAll('v3.0 正式版','v4.0 開発版')
  .replace('</head>','<style>#saveStatus{display:none!important}#globalCloudStatus{cursor:pointer;display:inline-block;background:#eff5ff;color:#215ca6;border-radius:99px;padding:6px 9px;line-height:1.4}#globalCloudStatus[data-sync-state="synced"]{background:#e8f6ed}#globalCloudStatus[data-sync-state="offline"],#globalCloudStatus[data-sync-state="conflict"]{background:#fff3db}.v4action{display:block;width:100%;margin-top:10px;padding:12px;background:#eef4fc;color:#1954a0;border:1px solid #d6e3f2;border-radius:12px}#owner{overflow-wrap:anywhere;font-weight:bold}.top{gap:5px;flex-wrap:wrap}@media(max-width:380px){.top{padding:14px 10px 10px}.top .brand{font-size:14px}}.navin button{font-size:11px}</style></head>')
-if(scoped.includes('06fc2370')||!scoped.includes('function save(){'))throw Error('Review v3 save guard')
+if(!scoped.includes('writeDraft(a,{key')||scoped.includes('window.location.reload()')||scoped.includes('06fc2370')||!scoped.includes('function save(){'))throw Error('Review v3 save guard')
 const shell=read('v4/shell.html').replace('/* CONFIG */',()=>config)
  .replace('/* STORAGE */',()=>read('v4/storage.mjs').replace('export function','function'))
  .replace('/* RESTORE */',()=>cut('const OFFICIAL_AUDIT_ROOM_ID=', 'const OFFICIAL_EXPECTED_MATCHES=')+
  cut('function reconstructBackup(meta,records)', '$("export").onclick')+
  read('v4/restore.mjs').replace('export async function','async function'))
  .replace('/* SYNC */',()=>cut('function stableJson(v)', 'function checkpointKey(roomId)')+
- cut('function normalizeLegacyBackup(data)', 'function prepareImport(data,source)').replace(/ if\(all.length>500\).*\n/,'')+
+ cut('function normalizeLegacyBackup(data)', 'function prepareImport(data,source)')
+ .replace('function normalizeLegacyBackup(data){','function normalizeLegacyBackup(data){data=withoutDrafts(data);')
+ .replace('function checkedBackup(data){','function checkedBackup(data){data=withoutDrafts(data);')
+ .replace(/ if\(all.length>500\).*\n/,'')+
+ read('v4/shared-data.js')+
  read('v4/migration.mjs').replace('export function','function')+
  read('v4/sync.mjs').replaceAll('export async function','async function')+
  'const allowedRoom='+JSON.stringify(process.env.V4_TEST_ROOM||''))

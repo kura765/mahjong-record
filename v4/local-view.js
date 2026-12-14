@@ -14,6 +14,11 @@ function readDraft(a){
  }catch{return null}
 }
 function clearDraft(a){accountLocal.removeItem(draftStorageKey(a))}
+function settingsEditPending(){
+ if(document.getElementById('playerEditInput')||document.querySelector('#mergePanel:not(.hidden)'))return true
+ const current=normalizedRules(db.rules||ruleDefaults())
+ return Object.entries(ruleInput()).some(([key,value])=>JSON.stringify(value)!==JSON.stringify(current[key]))
+}
 function applyRemoteView(){
  const raw=accountLocal.getItem(KEY)
  if(!raw)return
@@ -23,6 +28,7 @@ function applyRemoteView(){
  const listChanged=!same(db.suspendedMatches,next.suspendedMatches)
  const resultsChanged=!same(db.matches,next.matches)
  const playersChanged=!same(db.playerRegistry,next.playerRegistry)
+ const rulesChanged=!same(db.rules,next.rules)||!same(db.ruleFormats,next.ruleFormats)||db.selectedRuleFormat!==next.selectedRuleFormat
  const filtersChanged=!same(db.excludedStatsMatches,next.excludedStatsMatches)
  const page=document.querySelector('.page.active')?.id
  const x=window.scrollX,y=window.scrollY
@@ -34,7 +40,12 @@ function applyRemoteView(){
    if(newer&&draftBasis(db.active)!==draftBasis(newer))clearDraft(db.active)
   }
  }
+ if(page!=='settings'&&playersChanged)editingPlayerIndex=null
  db=next
+ if(page==='settings'){
+  if(playersChanged)renderPlayers()
+  if(rulesChanged)renderRuleSettings()
+ }
  if(page==='home')renderHome()
  if(page==='record'){
   if(activeChanged)renderRecord()

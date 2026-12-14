@@ -1,5 +1,5 @@
 // Read-only cloud adapter. Never infer ownership from membership or room title.
-export async function restoreAccount({client,uid,store,official,pick,reconstruct,current}){
+export async function restoreAccount({client,uid,store,official,pick,reconstruct,current,fingerprint,testRoom}){
  const key='mahjongV3Official', backup=key+'_recovery', mark='restore-v1'
  const initial=[key,backup,mark,key+'CloudPullJournal'].map(k=>store.getItem(k))
  function guard(){
@@ -18,14 +18,14 @@ export async function restoreAccount({client,uid,store,official,pick,reconstruct
  const previous=raw===null?null:JSON.parse(raw)
  const hash=async value=>Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(value)))).join('.')
  if(local!==null||copy!==null){
-  if(!previous||local===null||copy!==local||await hash(local)!==previous.hash){
+  if(!previous||previous.pending||local===null||copy!==local||await hash(local)!==previous.hash){
    guard()
    return '端末の変更を保持・復元保留'
   }
  }
  guard()
  const rooms=(await read(client.from('mahjong_v3_rooms').select('id,title,owner_id').eq('owner_id',uid))).data.filter(r=>r.owner_id===uid)
- const pinned=uid===official.owner?official.id:previous?.room
+ const pinned=testRoom||(uid===official.owner?official.id:previous?.room)
  if(!rooms.length&&!pinned)return '所有ルームなし'
  const id=pinned||await pick(rooms)
  guard()
@@ -49,7 +49,7 @@ export async function restoreAccount({client,uid,store,official,pick,reconstruct
  for(const {payload:{match}} of first.rows){
   if(!match.id||!Array.isArray(match.names)||match.names.length!==4)throw Error('対局の形式を確認できません。')
  }
- const next=JSON.stringify(data),stamp=JSON.stringify({room:id,hash:await hash(next)})
+ const next=JSON.stringify(data),stamp=JSON.stringify({room:id,hash:await hash(next),cloud:await fingerprint?.(data)})
  if(JSON.stringify(first)!==JSON.stringify(await snapshot()))throw Error('復元中に更新がありました。再試行してください。')
  const auth=await client.auth.getUser()
  guard()
@@ -60,7 +60,7 @@ export async function restoreAccount({client,uid,store,official,pick,reconstruct
   if([...old.matches,...old.suspendedMatches,old.active].some(m=>m&&!ids.has(String(m.id))))
    return '対局の削除を検出・復元保留'
  }
- if(next!==local){
+ if(next!==local||!previous?.cloud){
   // Write the primary last. A failed commit must not replace the user's main copy.
   try{
    store.setItem(mark,stamp)

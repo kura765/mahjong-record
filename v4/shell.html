@@ -15,6 +15,7 @@ iframe{width:100%;height:calc(100dvh - 40px);border:none}header{background:#1437
 <script type="module">
 /* CONFIG */
 /* STORAGE */
+/* RESTORE */
 const game=/* GAME */
 const $=q=>document.querySelector(q)
 const main=$('main'),status=$('[role=status]'),list=$('#list'),form=$('form')
@@ -60,6 +61,7 @@ function client(id){
 async function login(slot,credentials){
  detach()
  const ticket=epoch
+ let restoring=false
  status.textContent='ログインを確認中…'
  try{
   const c=client(slot.id)
@@ -73,18 +75,34 @@ async function login(slot,credentials){
   const {id:uid,email}=data.user
   const accountLocal=accountStorage(localStorage,uid)
   const accountSession=accountStorage(sessionStorage,uid)
+  restoring=true
+  status.textContent='対局履歴を確認中…'
+  const current=()=>ticket===epoch
+  const pick=rooms=>new Promise(resolve=>{
+   status.textContent='初回の復元元を選択してください。'
+   list.replaceChildren()
+   for(const room of rooms){
+    const button=document.createElement('button')
+    button.textContent=room.title+' ・ '+room.id.slice(0,8)
+    button.onclick=()=>{list.replaceChildren();status.textContent='復元中…';resolve(room.id)}
+    list.append(button)
+   }
+  })
+  const result=await restoreAccount({client:c,uid,store:accountLocal,current,pick,
+   official:{id:OFFICIAL_AUDIT_ROOM_ID,owner:OFFICIAL_EXPECTED_OWNER_ID},reconstruct:reconstructBackup})
+  if(!current())return
   const next={id:slot.id,email,uid}
   localStorage.setItem(key,JSON.stringify([next,...slots().filter(x=>x.uid!==uid)]))
   active={...next,accountLocal,accountSession}
   main.hidden=true
-  $('header').textContent='端末保存のみ ｜ '+email
+  $('header').textContent=result+' ｜ 編集は端末のみ ｜ '+email
   $('header').hidden=false
   const frame=document.createElement('iframe')
   frame.title='対局記録'
   frame.onload=()=>{if(ticket===epoch)frame.contentDocument.getElementById('owner').textContent=email}
   frame.srcdoc=game
   document.body.append(frame)
- }catch{if(ticket===epoch)choose('ログインを確認できません。通信状態と登録情報をご確認ください。')}
+ }catch(e){if(ticket===epoch)choose(restoring?'復元を停止しました。'+e.message:'ログインを確認できません。通信状態と登録情報をご確認ください。')}
 }
 window.logout=async()=>{
  const {id}=active

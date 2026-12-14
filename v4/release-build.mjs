@@ -11,6 +11,14 @@ function edit(a,b){
 }
 const encoded=html.match(/^const game=(.*)$/m)[1]
 const game=JSON.parse(encoded)
+.replace('identity.name=n;', 'identity.previousNames=[...new Set([...(identity.previousNames||[]),old])];identity.name=n;')
+.replace('if(known.get(id)!==name)throw', 'if(known.get(id)!==name&&!data.playerRegistry.find(p=>p.id===id)?.previousNames?.includes(name))throw')
+.replace('db.playerRegistry.filter(p=>p.deleted),el=', 'db.playerRegistry.filter(p=>p.deleted&&!p.retired),el=')
+.replace('p.id===id&&p.deleted)', 'p.id===id&&p.deleted&&!p.retired)')
+.replace('このプレイヤーが登場する過去の対局履歴は残りますが、登録情報とIDからの成績復活はできなくなります。','過去の対局履歴と照合用のID・名前は残ります。削除済み一覧からは消え、復活できなくなります。')
+.replace('db.playerRegistry=before.filter(item=>item.id!==id);', 'db.playerRegistry=used?before.map(item=>item.id===id?{...item,retired:true}:item):before.filter(item=>item.id!==id);')
+.replace('identity.deleted=false;db.players.push(identity.name);','identity.deleted=false;db.players=db.playerRegistry.filter(p=>!p.deleted).map(p=>p.name);')
+.replace('閲覧専用の共有と','半荘の削除、プレイヤーの変更、対局ルールの設定も同期します。閲覧専用の共有と')
 .replace('v4.0 T8 検証版','v4.0')
 .replace('<br>検証用の記録のみ表示しています。','')
 .replace(/<button [^>]*id="migrationPreview"[^>]*>.*?<\/button>/,'')
@@ -76,7 +84,13 @@ edit('  const result=await restoreAccount(opts)',`  const result=await restoreAc
 edit('配布する場合は閲覧用HTMLとコードを相手に渡してください。','閲覧ページのリンクを相手に共有してください。')
 edit('function detach(){','function detach(){\n window.downloadRoom=undefined')
 edit("return '削除の同期を保留'", "return '競合・半荘の削除は自動送信できません。端末の記録を保存してからクラウド版に戻せます。'")
-edit("return '設定変更の同期を保留'", "return '競合・登録済みプレイヤーや設定の変更は自動送信できません。端末の記録を保存してからクラウド版に戻せます。'")
+edit('if(known.get(id)!==name)throw','if(known.get(id)!==name&&!data.playerRegistry.find(p=>p.id===id)?.previousNames?.includes(name))throw')
+edit("if(!appendOnly(remote.meta,local.meta))return '設定変更の同期を保留'\n  rpc='mahjong_v3_append_players'",`rpc='mahjong_v4_update_meta'
+  if(!Number.isSafeInteger(meta.version)||meta.version<1)throw Error('version')`)
+edit('p_expected_meta:remote.meta','p_expected_meta:meta.payload')
+edit("!['mahjong_v3_append_players',","!['mahjong_v4_update_meta',")
+edit("if(remote.items.some(item=>!indexed.has(byId(item))))", "if(remote.items.some(item=>!indexed.has(byId(item))||(item.payload.match.status==='削除済み'&&indexed.get(byId(item)).payload.match.status!=='削除済み')))")
+assert(game.includes('identity.previousNames=')&&game.includes('retired:true')&&game.includes('!p.retired'))
 assert(!html.includes('migrationPreview')&&!html.includes('検証ルーム'))
 export const source=html.split('<script>(function(){')[1].split('})();</script>')[0]
 new Script('(function(){'+source+'})()')

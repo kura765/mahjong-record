@@ -46,4 +46,13 @@ html=html.replace('type="submit">ログイン','type="submit" disabled>ログイ
 window.choose=window.logout
 `+read('v4/trial-form.js')+'\n</script></html>')
  .replace('入力した記録はこの検証ルームに保存されます。','検証ルームにのみ保存します。このファイルを開き直すと再ログインが必要です。')
-writeFileSync('mahjong-v4-cloud-test-fix.html',html)
+html=html.replace('<title>麻雀対局記録 v4.0 開発版','<title>T3 ｜ 麻雀対局記録 v4.0')
+ .replace('<h2>麻雀対局記録</h2>','<strong>検証版 T3</strong><h2>麻雀対局記録</h2>')
+ .replace(/<p role="status"[^>]*>.*?<\/p>/,'')
+ .replace('<form>',`<p role="status" aria-live="polite">A0　実行されていません。ファイルをPCに保存し、EdgeかChromeで直接開いてください。</p><button type="button" id="check" disabled>接続テスト（入力不要）</button><form hidden novalidate>`)
+ .replace('</style>',`[role=status]{padding:14px;background:#eaf3ff;color:#123e75;border-radius:10px;font-weight:600;line-height:1.6}button:disabled{opacity:.55}strong{color:#1954a0}main{margin:4vh auto}</style>`)
+ .replace('<script type="module">',`<script>document.querySelector('[role=status]').textContent='A1　起動処理中です。ここで止まる場合はブラウザで開き直してください。'</script>
+<script>(function(){'use strict';
+`)
+ .replace('</script></html>','})();</script></html>')
+writeFileSync('mahjong-v4-T3.html',html)

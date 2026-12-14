@@ -11,7 +11,7 @@ iframe{width:100%;height:calc(100dvh - 40px);border:none}header{background:#1437
 <header hidden></header><main><h2>麻雀対局記録</h2><p>v4.0 開発版 ・ 検証用ルームのみ送信可能</p>
 <div id="list"></div><form><input type="email" autocomplete="username" placeholder="メールアドレス" required>
 <input type="password" autocomplete="current-password" placeholder="パスワード" required>
-<button type="submit">ログイン</button></form><p role="status"></p></main>
+<button type="submit">ログイン</button><button type="submit" id="register">新規アカウント作成</button></form><p role="status"></p></main>
 <script type="module">
 /* CONFIG */
 /* STORAGE */
@@ -60,7 +60,7 @@ function client(id){
  }
  return clients.get(id)
 }
-async function login(slot,credentials){
+async function login(slot,credentials,register=false){
  detach()
  const ticket=epoch
  let restoring=false
@@ -68,7 +68,12 @@ async function login(slot,credentials){
  try{
   const c=client(slot.id)
   if(credentials){
-   const result=await c.auth.signInWithPassword(credentials)
+   const result=register?await c.auth.signUp(credentials):await c.auth.signInWithPassword(credentials)
+   if(ticket!==epoch)return
+   if(register&&!result.error&&!result.data.session){
+    choose('確認メールが届いたら登録を完了し、ここからログインしてください。')
+    return
+   }
    if(result.error)throw result.error
   }
   const {data,error}=await c.auth.getUser()
@@ -189,12 +194,12 @@ form.onsubmit=e=>{
  e.preventDefault()
  const email=form.elements[0].value.trim()
  const slot=slots().find(s=>s.email===email)||{id:crypto.randomUUID()}
- login(slot,{email,password:form.elements[1].value})
+ login(slot,{email,password:form.elements[1].value},e.submitter?.id==='register')
 }
 try{
- form.querySelector('button').disabled=true
+ form.querySelectorAll('button').forEach(b=>b.disabled=true)
  ;({createClient}=await import('https://esm.sh/@supabase/supabase-js@2'))
- form.querySelector('button').disabled=false
+ form.querySelectorAll('button').forEach(b=>b.disabled=false)
  choose()
  if(slots().length)login(slots()[0])
 }catch{status.textContent='接続設定または端末の保存領域を確認してください。'}

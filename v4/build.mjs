@@ -10,7 +10,7 @@ function cut(start,end){
 const config=cut('const PROJECT_DEFAULT_URL=', 'const PROJECT_PUBLISHABLE_KEY=')+
  source.match(/const PROJECT_PUBLISHABLE_KEY="[^"]+";/)[0]
 const game=cut('<!doctype html>','<section class="page cloud-section" id="sync">')+
- '<section class="page" id="sync"><h1>アカウント</h1><div class="card"><p id="owner"></p><p id="syncDetail" role="status"></p><button class="v4action" onclick="parent.choose()">アカウント切替・追加</button> <button class="v4action" onclick="parent.logout()">ログアウト</button></div></section>'+
+ '<section class="page" id="sync"><h1>アカウント</h1><div class="card"><p id="owner"></p><p id="syncDetail" role="status"></p><button class="v4action" id="syncNow">今すぐ同期を確認</button><div id="syncResolve" hidden><p>この端末だけの変更を残したい場合は、先に控えを保存してください。</p><button class="v4action" id="syncBackup">端末の記録をJSONで保存</button><button class="v4action" id="syncPull">端末の控えを残してクラウド版を反映</button></div><button class="v4action" onclick="parent.choose()">アカウント切替・追加</button> <button class="v4action" onclick="parent.logout()">ログアウト</button></div></section>'+
  cut('</main></div>','<script id="syncLayoutBootstrap">')+
  cut('<script>\nconst APP_BUILD=', '</script>')+'</script>'
 const scoped=game.replaceAll('localStorage','accountLocal').replaceAll('sessionStorage','accountSession')

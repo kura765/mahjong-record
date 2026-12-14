@@ -27,4 +27,23 @@ html=html.replace(json,()=>JSON.stringify(game).replaceAll('</','<\\/'))
  .replace("if(slots().length)login(slots()[0])","status.textContent='正式運用ルームは変更されません。'")
  .replace('<title>',`<meta http-equiv="Content-Security-Policy" content="connect-src https://slwqyxkpruclsxiawvlu.supabase.co;object-src 'none';form-action 'none';script-src 'unsafe-inline' https://esm.sh"><title>`)
 if(html.includes('sb.auth.signUp')||html.includes('c.auth.signUp')||html.includes('<script src=')||!html.includes('const allowedRoom="'+process.env.V4_TEST_ROOM+'"'))throw Error('Trial configuration mismatch')
-writeFileSync('mahjong-v4-cloud-test.html',html)
+// Leave a useful instruction even in viewers that do not execute JavaScript.
+html=html.replace('type="submit">ログイン','type="submit" disabled>ログイン')
+ .replace('<p role="status"></p>','<p role="status" aria-live="polite">起動していません。ファイルをダウンロードし、EdgeかChromeで開いてください。</p>')
+ .replace("script-src 'unsafe-inline' https://esm.sh","script-src 'unsafe-inline'")
+ .replace(/function client\(id\)[\s\S]*?async function login/,()=>read('v4/trial-client.js')+'\nasync function login')
+ .replace(/const key='mahjong:v4:cloud-test:sessions'[\s\S]*?function detach/, 'const slots=()=>[];let active,epoch=0;\nfunction detach')
+ .replace('localStorage.setItem(key,JSON.stringify([next,...slots().filter(x=>x.uid!==uid)]))','')
+ .replace('active={...next,accountLocal,accountSession}','active={...next,accountLocal,accountSession,connection:c}')
+ .replace('  restoring=true',"  restoring=true;status.textContent='認証成功。検証ルームの対局を復元中…'")
+ .replace("choose(restoring?'復元を停止しました。'+e.message:'ログインを確認できません。通信状態と登録情報をご確認ください。')","choose((restoring?'復元を停止しました。':'')+(e instanceof TrialError?e.message:restoring?e.message:'認証を確認できませんでした。'))")
+ .replace(/window.logout=async[\s\S]*$/,()=>`window.logout=async()=>{
+ const c=active.connection
+ choose('ログアウトしました。')
+ const {error}=await c.auth.signOut()
+ if(error&&!active)status.textContent='端末でログアウトしました。サーバーの終了処理は未確認です。'
+}
+window.choose=window.logout
+`+read('v4/trial-form.js')+'\n</script></html>')
+ .replace('入力した記録はこの検証ルームに保存されます。','検証ルームにのみ保存します。このファイルを開き直すと再ログインが必要です。')
+writeFileSync('mahjong-v4-cloud-test-fix.html',html)

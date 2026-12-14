@@ -126,6 +126,9 @@ async function login(slot,credentials,register=false){
    badge.dataset.syncState=state
    badge.textContent='● '+label
    const detail=failed?doc.getElementById('saveStatus').textContent:message
+   doc.getElementById('syncResolve').hidden=!message.includes('競合')&&!accountLocal.getItem('beforeConflict')
+   doc.getElementById('syncPull').hidden=!message.includes('競合')
+   doc.getElementById('syncBackup').textContent=message.includes('競合')?'端末の記録をJSONで保存':'競合解決前の控えをJSONで保存'
    badge.title=detail
    doc.getElementById('syncDetail').textContent=(test?'検証用ルーム ｜ ':'')+detail
   }
@@ -135,7 +138,8 @@ async function login(slot,credentials,register=false){
   const canRefresh=()=>{
    if(!current()||!loaded)return false
    const doc=frame.contentDocument
-   return ['home','history','stats','sync'].includes(doc.querySelector('.page.active')?.id)
+   const page=doc.querySelector('.page.active')?.id
+   return (['home','history','stats','sync'].includes(page)||page==='record'&&!recordInput)
     &&doc.querySelector('#startForm')?.classList.contains('hidden')
     &&!doc.activeElement?.matches('input,textarea,select,[contenteditable]')
     &&!doc.querySelector('dialog[open]')
@@ -145,6 +149,7 @@ async function login(slot,credentials,register=false){
    clearTimeout(timer)
    timer=setTimeout(run,delay)
   }
+  let recordInput=false
   function saved(){display('端末保存済み・送信待ち');schedule()}
   function resume(){if(!document.hidden)schedule(0)}
   function mount(){
@@ -152,21 +157,36 @@ async function login(slot,credentials,register=false){
    frame.srcdoc=game
   }
   window.refreshView=()=>{if(current())mount()}
+  async function pull(verifiedPull){
+   const value=await restoreAccount({...opts,verifiedPull,current:()=>current()&&canRefresh()})
+   if(current()&&value.startsWith('復元済み')){
+    frame.contentWindow.dispatchEvent(new frame.contentWindow.Event('mahjong-v3-integrated-cloud-pull'))
+   }
+   return value
+  }
+  async function resolveConflict(){
+   if(busy||!current()||!lastMessage.includes('競合'))return
+   if(!confirm('端末の記録を控えとして保存し、クラウド版に切り替えます。以前の控えは置き換わります。続けますか？'))return
+   busy=true
+   try{
+    const raw=accountLocal.getItem('mahjongV3Official')
+    const saved=accountLocal.getItem('restore-v1')
+    if(!raw||!saved)throw Error()
+    accountLocal.setItem('beforeConflict',raw)
+    if(accountLocal.getItem('beforeConflict')!==raw)throw Error()
+    display(await pull({raw,saved}))
+   }catch{display('競合・切替を中止しました。端末の記録と接続を確認してください。')}
+   finally{busy=false;schedule(1500)}
+  }
   async function run(){
    if(!current()||document.hidden)return
    if(busy){again=true;return}
    if(!navigator.onLine){display('オフライン・端末に保存');schedule(15000);return}
-   let delay=60000
+   let delay=15000
    busy=true
    try{
     const message=await syncStep({...opts,allowedRoom,validate:data=>checkedBackup(opts.normalize(data)),canonical:stableJson,
-     appendOnly:onlyNewPlayersAdded,canRefresh,refresh:async()=>{
-      const value=await restoreAccount({...opts,current:()=>current()&&canRefresh()})
-      if(current()&&value.startsWith('復元済み')){
-       frame.contentWindow.dispatchEvent(new frame.contentWindow.Event('mahjong-v3-integrated-cloud-pull'))
-      }
-      return value
-     }})
+     appendOnly:onlyNewPlayersAdded,canRefresh,refresh:pull})
     display(message)
     if(message==='送信結果を確認中')delay=250
     if(message.startsWith('更新あり'))delay=15000
@@ -192,6 +212,22 @@ async function login(slot,credentials,register=false){
   frame.onload=()=>{
    if(!current()||!frame.contentDocument.getElementById('owner'))return
    loaded=true
+   recordInput=false
+   const doc=frame.contentDocument
+   for(const event of ['input','change'])doc.addEventListener(event,e=>{
+    if(e.target.closest('#matchArea'))recordInput=true
+   },true)
+   doc.getElementById('syncNow').onclick=()=>{if(!busy){display('確認中');schedule(0)}}
+   doc.getElementById('syncPull').onclick=resolveConflict
+   doc.getElementById('syncBackup').onclick=()=>{
+    const raw=accountLocal.getItem(lastMessage.includes('競合')?'mahjongV3Official':'beforeConflict')
+    if(!raw)return
+    const a=document.createElement('a')
+    a.download='mahjong-before-sync-'+Date.now()+'.json'
+    a.href=URL.createObjectURL(new Blob([raw],{type:'application/json'}))
+    a.click()
+    setTimeout(()=>URL.revokeObjectURL(a.href),30000)
+   }
    frame.contentDocument.getElementById('owner').textContent=email
    display(lastMessage)
    const saveState=frame.contentDocument.getElementById('saveStatus')

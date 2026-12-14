@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
 import {Script} from 'node:vm'
-const source=readFileSync(process.argv[3]||'mahjong-v4-T4.html','utf8')
+const source=readFileSync(process.argv[3]||'mahjong-v4-T5.html','utf8')
 const script=source.split('<script>(function(){')[1].split('})();</script>')[0]
 new Script('(function(){'+script+'})()')
 const {restoreAccount,syncStep,canonical,validate,reconstruct,syncFingerprint}=new Function(script.slice(0,script.indexOf('const game='))+'return {restoreAccount,syncStep,canonical:stableJson,validate:checkedBackup,reconstruct:reconstructBackup,syncFingerprint}')()
@@ -40,7 +40,7 @@ async function test(mode){
   if(mode==='race')write({...load(),players:[]})
   return restoreAccount({...opts,verifiedPull})
  }})
- if(['draft','edited'].includes(mode)){
+ if(mode==='edited'){
   assert.match(result,/競合/)
   assert.deepEqual(load(),data)
  }else{
@@ -51,3 +51,30 @@ async function test(mode){
 for(const mode of ['plain','opened','edited','draft'])await test(mode)
 await assert.rejects(test('race'),/比較後/)
 console.log('PASS: remote second hand, resume-only, real edit, draft, late change')
+// Legacy drafts must not be carried into either cloud write or comparison data.
+{
+ const data=reconstruct(snapshot.meta,snapshot.rows)
+ const suspended=data.suspendedMatches[0]
+ suspended.recordDraft={riichi:['1'],scores:{1:{han:3,fu:40}}}
+ assert(!JSON.stringify(validate(data)).includes('recordDraft'))
+ assert(suspended.recordDraft)
+ const game=JSON.parse(source.match(/^const game=(.*)$/m)[1])
+ assert(!game.includes('window.location.reload()'))
+ assert(!source.includes('parent.refreshView()'))
+ assert(!game.slice(game.indexOf('function captureRecordDraft'),game.indexOf('function restoreRecordDraft')).includes('save()'))
+ const draftApi=new Function('accountLocal',game.slice(game.indexOf('const draftStorageKey='),game.indexOf('function applyRemoteView'))+
+ 'function recordDraftKey(a){return a.id+"/"+a.hands.length}return {readDraft,writeDraft,clearDraft,recordDraftKey}')
+ function endpoint(){
+  const m=new Map()
+  return draftApi({getItem:k=>m.get(k)??null,setItem:(k,v)=>m.set(k,v),removeItem:k=>m.delete(k)})
+ }
+ const a=endpoint(),b=endpoint()
+ const draft={...suspended.recordDraft,key:a.recordDraftKey(suspended)}
+ a.writeDraft(suspended,draft)
+ assert.deepEqual(a.readDraft(suspended),draft)
+ assert.equal(b.readDraft(suspended),null)
+ assert.equal(a.readDraft({...suspended,hands:[...suspended.hands,{}]}),null)
+ a.clearDraft(suspended)
+ assert.equal(a.readDraft(suspended),null)
+ console.log('PASS: isolated draft, controls, no reload, no legacy draft in shared payload')
+}

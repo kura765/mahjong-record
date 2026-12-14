@@ -19,15 +19,15 @@ html=html.replaceAll(original,room)
 .replace(/   async signUp\(body\)\{[\s\S]*?signInWithPassword:body/,"   signInWithPassword:body")
 .replace('初めての方は「新規アカウント作成」から登録できます。','以前のテストと同じアカウントでログインしてください。')
 .replace('ログインすると対局履歴と成績が自動で開きます。','T6の検証用ルームでのみ保存・同期します。正式版の対局は表示されません。')
-.replace('<strong>v4.0</strong>','<strong>v4.0 T14　実機確認用</strong>')
+.replace('<strong>v4.0</strong>','<strong>v4.0 T14.1　実機確認用</strong>')
 .replace('対局記録は自動で同期されます。','検証用ルームで自動同期します。')
-.replace('v4.0<\\/span>', 'v4.0 T14 検証用<\\/span>')
-.replace('v4.0 ｜','T14 ｜')
-assert(html.includes('v4.0 T14 検証用')&&html.includes('legacy:null')&&html.includes('accountStorage(accountStorage(raw,allowedRoom),uid)'))
+.replace('v4.0<\\/span>', 'v4.0 T14.1 検証用<\\/span>')
+.replace('v4.0 ｜','T14.1 ｜')
+assert(html.includes('v4.0 T14.1 検証用')&&html.includes('legacy:null')&&html.includes('accountStorage(accountStorage(raw,allowedRoom),uid)'))
 assert(!html.includes(original)&&!html.includes('create_room')&&!html.includes('/auth/v1/signup')&&!html.includes('mahjong_v4_update_meta'))
 export const source=html.split('<script>(function(){')[1].split('})();</script>')[0]
 new Script('(function(){'+source+'})()')
-writeFileSync('mahjong-v4-T14.html',html)
+writeFileSync('mahjong-v4-T14.1.html',html)
 const sql=readFileSync('v4/account-meta.sql','utf8').split('create or replace function public.mahjong_v4_update_meta')[1].split('revoke all')[0]
 const body=sql.replace('if u is null or p_room_id is null then',`if u is distinct from '${owner}'::uuid or p_room_id is distinct from '${room}'::uuid
  or p_new_meta->>'trial' is distinct from 'mahjong-v4-t6'

@@ -1,6 +1,426 @@
-<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="referrer" content="no-referrer"><title>麻雀対局記録サイト v3.0｜閲覧専用</title><link rel="stylesheet" href="./shared-v3.css"></head>
-<body data-guest><div class="app">
-<header class="top"><div><div class="brand">麻雀対局記録サイト <span id="siteVersion" style="font-size:11px;font-weight:500;color:var(--muted)">v3.0 正式版</span></div></div><div class="status" id="saveStatus">● 閲覧専用</div><span id="globalCloudStatus" role="status" aria-live="polite" title="同期状態：確認中">読み込み中</span></header>
+<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="referrer" content="no-referrer"><meta name="referrer" content="no-referrer"><meta http-equiv="Content-Security-Policy" content="connect-src https://slwqyxkpruclsxiawvlu.supabase.co;object-src 'none';form-action 'none';script-src 'unsafe-inline'"><title>麻雀対局記録サイト v4.0｜閲覧専用</title><style>/* Shared visual source: v3.0 common UI; used by main and public viewer */
+
+:root{--bg:#f5f6f8;--card:#fff;--ink:#18212f;--muted:#6b7280;--line:#e5e7eb;--accent:#2563eb;--accent2:#eaf1ff;--green:#16834a;--red:#c24141;--shadow:0 5px 20px rgba(25,35,55,.06)}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Noto Sans JP",sans-serif;font-size:15px}button,input,select{font:inherit}input:not([type=checkbox]):not([type=radio]):not([type=hidden]),select,textarea{font-size:16px}button{cursor:pointer}.app{max-width:1080px;margin:auto;padding-bottom:88px}.top{padding:20px 18px 12px;display:flex;align-items:center;justify-content:space-between}.brand{font-size:20px;font-weight:800;letter-spacing:.02em}.sub{font-size:12px;color:var(--muted);margin-top:3px}.status{font-size:11px;color:var(--green);background:#e8f6ed;padding:6px 9px;border-radius:99px}.content{padding:8px 14px 24px}.page{display:none}.page.active{display:block}.h1{font-size:23px;font-weight:800;margin:10px 4px 5px}.lead{color:var(--muted);font-size:13px;margin:0 4px 18px}.card{background:var(--card);border:1px solid var(--line);border-radius:17px;padding:16px;margin-bottom:13px;box-shadow:var(--shadow)}.card h2{font-size:16px;margin:0 0 13px}.row{display:flex;gap:10px;align-items:center}.between{justify-content:space-between}.muted{color:var(--muted)}.small{font-size:12px}.btn{border:0;border-radius:12px;padding:13px 16px;font-weight:700;background:var(--accent);color:#fff;min-height:46px}.btn.secondary{background:var(--accent2);color:var(--accent)}.btn.ghost{background:#f1f3f6;color:#374151}.btn.danger{background:#fff0f0;color:var(--red)}.btn.full{width:100%}.btn:active,.nav button:active{transform:scale(.98)}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}.stat{background:#f7f8fa;border-radius:12px;padding:12px}.stat strong{display:block;font-size:20px}.stat span{font-size:11px;color:var(--muted)}.players{display:grid;grid-template-columns:repeat(2,1fr);gap:9px}.player{border:1px solid var(--line);border-radius:13px;padding:12px}.seat{font-size:11px;color:var(--muted);font-weight:700}.pname{font-weight:750;margin:4px 0}.points{font-size:21px;font-weight:800;font-variant-numeric:tabular-nums}.field{margin:12px 0}.field label{display:block;font-size:12px;color:var(--muted);font-weight:700;margin-bottom:6px}.field input,.field select{width:100%;height:46px;border:1px solid #d9dee7;border-radius:11px;background:#fff;padding:0 12px;color:var(--ink)}.field input:focus,.field select:focus{outline:2px solid #c9d9ff;border-color:var(--accent)}.seat-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:9px}.handhead{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}.round{font-size:21px;font-weight:850}.chip{background:#eef2f7;border-radius:99px;padding:5px 9px;font-size:11px;color:#475569}.choice{display:flex;gap:8px;flex-wrap:wrap}.choice label{flex:1;min-width:85px}.choice input{position:absolute;opacity:0}.choice span{display:block;text-align:center;padding:12px 8px;border:1px solid var(--line);border-radius:11px;background:#fff;font-weight:700}.choice input:checked+span{border-color:var(--accent);background:var(--accent2);color:var(--accent)}.checklist{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}.check{display:flex;align-items:center;gap:9px;padding:11px;border:1px solid var(--line);border-radius:11px;background:#fff}.check input{width:19px;height:19px;accent-color:var(--accent)}.divider{height:1px;background:var(--line);margin:14px 0}.logitem{padding:12px 0;border-bottom:1px solid var(--line)}.logitem:last-child{border:0}.logtitle{font-weight:700}.positive{color:var(--green)}.negative{color:var(--red)}.empty{text-align:center;padding:25px;color:var(--muted);font-size:13px}.nav{position:fixed;bottom:0;left:0;right:0;background:rgba(255,255,255,.96);backdrop-filter:blur(12px);border-top:1px solid var(--line);display:flex;justify-content:center;z-index:5;padding:7px max(8px,env(safe-area-inset-right)) calc(7px + env(safe-area-inset-bottom))}.navin{display:flex;max-width:600px;width:100%;justify-content:space-around}.nav button{border:0;background:transparent;color:#7b8492;font-size:10px;padding:6px 12px;display:flex;flex-direction:column;align-items:center;gap:3px;border-radius:10px}.nav button b{font-size:19px;font-weight:500}.nav-icon{width:21px;height:21px;display:block;flex-shrink:0}.match-activity{margin:12px 0 14px;padding:11px 10px;border:1px solid var(--line);border-radius:12px;background:#fafbfd}
+.match-activity-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
+.match-activity-table{width:100%;border-collapse:collapse;font-size:12px;white-space:nowrap;text-align:right}
+.match-activity-table th,.match-activity-table td{padding:8px 6px;border-bottom:1px solid var(--line)}
+.match-activity-table thead th{color:var(--muted);font-weight:600}
+.match-activity-table th:first-child{text-align:left;max-width:105px;overflow:hidden;text-overflow:ellipsis}
+.match-activity-table tr:last-child>*{border-bottom:0}
+.score-preview{margin-top:10px;padding:11px 12px;border-radius:10px;background:#eaf1ff;color:#1e3a69;font-size:13px;line-height:1.65}.score-preview strong{font-size:16px}.score-preview .muted{color:#526581}.nav button.active{color:var(--accent);background:var(--accent2)}.hidden{display:none!important}.notice{background:#fff8e8;border:1px solid #f2dfb2;color:#795b1a;border-radius:12px;padding:11px;font-size:12px;line-height:1.6}.table{width:100%;border-collapse:collapse;font-size:13px}.table th,.table td{padding:10px 7px;border-bottom:1px solid var(--line);text-align:left}.table th{color:var(--muted);font-size:11px}.actions{display:flex;gap:8px;flex-wrap:wrap}.actions .btn{flex:1}.footnote{font-size:11px;color:var(--muted);line-height:1.6;margin:12px 3px}.tag{font-size:10px;padding:4px 7px;background:#eef2f7;border-radius:99px;color:#586273}
+@media(min-width:700px){.content{padding:14px 24px 30px}.top{padding:24px 26px 12px}.h1{font-size:27px}.card{padding:20px}.players{grid-template-columns:repeat(4,1fr)}.seat-grid{grid-template-columns:repeat(4,1fr)}.nav{position:fixed;top:auto;bottom:0;border-top:1px solid var(--line);border-bottom:0;padding:8px;background:rgba(245,246,248,.94)}.navin{max-width:800px}.app{padding-bottom:90px}}
+
+.record-match-choice{display:flex;flex-direction:column;align-items:flex-start;gap:4px;width:100%;border:1px solid var(--line);border-radius:11px;background:#fff;padding:12px;margin:7px 0;cursor:pointer;text-align:left;color:var(--ink)}
+.record-match-choice.selected{background:var(--accent2);border-color:var(--accent);color:var(--accent)}
+.record-match-choice strong{font-size:15px;overflow-wrap:anywhere}
+/* Prevent whole-page sideways panning; independent tables keep horizontal scrolling. */
+html,body{width:100%;max-width:100%;overflow-x:hidden;overscroll-behavior-x:none}
+.app{width:100%;min-width:0}
+.content,.card,.players,.player{min-width:0}
+.player .points,.player .pname{overflow-wrap:anywhere}
+/* v2.22: expand only the match whose historical detail is needed. */
+.history-entry{border:1px solid var(--line);border-radius:13px;background:#fff;margin:9px 0;min-width:0;overflow:hidden}
+.history-entry-summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:12px;justify-content:space-between;padding:13px 12px;min-height:72px}
+.history-entry-summary::-webkit-details-marker{display:none}
+.history-entry-summary::marker{content:""}
+.history-entry-summary:focus-visible{outline:2px solid var(--accent);outline-offset:-2px;border-radius:13px}
+.history-entry-overview{display:block;min-width:0;flex:1}
+.history-entry-top{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.history-entry-top .logtitle{min-width:0;overflow-wrap:anywhere}
+.history-entry-meta{display:block;overflow-wrap:anywhere;margin-top:5px;line-height:1.45}
+.history-entry-summary .settings-chevron{width:10px;height:10px;flex:none;border-right:2px solid #64748b;border-bottom:2px solid #64748b;transform:rotate(45deg);transition:transform .15s}
+.history-entry[open]>.history-entry-summary .settings-chevron{transform:rotate(225deg)}
+.history-entry-body{padding:12px;border-top:1px solid var(--line)}
+/* v2.21: six collapsible settings sections, preserving form controls on close. */
+.settings-accordion{padding:0;overflow:visible}
+.settings-accordion-summary{list-style:none;display:flex;justify-content:space-between;align-items:center;min-height:58px;padding:16px;font-size:16px;font-weight:750;cursor:pointer;gap:12px}
+.settings-accordion-summary::-webkit-details-marker{display:none}
+.settings-accordion-summary::marker{content:""}
+.settings-accordion-summary:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:14px}
+.settings-accordion-summary .settings-chevron{width:10px;height:10px;flex:none;border-right:2px solid #64748b;border-bottom:2px solid #64748b;transform:rotate(45deg);transition:transform .15s}
+.settings-accordion[open]>.settings-accordion-summary .settings-chevron{transform:rotate(225deg)}
+.settings-accordion[open]>.settings-accordion-summary{border-bottom:1px solid var(--line)}
+.settings-accordion-body{padding:0 16px 16px;min-width:0}
+.settings-update-history{margin-top:16px}
+.settings-update-history .patch-card{box-shadow:none;margin-bottom:0}
+/* User-requested mobile layout refinements */
+.checklist{display:grid!important;grid-template-columns:1fr!important;gap:0!important;border:1px solid var(--line);border-radius:13px;padding:0 12px;background:#fff}
+.check{display:flex;align-items:center;gap:11px;padding:13px 4px;border:0;border-bottom:1px solid var(--line);border-radius:0;background:transparent;min-height:48px}
+.check:last-child{border-bottom:0}
+#startForm .seat-grid{display:grid!important;grid-template-columns:1fr!important;gap:0}
+.logtitle{line-height:1.5;overflow-wrap:anywhere}
+.logitem .row.between{display:block}
+.logitem .row.between>span{display:block;text-align:left;margin-top:5px;line-height:1.5;overflow-wrap:anywhere}
+
+
+/* Four-player selector panels */
+.win-select-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;align-items:start}
+.win-select-row>.field{min-width:0;margin:8px 0}
+.win-select-row .checklist{padding:0 5px}
+.win-select-row .check{font-size:13px;padding:11px 2px;gap:5px;min-width:0;overflow-wrap:anywhere}
+.win-select-row .check input{flex:none;width:17px;height:17px}
+.win-select-row:has(#loserField.hidden){grid-template-columns:1fr}
+.check input:disabled{opacity:.25}
+.check:has(input:disabled){color:#9ca3af;background:#f8f9fb}
+.hand-log-entry{display:flex;flex-direction:column;gap:6px}
+.hand-log-result{font-size:14px;line-height:1.6;overflow-wrap:anywhere}
+.hand-log-riichi{font-size:13px;line-height:1.5;color:var(--muted)}
+.hand-log-delta{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:13px;line-height:1.5}
+.hand-log-delta span{white-space:nowrap}
+@media(max-width:360px){.win-select-row{gap:6px}.win-select-row .check{font-size:12px}}
+
+/* Identical option widths for ron, tsumo, and draw */
+.win-select-row:has(#loserField.hidden){grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+#drawFields>.field{width:calc(50% - 5px)}
+@media(max-width:360px){.win-select-row{gap:6px}#drawFields>.field{width:calc(50% - 3px)}}
+/* Unified player selection controls */
+.field .checklist{padding:0 8px!important;gap:0!important}
+.field .checklist .check{display:flex!important;align-items:center!important;min-height:48px!important;margin:0!important;padding:10px 4px!important;font-size:13px!important;font-weight:600!important;color:var(--ink);line-height:1.35;gap:7px!important;border-bottom:1px solid var(--line)!important;overflow-wrap:anywhere}
+.field .checklist .check:last-child{border-bottom:0!important}
+.field .checklist .check input[type=checkbox],.field .checklist .check input[type=radio]{appearance:auto;-webkit-appearance:auto;width:19px!important;height:19px!important;min-width:19px;flex:0 0 19px;margin:0!important;padding:0!important;border:0!important;accent-color:var(--accent)}
+.start-error{color:#b42318;background:#fff1ef;border:1px solid #ffccc8;border-radius:10px;padding:10px 12px;margin:10px 0;font-size:13px;font-weight:650}
+.start-invalid{border-color:#d92d20!important;outline:1px solid #d92d20}
+
+/* v4: identical geometry for win / discarder / tenpai selectors */
+.win-select-row{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;align-items:start}
+#drawFields>.field{width:calc((100% - 10px)/2);min-width:0;margin:8px 0}
+.win-select-row>.field{margin:8px 0}
+#winFields .win-select-row .field>label,#drawFields>.field>label{height:20px;line-height:20px;margin-bottom:6px;white-space:nowrap}
+#winFields .checklist,#drawFields .checklist{padding:0 8px!important;margin:0!important;min-height:0}
+#winFields .checklist .check,#drawFields .checklist .check{height:50px!important;min-height:50px!important;max-height:50px!important;padding:0 4px!important;line-height:1.25!important;margin:0!important;box-sizing:border-box!important}
+@media(max-width:360px){.win-select-row{gap:6px}#drawFields>.field{width:calc((100% - 6px)/2)}}
+
+/* v5: common geometry for each four-seat choice panel. */
+#winFields .win-select-row,#drawFields .win-select-row{
+  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;align-items:start;
+}
+#winFields .win-select-row>.field,#drawFields .win-select-row>.field{
+  width:auto!important;min-width:0;margin:8px 0!important;
+}
+#winFields .win-select-row>.field>label,#drawFields .win-select-row>.field>label{
+  display:block;height:20px!important;line-height:20px!important;margin:0 0 6px!important;
+  font-size:12px;white-space:nowrap;
+}
+#winFields .checklist,#drawFields .checklist,#riichiList{
+  padding:0 8px!important;gap:0!important;border:1px solid var(--line)!important;
+  box-sizing:border-box!important;
+}
+#winFields .checklist .check,#drawFields .checklist .check,#riichiList .check{
+  display:flex!important;align-items:center!important;
+  height:50px!important;min-height:50px!important;max-height:50px!important;
+  padding:0 4px!important;margin:0!important;
+  border:0!important;border-bottom:1px solid var(--line)!important;
+  font-size:13px!important;line-height:1.2!important;
+  box-sizing:border-box!important;
+}
+#winFields .checklist .check:last-child,#drawFields .checklist .check:last-child,#riichiList .check:last-child{
+  border-bottom:0!important;
+}
+/* The riichi-only selector shown on an intermediate draw uses the same 2-column slot width. */
+#riichiList{width:calc((100% - 10px)/2);min-width:0}
+@media(max-width:360px){
+  #winFields .win-select-row,#drawFields .win-select-row{gap:6px}
+  #riichiList{width:calc((100% - 6px)/2)}
+}
+
+/* v6: intermediate draw uses exactly the same slot structure as exhaustive draw. */
+#intermediateFields .win-select-row{
+ display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px!important;align-items:start;
+}
+#intermediateFields .win-select-row>.field{width:auto!important;min-width:0;margin:8px 0!important}
+#intermediateFields .win-select-row>.field #riichiField{margin:0!important}
+#intermediateFields #riichiField>label{
+ display:block;height:20px!important;line-height:20px!important;margin:0 0 6px!important;
+ font-size:12px!important;white-space:nowrap;
+}
+#intermediateFields #riichiList{
+ width:100%!important;min-width:0!important;padding:0 8px!important;margin:0!important;
+ border:1px solid var(--line)!important;box-sizing:border-box!important;
+}
+#intermediateFields #riichiList .check{
+ display:flex!important;align-items:center!important;
+ height:50px!important;min-height:50px!important;max-height:50px!important;
+ padding:0 4px!important;margin:0!important;box-sizing:border-box!important;
+ font-size:13px!important;line-height:1.2!important;
+}
+#riichiNormalLocation #riichiList{width:100%!important}
+@media(max-width:360px){#intermediateFields .win-select-row{gap:6px!important}}
+.locked-tenpai{opacity:.85}#handError{margin:10px 0 0}
+
+.final-rank{display:grid;grid-template-columns:32px minmax(0,1fr) 90px 74px;align-items:center;gap:6px;padding:10px 0;border-bottom:1px solid var(--line);font-size:13px}
+.final-rank:last-child{border-bottom:0}.final-rank .final-point{text-align:right;font-variant-numeric:tabular-nums}.final-name{overflow-wrap:anywhere;font-weight:650}
+.final-head{display:flex;justify-content:space-between;gap:10px;align-items:center}.final-details{margin-top:7px}.final-reason{font-size:12px;color:var(--muted);margin-top:4px}
+
+/* v2.1 per-hand editor */
+#edit .choice input{pointer-events:none}.edit-hand-list{margin-top:10px}.edit-hand-row{border-bottom:1px solid var(--line);padding:10px 0}.edit-hand-row:last-child{border-bottom:0}.edit-hand-row-top{display:flex;justify-content:space-between;align-items:start;gap:9px}.edit-hand-row .btn{min-height:36px;padding:7px 11px;flex-shrink:0}.edit-inline-sub{font-size:12px;color:var(--muted);line-height:1.65;margin-top:4px}.edit-picker-pair{display:grid;grid-template-columns:1fr 1fr;gap:10px}.edit-picker-pair>.field{min-width:0}.edit-picker-pair .checklist{width:100%}.edit-picker-pair .check{min-width:0}.edit-picker-pair .check input{flex-shrink:0}.edit-score-list{display:grid;grid-template-columns:1fr;gap:8px}.edit-score-card{background:#f8fafc;border:1px solid var(--line);border-radius:12px;padding:12px}.edit-error{background:#fff0f0;border:1px solid #f3b5b5;color:#a52525;border-radius:10px;padding:10px 12px;margin-top:10px;font-size:13px;line-height:1.5}.edit-history-heading{margin-top:10px;font-size:12px;font-weight:700;color:var(--muted)}.edit-action-row{margin-top:13px}.edit-subdued{font-size:12px;color:var(--muted);margin:6px 0 12px}
+
+/* v2.2 player statistics */
+.stats-filter-row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.stats-filter-row .field{min-width:0;margin:5px 0 12px}
+.stats-filter-row select,.stats-filter-row input{min-width:0}
+.stats-table-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
+.stats-main-table{min-width:440px;font-variant-numeric:tabular-nums}
+.stats-main-table th:not(:first-child),.stats-main-table td:not(:first-child){text-align:right;white-space:nowrap}
+.stats-player-button{border:0;background:none;padding:7px 2px;color:var(--accent);text-decoration:underline;text-underline-offset:3px;font-weight:700;text-align:left}
+.stats-key-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin-bottom:14px}
+.stats-key{border-radius:12px;background:#f7f8fa;padding:12px;min-width:0}
+.stats-key small{font-size:11px;color:var(--muted);display:block;margin-bottom:5px}
+.stats-key strong{font-size:17px;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+.stats-detail-heading{font-weight:700;font-size:13px;margin:15px 0 9px}
+.stats-rank-dist{display:grid;gap:10px}
+.stats-rank-dist>div{display:grid;grid-template-columns:30px 1fr 92px;align-items:center;gap:8px;font-size:12px}
+.stats-rank-dist>div span:last-child{text-align:right;font-variant-numeric:tabular-nums}
+.stats-bar-track{height:8px;border-radius:6px;background:#edf1f5;overflow:hidden}
+.stats-bar-fill{height:100%;background:#2563eb;border-radius:6px}
+.stats-chart-details{margin-top:16px;border-top:1px solid var(--line);padding-top:14px}
+.stats-chart-details summary{cursor:pointer;color:var(--accent);font-weight:700;font-size:13px}
+.stats-chart-title{font-size:13px;font-weight:700;margin:17px 0 5px}
+.stats-svg{display:block;width:100%;max-width:450px;height:auto;background:#f8fafc;border-radius:12px;border:1px solid var(--line)}
+.stats-note{line-height:1.6;margin-top:8px}
+
+/* v2.4 */
+.auto-title-row{display:flex;gap:7px;align-items:stretch}
+.auto-title-row input{min-width:0;flex:1}
+.auto-title-row button{flex:0 0 auto;white-space:nowrap;padding:7px 10px;min-height:44px}
+.stats-key strong{display:block;font-size:21px;font-variant-numeric:tabular-nums}
+.stats-key .small{margin-top:5px;font-size:12px;font-variant-numeric:tabular-nums}
+
+/* Mobile start form: full-width title/date fields and buttons */
+#startForm>.stats-filter-row{grid-template-columns:minmax(0,1fr);gap:0}
+#startForm>.stats-filter-row>.field{min-width:0;width:100%}
+#startForm .auto-title-row{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:8px;width:100%}
+#startForm .auto-title-row input{min-width:0;width:100%}
+#startForm .auto-title-row button{white-space:nowrap}
+#startForm>.actions{display:grid;grid-template-columns:minmax(0,1fr);gap:9px}
+#startForm>.actions .btn{min-width:0;width:100%;white-space:nowrap;font-size:clamp(13px,3.7vw,15px);padding-left:8px;padding-right:8px}
+@media(min-width:700px){
+#startForm>.stats-filter-row{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+#startForm>.actions{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+
+/* iOS date picker: native control is the invisible hit target; visual date is a normal span. */
+#startForm .stats-filter-row,
+#startForm .stats-filter-row>.field{min-width:0;max-width:100%}
+#startForm .stats-filter-row>.field input{max-width:100%;box-sizing:border-box}
+.start-date-shell{
+ position:relative!important;display:block!important;
+ width:100%!important;max-width:100%!important;min-width:0!important;
+ height:46px;overflow:hidden;box-sizing:border-box;
+ border:1px solid #d9dee7;border-radius:11px;background:#fff;
+}
+.start-date-display{
+ display:flex;align-items:center;justify-content:center;
+ width:100%;height:100%;box-sizing:border-box;
+ padding:0 12px;text-align:center;white-space:nowrap;color:var(--ink);
+ font-size:15px;pointer-events:none;
+}
+#startMatchDate{
+ display:block!important;position:absolute!important;
+ inset:0!important;top:0!important;left:0!important;
+ width:100%!important;height:100%!important;
+ min-width:0!important;max-width:100%!important;
+ box-sizing:border-box!important;margin:0!important;padding:0!important;
+ opacity:0!important;border:0!important;
+ cursor:pointer;z-index:1;
+}
+.start-date-shell:focus-within{outline:2px solid #c9d9ff;border-color:var(--accent)}
+.match-management{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.match-management .btn{font-size:12px;min-height:40px;padding:9px 12px}
+.match-inactive{opacity:.72}
+
+/* v2.7 player picker and registration management */
+.start-player-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:stretch}
+.start-player-row input{min-width:0;width:100%}
+.start-player-choose{min-width:78px;white-space:nowrap;padding:8px 10px!important}
+.start-player-choices{margin:7px 0 3px;border:1px solid var(--line);border-radius:11px;overflow:hidden;background:#fff}
+.start-player-item{display:block;width:100%;min-height:45px;padding:11px 14px;background:#fff;border:0;border-bottom:1px solid var(--line);color:var(--ink);text-align:left;font-size:14px}
+.start-player-item:last-child{border-bottom:0}
+.start-player-item:active{background:var(--accent2)}
+.start-player-empty{padding:12px;color:var(--muted);font-size:12px}
+.player-manage-row{display:flex;align-items:center;gap:6px;padding:10px 0;border-bottom:1px solid var(--line)}
+.player-manage-row:last-child{border-bottom:0}
+.player-manage-row .btn{min-height:37px;padding:7px 10px;font-size:12px;flex:0 0 auto}
+.player-manage-name{flex:1;min-width:0;overflow-wrap:anywhere;font-weight:600}
+.player-edit-input{flex:1;min-width:0;width:100%;height:40px;border-radius:9px;border:1px solid #d9dee7;padding:0 10px}
+
+/* v2.8 */
+.start-players-heading{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:16px 0 10px}
+.start-players-heading h2{margin:0!important}
+.start-players-heading .clear-start-players{min-height:37px;padding:8px 11px;font-size:12px;flex-shrink:0;white-space:nowrap}
+.patch-card{padding:0!important;overflow:hidden}
+.patch-card details>summary{display:flex;align-items:center;justify-content:space-between;cursor:pointer;list-style:none;padding:15px 16px;font-weight:700}
+.patch-card details>summary::-webkit-details-marker{display:none}
+.patch-card .patch-version{font-size:12px;font-weight:500;color:var(--muted);margin-left:8px}
+.patch-card .patch-expand{font-size:19px;color:var(--muted);font-weight:400}
+.patch-card details[open] .patch-expand{transform:rotate(45deg)}
+.patch-entries{border-top:1px solid var(--line);padding:0 16px 12px}
+.patch-entries section{padding:12px 0;border-bottom:1px solid var(--line)}
+.patch-entries section:last-child{border-bottom:0}
+.patch-entries h3{margin:0 0 4px;font-size:13px}
+.patch-entries p{margin:0;color:var(--muted);font-size:12px;line-height:1.65}
+/* v2.24: history list must not inherit empty-state padding or alignment */
+#historyList{padding:0;text-align:left;min-width:0;color:var(--ink)}
+#historyList .history-entry-summary,#historyList .history-entry-body{text-align:left}
+#historyList .history-entry-meta{text-align:left}
+#historyList .history-entry-names{justify-content:flex-start}
+#historyList .history-entry-top .tag{flex-shrink:0}
+#historyList .history-entry:first-child{margin-top:0}
+#historyList .history-entry:last-child{margin-bottom:0}
+/* v2.23: compact mobile history and settings */
+.history-entry-names{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 4px;margin-top:3px;line-height:1.45}
+.history-entry-names>span{max-width:100%;overflow-wrap:anywhere}
+.history-name-separator{color:var(--muted)}
+.compact-stack{display:flex;flex-direction:column;align-items:stretch;gap:6px}
+.compact-stack .btn{flex:none;width:100%;min-height:44px;padding:9px 10px}
+#startRulesDetails .seat-grid,#settingsRules .seat-grid{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:6px 8px!important}
+#startRulesDetails .field,#settingsRules .field{min-width:0;margin:4px 0 6px}
+#startRulesDetails .field label,#settingsRules .field label{margin-bottom:3px}
+#startRulesDetails .field input,#settingsRules .field input{height:44px;padding:0 9px;min-width:0}
+#settings .settings-accordion-summary{min-height:48px;padding:10px 12px}
+#settings .settings-accordion-body{padding:0 12px 12px}
+#settings .settings-accordion-body>p{margin:8px 0;line-height:1.5}
+#startRulesDetails{padding:9px!important;margin:7px 0!important}
+@media(max-width:699px){
+ .content:has(#history.active){padding-left:5px;padding-right:5px}
+ #history>.card{padding:7px 5px}
+ #history .history-entry-summary{padding:9px 7px;gap:6px;min-height:0}
+ #history .history-entry-body{padding:8px 5px}
+ #history .history-entry-top{gap:5px}
+ #history .match-activity-table{table-layout:fixed;width:100%;min-width:0;font-size:12px}
+ #history .match-activity-table th,#history .match-activity-table td{padding:7px 1px;text-align:center;white-space:nowrap}
+ #history .match-activity-table th:first-child{width:31%;max-width:none;text-align:left;white-space:normal;overflow-wrap:anywhere;overflow:visible;text-overflow:clip}
+ #history .match-activity-table thead th{font-size:11px}
+ #history .match-activity-scroll{max-width:100%}
+}
+@media(min-width:700px){
+ #startRulesDetails .seat-grid,#settingsRules .seat-grid{grid-template-columns:repeat(4,minmax(0,1fr))!important}
+}
+/* v2.25: point differences relative to the tapped player */
+#scorePlayers .score-player{display:block;text-align:left;background:#fff;color:var(--ink);width:100%;font:inherit;cursor:pointer;min-width:0}
+#scorePlayers .score-player>span{display:block}
+#scorePlayers .score-player.score-reference{border-color:var(--accent);background:var(--accent2)}
+#scorePlayers .score-player:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+#scorePlayers .score-gap-plus{color:#2563eb}
+#scorePlayers .score-gap-minus{color:#c24141}
+/* v2.27 */
+.rule-other{border:1px solid var(--line);border-radius:11px;margin:8px 0;padding:0 9px}
+.rule-other>summary{cursor:pointer;font-weight:700;padding:10px 0}
+.rule-other-body{border-top:1px solid var(--line);padding:4px 0 6px}
+.rule-switch{display:flex;align-items:center;gap:8px;min-height:44px;font-size:13px;line-height:1.4}
+.rule-switch input{width:20px;height:20px;flex:0 0 20px;accent-color:var(--accent);margin:0}
+/* v2.29: per-player compact hand log */
+#handLog{padding:0;text-align:left;min-width:0;margin-top:8px}
+.hand-compact-entry{padding:10px 0;border-bottom:1px solid var(--line);min-width:0;text-align:left}
+.hand-compact-entry:last-child{border-bottom:0;padding-bottom:2px}
+.hand-compact-header{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:6px}
+.hand-compact-title{display:flex;flex-wrap:wrap;align-items:center;gap:5px;min-width:0;font-size:14px;color:var(--ink)}
+.hand-compact-title .tag{white-space:nowrap}
+.hand-compact-header .btn{flex:0 0 auto;min-height:34px;padding:6px 11px;font-size:12px}
+.hand-compact-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr) minmax(70px,auto);align-items:baseline;gap:6px;padding:4px 0;font-size:13px;line-height:1.4}
+.hand-compact-name{font-weight:650;overflow-wrap:anywhere;color:var(--ink)}
+.hand-compact-role{color:var(--muted);overflow-wrap:anywhere}
+.hand-compact-points{text-align:right;white-space:nowrap;font-weight:650;font-variant-numeric:tabular-nums}
+.hand-compact-legacy{font-size:12px;color:var(--muted);line-height:1.5;overflow-wrap:anywhere}
+/* v2.30: inline backup filename */
+.backup-name-field{margin:10px 0 8px}
+.backup-name-row{display:flex;align-items:center;gap:8px}
+.backup-name-row input{flex:1;min-width:0;width:100%}
+.backup-name-row>span{flex:none}
+/* v2.34: previous match shortcuts */
+.start-inherit-actions{display:grid;grid-template-columns:1fr;gap:6px;margin:8px 0 5px}
+.start-inherit-actions .btn{width:100%;min-height:38px;font-size:13px}
+#inheritPreviousNote{overflow-wrap:anywhere;margin-bottom:6px}
+.seat-rotation-actions{display:grid;grid-template-columns:1fr 1fr;gap:6px;min-width:0}
+#startForm .auto-title-row{gap:4px}
+#startForm .auto-title-row button{padding:7px 6px;font-size:12px}
+.applied-rules{margin:10px 0;border:1px solid #dbe2ea;border-radius:10px;padding:10px 12px}
+.applied-rules summary{display:flex;align-items:center;justify-content:space-between;gap:8px;cursor:pointer;font-size:14px;font-weight:700;list-style:none}
+.applied-rules summary::-webkit-details-marker{display:none}
+.applied-rules[open]>summary .settings-chevron{transform:rotate(180deg)}
+.applied-rules dl{margin:10px 0 0;font-size:13px}
+.applied-rules dl>div{display:flex;justify-content:space-between;gap:10px;padding:5px 0;border-top:1px solid #e5e7eb}
+.applied-rules dt{color:var(--muted);min-width:0}
+.applied-rules dd{margin:0;text-align:right;font-weight:600;overflow-wrap:anywhere}
+.stats-rank-stacked{display:flex;height:30px;overflow:hidden;border-radius:8px;margin:8px 0}
+.stats-rank-stacked>div{display:flex;align-items:center;justify-content:center;overflow:hidden;white-space:nowrap;color:white;font-size:11px;font-weight:700}
+.stats-rank-labels{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;margin-bottom:14px;text-align:center;font-size:12px}
+.stats-rank-labels>div{display:grid;gap:2px}
+.stats-rank-labels span{color:var(--muted)}
+.stats-extra .stats-key-grid{margin:12px 0 0}
+.stats-extra .stats-note{margin-top:8px}
+.stats-ci-body{display:grid;gap:12px;margin-top:12px}
+.stats-ci-item{background:#f7f8fa;border-radius:10px;padding:12px;min-width:0}
+.stats-ci-item small{display:block;font-size:12px;color:var(--muted);margin-bottom:4px}
+.stats-ci-item strong{display:block;font-size:21px;font-variant-numeric:tabular-nums}
+.stats-ci-range{font-size:13px;margin:6px 0;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.stats-member-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.stats-member-option{display:flex!important;align-items:center;gap:8px;padding:9px;background:#f7f8fa;border-radius:8px;min-width:0;margin:0!important;cursor:pointer}
+.stats-member-option input[type=checkbox]{width:18px;height:18px;flex:0 0 18px;margin:0;accent-color:var(--accent)}
+.stats-member-option span{overflow-wrap:anywhere;min-width:0;font-size:13px}
+#statsExtraFilters{margin-bottom:12px}
+.xls-file-row{display:flex;align-items:center;gap:8px;min-height:46px;padding:5px 10px;border:1px solid #d9dee7;border-radius:11px;background:#fff;min-width:0}.xls-file-row .btn{flex:0 0 auto;min-height:32px;padding:5px 10px;font-size:13px;line-height:1.3}.xls-file-row #xlsFileName{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:15px;line-height:1.4;color:var(--ink)}
+.xls-file-row #xlsFileClear{flex:0 0 auto;padding:5px 8px;color:var(--muted);min-height:32px}
+.xls-file-row #xlsFileClear.hidden{display:none!important}
+#scorePlayers .score-player-wrap{position:relative;min-width:0;display:flex;flex-direction:column;border:1px solid var(--line);border-radius:13px;background:#fff;overflow:hidden}
+#scorePlayers .score-player-wrap .score-player{border:0;border-radius:0;flex:1;padding:10px 10px 5px}
+#scorePlayers .score-player-wrap:has(.score-reference){border-color:var(--accent)}
+#scorePlayers .quick-riichi{margin:4px 9px 8px;padding:5px 4px;min-height:32px;border:1px solid #d9dee7;border-radius:7px;background:#f5f6f8;color:var(--ink);font-weight:700;font-size:13px;touch-action:manipulation}
+#scorePlayers .quick-riichi.is-riichi{background:#b91c1c;border-color:#b91c1c;color:white}
+.score-preview .pay-line{font-weight:700;color:#a32f2f}
+#xlsPeriodDates input{min-width:0;max-width:100%}
+.cloud-frame{display:block;width:100%;height:min(78vh,900px);min-height:520px;border:1px solid var(--line);border-radius:12px;background:#fff}
+.cloud-embed-help{font-size:12px;line-height:1.7;color:var(--muted)}
+.cloud-embed-actions{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+.cloud-embed-actions .btn{flex:1 1 150px}
+.navin button{min-width:0;flex:1;padding-left:3px;padding-right:3px}
+@media(max-width:480px){.cloud-frame{height:calc(100dvh - 200px);min-height:490px}.cloud-section .card{padding:10px}}
+
+/* v3.0 player comparison: compact mobile-first, no horizontal table scrolling */
+.stats-view-switch{padding:12px 15px}
+.stats-view-buttons{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+.stats-view-buttons button{min-width:0;min-height:43px;padding:8px 4px;border:1px solid #d9dee7;border-radius:11px;background:#fff;color:#475569;font-size:13px;font-weight:750}
+.stats-view-buttons button.stats-view-on{background:#eaf1ff;border-color:#2563eb;color:#1d4ed8}
+.compare-controls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin:12px 0}
+.compare-controls .field{margin:0;min-width:0}
+.compare-controls select{min-width:0;width:100%;padding:0 6px;text-overflow:ellipsis}
+.compare-mode{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin:12px 0}
+.compare-mode button{border:1px solid #d9dee7;background:#fff;border-radius:10px;padding:10px 4px;font-weight:700;font-size:13px;color:#475569}
+.compare-mode button.active{border-color:#2563eb;color:#1d4ed8;background:#eaf1ff}
+.compare-actions{display:flex;gap:7px;align-items:center;justify-content:space-between}
+.compare-actions button{min-height:35px;padding:6px 10px}
+.compare-section{margin:17px 0 0;border-top:1px solid #e5e7eb;padding-top:15px;min-width:0}
+.compare-section h3{font-size:14px;margin:0 0 10px}
+.compare-mini-table{width:100%;border-collapse:collapse;table-layout:fixed;font-variant-numeric:tabular-nums}
+.compare-mini-table th,.compare-mini-table td{border-bottom:1px solid #e5e7eb;padding:9px 2px;text-align:center;font-size:clamp(9px,2.6vw,12px);overflow-wrap:anywhere}
+.compare-mini-table th:first-child,.compare-mini-table td:first-child{width:27%;text-align:left}
+.compare-mini-table th{color:#64748b;font-weight:750}
+.compare-mini-table strong{color:#1d4ed8}
+.compare-tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;margin:10px 0}
+.compare-tabs button{min-width:0;padding:9px 3px;border:1px solid #d9dee7;background:#fff;border-radius:9px;font-size:12px}
+.compare-tabs button.active{background:#eaf1ff;color:#1d4ed8;border-color:#2563eb;font-weight:750}
+.compare-stack{height:23px;display:flex;width:100%;border-radius:6px;overflow:hidden}
+.compare-stack span{display:flex;align-items:center;justify-content:center;min-width:0;color:white;font-size:10px;font-weight:700}
+.compare-stack-labels{display:flex;gap:9px;flex-wrap:wrap;justify-content:center;margin-top:8px;font-size:11px;color:#64748b}
+.compare-chart{width:100%;height:auto;max-height:285px;display:block}
+.compare-caption{font-size:11px;color:#6b7280;line-height:1.6;margin-top:7px}
+.compare-small-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.compare-stat-box{padding:10px;border-radius:10px;background:#f5f6f8;min-width:0}
+.compare-stat-box strong{font-size:18px;display:block;margin:5px 0}
+.compare-stat-box small{font-size:11px;color:#64748b}
+.compare-ci-table th,.compare-ci-table td{padding:7px 2px}
+.compare-section details summary{cursor:pointer;font-weight:700}
+.compare-section details[open] summary{margin-bottom:12px}
+.compare-input{display:flex;gap:8px;align-items:center;margin:8px 0}
+.compare-input input{min-width:0;max-width:110px;height:38px;border:1px solid #d9dee7;border-radius:9px;padding:5px 9px}
+@media(max-width:360px){.compare-mini-table th,.compare-mini-table td{font-size:9px;padding:8px 1px}.compare-stack span{font-size:9px}}
+/* History filters v3.0 */
+#history .history-filter-summary{margin:12px 1px 6px;min-height:18px}
+#history #historyAdvancedFilter{margin:7px 0 0}
+#history #historyAdvancedFilter .stats-filter-row{align-items:end}
+#history #historyFilter{width:100%}
+</style></head>
+<body data-guest><form id="viewCodeForm" style="padding:12px 18px;display:flex;gap:8px;align-items:center;flex-wrap:wrap"><label for="viewCode">閲覧コード</label><input id="viewCode" type="text" autocomplete="off" spellcheck="false" required><button class="btn" type="submit">閲覧する</button><span role="status" id="viewCodeStatus"></span></form><div class="app">
+<header class="top"><div><div class="brand">麻雀対局記録サイト <span id="siteVersion" style="font-size:11px;font-weight:500;color:var(--muted)">v4.0 閲覧専用</span></div></div><div class="status" id="saveStatus">● 閲覧専用</div><span id="globalCloudStatus" role="status" aria-live="polite" title="同期状態：確認中">読み込み中</span></header>
 <main class="content">
 <p id="guestError" class="notice hidden" role="alert"></p><section class="page active" id="home"><div class="h1">ホーム</div><p class="lead">共有ルームの対局記録</p><div class="card"><div class="row between"><div><div class="small muted">現在の対局</div><div style="font-size:19px;font-weight:800;margin-top:3px" id="homeCurrent">対局はありません</div></div><span class="tag" id="homeTag">待機中</span></div><div class="divider"></div><div class="actions"><button class="btn secondary full hidden" id="resumeBtn" onclick="showPage('record')">対局を見る</button></div>
 </div><div class="stats"><div class="stat"><strong id="matchCount">0</strong><span>保存した半荘</span></div><div class="stat"><strong id="playerCount">0</strong><span>参加プレイヤー</span></div><div class="stat"><strong id="totalHands">0</strong><span>記録した局数</span></div></div><div class="card" style="margin-top:13px"><h2>最近の対局</h2><div id="recentMatches" class="empty">まだ対局記録がありません。</div></div></section><section class="page" id="record"><div class="h1">対局記録</div><div class="card"><h2>閲覧する半荘を選択</h2><div id="recordMatchList"></div></div><div id="noMatch" class="card empty">閲覧する半荘を選んでください。</div><div id="matchArea" class="hidden"><div class="card"><div class="row between"><strong id="recordTitleLabel">半荘</strong></div><div id="matchMetaActive" class="hidden"></div><div id="recordAppliedRules"></div></div><div class="card"><div class="handhead"><div><div class="small muted">現在の局</div><div class="round" id="roundLabel">東1局</div></div><span class="chip" id="honbaLabel">0本場 ・ 供託0本</span></div><div class="players" id="scorePlayers"></div></div>
@@ -26,4 +446,758 @@
 </section>
 <section class="page" id="sync"><div class="h1">同期</div><div class="card"><h2>共有ルーム</h2><p id="roomName"></p><p id="expiry" class="small muted"></p><button id="refresh" class="btn secondary">最新の記録を取得</button></div></section>
 <section class="page" id="settings"><div class="h1">設定</div><div class="card"><h2>閲覧専用</h2><p class="small muted">このリンクでは対局記録と成績を閲覧できます。ルーム設定の変更は作成者が行えます。</p></div></section></main></div><nav class="nav"><div class="navin"><button class="active" data-page="home" onclick="showPage('home')"><b>⌂</b>ホーム</button><button data-page="record" onclick="showPage('record')"><b>＋</b>記録</button><button data-page="history" onclick="showPage('history')"><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 2.64-6.36L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l3 2"/></svg>履歴</button><button data-page="stats" onclick="showPage('stats')"><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V12h4v8"/><path d="M10 20V4h4v16"/><path d="M16 20v-9h4v9"/><path d="M3 20h18"/></svg>成績</button><button data-page="sync" onclick="showPage('sync')"><b>☁</b>同期</button><button data-page="settings" onclick="showPage('settings')"><b>⚙</b>設定</button></div></nav>
-<script src="./shared-v3-ui.js"></script><script src="./match-display.js"></script><script src="./guest-view.js"></script></body></html>
+<script>/* Shared v3.0 read-only display components.
+ * No storage, network access, editable actions or user-provided HTML injection.
+ * Both index.html and view.html call renderHandLogEntry().
+ */
+(function(root){
+ "use strict";
+ const esc=s=>String(s??"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#39;");
+ const asArray=x=>Array.isArray(x)?x:[];
+ const defaultOrder=(h)=>{
+  const order=h?.seatOrder;
+  return Array.isArray(order)&&order.length===4&&new Set(order).size===4?order:[0,1,2,3];
+ };
+ function renderHandLogEntry(m,h,index,options={}){
+  const type=h.type??h.input?.type,winners=asArray(h.winners??h.input?.winners),
+   riichi=asArray(h.riichi??h.input?.riichi),tenpai=asArray(h.tenpai??h.input?.tenpai),
+   loser=h.loser??h.input?.loser;
+  const label=type==="ron"?(winners.length===3?"トリロン":winners.length===2?"ダブロン":"ロン"):
+   type==="tsumo"?"ツモ":type==="draw"?"流局":type==="intermediate"?"途中流局":type==="fourRiichi"?"四人立直":"";
+  const edit=typeof options.editButton==="string"?options.editButton:"";
+  const header='<div class="hand-compact-header"><div class="hand-compact-title"><strong>'+esc(h.label??"局")+'</strong>'+
+   (label?'<span class="tag">'+esc(label)+'</span>':"")+'</div>'+edit+'</div>';
+  const structured=["ron","tsumo","draw","intermediate","fourRiichi"].includes(type)&&
+   (!(type==="ron"||type==="tsumo")||winners.length>0);
+  const provided=typeof options.order==="function"?options.order(h,[0,1,2,3]):defaultOrder(h);
+  const order=asArray(provided).filter(n=>Number.isInteger(n)&&n>=0&&n<4);
+  const involved=order.filter(i=>winners.includes(i)||(type==="ron"&&i===loser)||riichi.includes(i)||
+   (type==="draw"&&tenpai.includes(i))||(Number.isFinite(h.delta?.[i])&&h.delta[i]!==0));
+  const rows=involved.map(i=>{
+   const info=h.hands?.[i]??h.input?.hands?.[i],roles=[];
+   if(winners.includes(i)){
+    if(info&&Number.isFinite(Number(info.han))){
+     const han=Number(info.han),fu=Number(info.fu),yakuman=Number(info.yakuman||0);
+     const hanLabel=typeof options.hanDisplayName==="function"?options.hanDisplayName(han):han+"翻";
+     roles.push(yakuman?(yakuman===1?"役満":yakuman+"倍役満"):hanLabel+(han<5&&Number.isFinite(fu)?fu+"符":""));
+    }else roles.push("和了");
+   }else if(type==="ron"&&i===loser)roles.push("放銃");
+   else if(type==="draw"&&tenpai.includes(i))roles.push("聴牌");
+   else if(type==="draw"&&h.delta?.[i]<0&&!riichi.includes(i))roles.push("ノーテン");
+   if(riichi.includes(i))roles.push("立直");
+   const delta=h.delta?.[i],known=Number.isFinite(delta);
+   return '<div class="hand-compact-row"><span class="hand-compact-name">'+esc(m.names?.[i]??String(i))+
+    '</span><span class="hand-compact-role">'+esc(roles.join("・"))+'</span><span class="hand-compact-points '+
+    (!known?"muted":delta>0?"positive":delta<0?"negative":"muted")+'">'+
+    (known?(delta>0?"+":"")+delta.toLocaleString():"—")+'</span></div>';
+  }).join("");
+  return '<div class="hand-compact-entry">'+header+
+   (structured?"":'<div class="hand-compact-legacy">'+esc(h.result??"")+'</div>')+
+   (rows||'<div class="hand-compact-legacy">点数移動なし</div>')+'</div>';
+ }
+ root.MahjongV3SharedUI=Object.freeze({renderHandLogEntry});
+})(window);
+</script><script>function activePlayerRecords(){return db.playerRegistry.filter(p=>!p.deleted)}
+
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+
+function ceil100(n){return Math.ceil(n/100)*100}
+
+function seatIndex(a,i){return (i-a.dealer+4)%4}
+
+function seatName(a,i){return ['東','南','西','北'][seatIndex(a,i)]}
+
+function roundName(a){let wind=['東','南','西','北'][Math.floor(a.round/4)]||'北';return wind+(a.round%4+1)+'局'}
+
+function calcBase(han,fu,yakuman=0,kiriage=false){
+ if(yakuman>0)return 8000*yakuman;
+ if(han>=13)return 8000;
+ if(han>=11)return 6000;
+ if(han>=8)return 4000;
+ if(han>=6)return 3000;
+ if(han>=5)return 2000;
+ if(kiriage&&((han===3&&fu===60)||(han===4&&fu===30)))return 2000;
+ return Math.min(2000,fu*Math.pow(2,han+2));
+}
+
+const MATCH_RULES={start:25000,return:30000,uma:[10,5,-5,-10],oka:20,threshold:30000,tobi:true,agariYame:true,tenpaiYame:true,extension:true,gameType:"hanchan",kiriage:false};
+function normalizedRules(r){return {...MATCH_RULES,...r,tenpaiYame:r?.tenpaiYame??r?.agariYame??MATCH_RULES.tenpaiYame};}
+function rulesFor(m){return normalizedRules(m?.rules)}
+
+function rankIndices(points){
+ return [0,1,2,3].sort((a,b)=>(points[b]-points[a])||(a-b));
+}
+function settlement(a){
+ if(!a||!Array.isArray(a.points)||a.points.length!==4)throw Error('持ち点が正しくありません。');
+ const rules=rulesFor(a),points=a.points.slice(),sticks=Number(a.sticks||0);
+ // Remaining reach deposits go to the highest-ranked player at end of play.
+ if(!Number.isInteger(sticks)||sticks<0)throw Error('供託本数が正しくありません。');
+ const originalRanks=rankIndices(points),stickRecipient=originalRanks[0];
+ points[stickRecipient]+=sticks*1000;
+ const ranks=rankIndices(points),byPlayer=Array(4);
+ ranks.forEach((player,index)=>{
+  byPlayer[player]={player,rank:index+1,points:points[player],rawPoints:a.points[player],uma:rules.uma[index],oka:index===0?rules.oka:0,
+   score:(points[player]-rules.return)/1000+rules.uma[index]+(index===0?rules.oka:0)};
+ });
+ return {byPlayer,ranks,stickRecipient,remainingSticks:sticks};
+}
+
+function matchActivityTable(m){
+ const counts=m.names.map(()=>({ron:0,tsumo:0,dealin:0,riichi:0,tenpai:0,drawTenpai:0}));
+ for(const h of m.hands||[]){
+  if(!h)continue;
+  const has=(arr,i)=>Array.isArray(arr)&&arr.includes(i);
+  for(let i=0;i<4;i++){
+   if(has(h.winners,i)){
+    if(h.type==='ron')counts[i].ron++;
+    else if(h.type==='tsumo')counts[i].tsumo++;
+   }
+   if(h.type==='ron'&&h.loser===i)counts[i].dealin++;
+   if(has(h.riichi,i))counts[i].riichi++;
+   if(new Set([...(h.tenpai||[]),...(h.riichi||[]),...(h.winners||[])]).has(i))counts[i].tenpai++;
+   if(h.type==='draw'&&new Set([...(h.tenpai||[]),...(h.riichi||[])]).has(i))counts[i].drawTenpai++;
+  }
+ }
+ return `<div class="match-activity"><div class="small" style="font-weight:700;margin-bottom:7px">この半荘のプレイヤー別記録</div><div class="match-activity-scroll"><table class="match-activity-table"><thead><tr><th>プレイヤー</th><th>ロン</th><th>ツモ</th><th>放銃</th><th>立直</th><th>聴牌*</th></tr></thead><tbody>${settlement(m).ranks.map(i=>`<tr><th scope="row">${esc(m.names[i])}</th><td>${counts[i].ron}</td><td>${counts[i].tsumo}</td><td>${counts[i].dealin}</td><td>${counts[i].riichi}</td><td>${counts[i].tenpai}</td></tr>`).join('')}</tbody></table></div><div class="small muted" style="margin-top:6px">* 聴牌は記録上で確認できる回数（和了・立直・流局時の聴牌）です。</div></div>`;
+}
+function finalTable(m){
+ let f;
+ try{f=settlement(m)}catch(e){return '<div class="small muted">最終成績を計算できません。</div>'}
+ return `<div class="final-details">${f.ranks.map(i=>{let r=f.byPlayer[i];return `<div class="final-rank"><strong>${r.rank}位</strong><span class="final-name">${esc(m.names[i])}</span><span class="final-point">${r.points.toLocaleString()}点</span><strong class="final-point ${r.score>=0?'positive':'negative'}">${r.score>0?'+':''}${r.score.toFixed(1)}pt</strong></div>`}).join('')}</div><div class="final-reason">${esc(m.endReason||'完了')}${f.remainingSticks?` ・ 残り供託${f.remainingSticks}本はトップに加算`:''} ・ ウマ ${rulesFor(m).uma.map(n=>(n>0?'+':'')+Number(n)).join('/')} ・ オカ ${(rulesFor(m).oka>0?'+':'')+Number(rulesFor(m).oka)}</div>`;
+}
+
+
+function appliedRuleRows(m){
+ const r=rulesFor(m),yesNo=v=>v?'あり':'なし',points=n=>Number(n).toLocaleString('ja-JP')+'点';
+ return [['対局形式',r.gameType==='east'?'東風戦':'半荘戦'],['開始点数',points(r.start)],['返し点',points(r.return)],['ウマ',r.uma.map(n=>(n>0?'+':'')+n).join(' / ')],['オカ',r.oka+'pt'],['終了基準点',points(r.threshold)],['飛び',yesNo(r.tobi)],['上がりやめ',yesNo(r.agariYame)],['聴牌やめ',yesNo(r.tenpaiYame)],[r.gameType==='east'?'南入':'西入',yesNo(r.extension)],['切り上げ満貫',yesNo(r.kiriage)]];
+}
+function renderAppliedRules(m,open=false){
+ const note=!m.rules?'<p class="small muted">保存されたルールがないため、既定値を表示しています。</p>':'';
+ return `<details class="applied-rules" ${open?'open':''}><summary><span>適用ルール</span><span class="settings-chevron" aria-hidden="true"></span></summary>${note}<dl>${appliedRuleRows(m).map(([label,value])=>`<div><dt>${esc(label)}</dt><dd>${esc(value)}</dd></div>`).join('')}</dl></details>`;
+}
+
+let statsApplied=null;
+function statsMarkPending(){document.getElementById('statsFilterNotice').textContent='条件が変更されています。「条件を反映」を押してください。'}
+function toggleStatsCustom(){document.getElementById('statsCustomDates').classList.toggle('hidden',document.getElementById('statsPeriod').value!=='custom');statsMarkPending()}
+function statsNChanged(){
+ const mode=document.getElementById('statsLimitMode');if(mode.value==='all')mode.value='individual';statsMarkPending();
+}
+function statsSelectedMembers(){return Array.from(document.querySelectorAll('#statsMembers input:checked'),el=>el.value)}
+function statsMembersChanged(mark=true){
+ const selected=statsSelectedMembers();
+ document.querySelectorAll('#statsMembers input').forEach(el=>{el.disabled=!el.checked&&selected.length>=4;});
+ const hint=document.getElementById('statsMemberHint');
+ hint.textContent=selected.length===0?'指定なし':selected.length===4?'指定した4人だけで行った対局':selected.length+'人全員が参加した対局';
+ if(mark)statsMarkPending();
+}
+function renderStatsMembers(){
+ const box=document.getElementById('statsMembers'),selected=new Set(statsSelectedMembers());
+ const used=new Set(statsValidRecords().flatMap(m=>Array.isArray(m.playerIds)?m.playerIds:[]));
+ const players=db.playerRegistry.filter(p=>!p.deleted||used.has(p.id)).slice().sort((a,b)=>a.name.localeCompare(b.name,'ja')||Number(a.deleted)-Number(b.deleted));
+ box.innerHTML=players.length?players.map(p=>`<label class="stats-member-option"><input type="checkbox" value="${esc(p.id)}" ${selected.has(p.id)?'checked':''} onchange="statsMembersChanged()"><span>${esc(p.name)}${p.deleted?'（削除済み）':''}</span></label>`).join(''):'<span class="small muted">登録プレイヤーがいません。</span>';
+ statsMembersChanged(false);
+}
+function clearStatsExtraFilters(){
+ document.getElementById('statsGameType').value='all';
+ document.querySelectorAll('#statsMembers input').forEach(el=>el.checked=false);
+ statsMembersChanged();
+}
+function statsReadFilters(){return {gameType:document.getElementById('statsGameType').value,members:statsSelectedMembers(),period:document.getElementById('statsPeriod').value,from:document.getElementById('statsFrom').value,to:document.getElementById('statsTo').value,mode:document.getElementById('statsLimitMode').value,player:document.getElementById('statsPlayer').value,n:Number(document.getElementById('recentN').value),sort:document.getElementById('statsSort').value}}
+function applyStatsFilters(){
+ const f=statsReadFilters(),notice=document.getElementById('statsFilterNotice');
+ if(f.members.length>4){notice.textContent='同卓プレイヤーは4人まで指定できます。';return;}
+ if(!Number.isSafeInteger(f.n)||f.n<1){notice.textContent='Nには1以上の整数を入力してください。';return;}
+ if(f.period==='custom'&&f.from&&f.to&&f.from>f.to){notice.textContent='開始日は終了日以前にしてください。';return;}
+ statsApplied=f;notice.textContent='条件を反映しました。';renderStats();
+}
+function statsLocalDay(date){
+ const d=new Date(date);if(!Number.isFinite(d.getTime()))return '';
+ return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+}
+function statsSortedMatches(matches){return [...matches].sort((a,b)=>new Date(a.finished||a.date)-new Date(b.finished||b.date)||Number(a.id||0)-Number(b.id||0))}
+function statsValidRecords(){return (Array.isArray(db.matches)?db.matches:[]).filter(m=>m&&m.status!=='無効'&&m.status!=='削除済み'&&Array.isArray(m.names)&&m.names.length===4&&Array.isArray(m.points)&&m.points.length===4)}
+function statsMatchesExtra(m,filters){
+ const game=filters.gameType||'all',members=filters.members||[];
+ // Before per-match rules were introduced, the recorder used hanchan.
+ const type=rulesFor(m).gameType;
+ if(game!=='all'&&type!==game)return false;
+ if(members.length&&(!Array.isArray(m.playerIds)||!members.every(id=>m.playerIds.includes(id))))return false;
+ return true;
+}
+function statsFilteredMatches(){
+ const period=statsApplied.period;
+ const now=new Date(),today=statsLocalDay(now),cutoff=new Date(now.getFullYear(),now.getMonth(),now.getDate()-29);
+ const after=period==='30days'?statsLocalDay(cutoff):period==='year'?`${now.getFullYear()}-01-01`:period==='custom'?statsApplied.from:'';
+ const before=period==='custom'?statsApplied.to:today;
+ return statsSortedMatches(statsValidRecords().filter(m=>{
+   const day=statsLocalDay(m.date);
+   return day&&(!after||day>=after)&&(!before||day<=before)&&statsMatchesExtra(m,statsApplied);
+ }));
+}
+function statsFilterForPlayer(matches,id,mode,n){
+ let arr=matches.filter(m=>Array.isArray(m.playerIds)&&m.playerIds.includes(id));
+ if(mode==='individual')arr=arr.slice(-n);
+ return arr;
+}
+// Base winning points per win, excluding honba and reach deposits.
+function statsBaseWinningPoints(hand,seat,rules=MATCH_RULES){
+ if(hand.type!=='ron'&&hand.type!=='tsumo')return null;
+ const info=hand.hands?.[seat]??hand.input?.hands?.[seat];
+ const dealer=Array.isArray(hand.seatOrder)&&hand.seatOrder.length===4?Number(hand.seatOrder[0]):null;
+ if(!info||!Number.isInteger(dealer)||dealer<0||dealer>3)return null;
+ const han=Number(info.han),fu=Number(info.fu),yakuman=Number(info.yakuman||0);
+ if(!Number.isInteger(han)||han<1||!Number.isInteger(fu)||fu<20||!Number.isInteger(yakuman)||yakuman<0||yakuman>6)return null;
+ const base=calcBase(han,fu,yakuman,rules.kiriage);
+ if(hand.type==='ron')return ceil100(base*(seat===dealer?6:4));
+ let total=0;
+ for(let payer=0;payer<4;payer++)if(payer!==seat)total+=ceil100(base*(seat===dealer||payer===dealer?2:1));
+ return total;
+}
+function statsMatchData(m,id){
+ const i=m.playerIds.indexOf(id),final=settlement(m),entry=final.byPlayer[i],rules=rulesFor(m);
+ let wins=0,dealin=0,riichi=0,tenpai=0,handsCount=0,drawCount=0,drawTenpai=0,winningPoints=0,scoredWins=0;
+ let dealinPoints=0,scoredDealin=0,riichiKnown=0,riichiWins=0,riichiDealin=0,dealerHands=0,dealerWins=0,childHands=0,childWins=0;
+ (m.hands||[]).forEach(h=>{
+  if(!h)return;
+  handsCount++;if(h.type==='draw'){drawCount++;if(new Set([...(h.tenpai||[]),...(h.riichi||[])]).has(i))drawTenpai++;}
+  const won=(h.winners||[]).includes(i),lost=h.type==='ron'&&h.loser===i,reach=(h.riichi||[]).includes(i);
+  if(won){wins++;const p=statsBaseWinningPoints(h,i,rules);if(p!==null){winningPoints+=p;scoredWins++;}}
+  if(lost){
+   dealin++;
+   const ws=h.winners||[];
+   const payments=ws.map(w=>statsBaseWinningPoints(h,w,rules));
+   if(ws.length&&payments.every(p=>p!==null)){dealinPoints+=payments.reduce((a,b)=>a+b,0);scoredDealin++;}
+  }
+  if(reach){
+   riichi++;
+   if(['ron','tsumo','draw','intermediate','fourRiichi'].includes(h.type)&&Array.isArray(h.winners)&&(h.type!=='ron'||Number.isInteger(h.loser))){
+    riichiKnown++;if(won)riichiWins++;if(lost)riichiDealin++;
+   }
+  }
+  if(Array.isArray(h.seatOrder)&&h.seatOrder.length===4&&new Set(h.seatOrder).size===4&&h.seatOrder.every(x=>Number.isInteger(x)&&x>=0&&x<4)&&Array.isArray(h.winners)&&['ron','tsumo','draw','intermediate','fourRiichi'].includes(h.type)){
+   if(h.seatOrder[0]===i){dealerHands++;if(won)dealerWins++;}
+   else{childHands++;if(won)childWins++;}
+  }
+  if(new Set([...(h.tenpai||[]),...(h.riichi||[]),...(h.winners||[])]).has(i))tenpai++;
+ });
+ return {score:entry.score,rank:entry.rank,points:entry.points,raw:Number(m.points[i])-rules.start,bust:Number(m.points[i])<0?1:0,wins,dealin,riichi,tenpai,handsCount,drawCount,drawTenpai,winningPoints,scoredWins,dealinPoints,scoredDealin,riichiKnown,riichiWins,riichiDealin,dealerHands,dealerWins,childHands,childWins};
+}
+function statsAggregate(matches,p){
+ const name=p.name,games=matches.map(m=>statsMatchData(m,p.id));
+ const sum=key=>games.reduce((total,g)=>total+g[key],0);
+ const count=games.length;
+ const totals={};
+ for(const key of ['wins','dealin','riichi','tenpai','handsCount','drawCount','drawTenpai','winningPoints','scoredWins','dealinPoints','scoredDealin','riichiKnown','riichiWins','riichiDealin','dealerHands','dealerWins','childHands','childWins','bust'])totals[key]=sum(key);
+ return {name,id:p.id,count,score:sum('score'),raw:sum('raw'),avgRank:count?sum('rank')/count:null,avgPoints:count?sum('points')/count:null,
+  ranks:[1,2,3,4].map(n=>games.filter(g=>g.rank===n).length),...totals,games};
+}
+function statsSigned(value,digits=1){return `${value>0?'+':''}${Number(value).toLocaleString('ja-JP',{minimumFractionDigits:digits,maximumFractionDigits:digits})}`}
+function statsEscJS(str){return JSON.stringify(str).replace(/</g,'\\u003c').replace(/>/g,'\\u003e').replace(/&/g,'\\u0026').replace(/'/g,'\\u0027')}
+function statsChartEndLabel(x,y,value,color,w){
+ const label=String(value),width=Math.max(38,label.length*6.5+12),left=Math.max(43,Math.min(w-width-5,x-width-8)),top=Math.max(5,Math.min(143,y<38?y+8:y-24));
+ return `<rect x="${left}" y="${top}" width="${width}" height="19" rx="5" fill="#fff" stroke="${color}" stroke-opacity=".35"/><text x="${left+width/2}" y="${top+13}" fill="${color}" font-size="11" font-weight="700" text-anchor="middle">${esc(label)}</text>`;
+}
+function statsNiceStep(range,target=4){
+ const raw=range/target,scale=Math.pow(10,Math.floor(Math.log10(raw||1))),fraction=raw/scale;
+ return (fraction<=1?1:fraction<=2?2:fraction<=5?5:10)*scale;
+}
+function statsChartXTicks(n){
+ const step=Math.max(1,statsNiceStep(n,5)),ticks=[0];
+ for(let i=step;i<n;i+=step)if(n-i>=step*.65)ticks.push(i);
+ ticks.push(n);return ticks;
+}
+function statsChartPlot(values,rank,title,format){
+ const n=rank?values.length:values.length-1,w=340,h=190,L=55,R=320,T=20,B=151;
+ let min=1,max=4,ticks=[1,2,3,4];
+ if(!rank){
+  const low=Math.min(0,...values),high=Math.max(0,...values),step=statsNiceStep(Math.max(high-low,1));
+  min=Math.floor(low/step)*step;max=Math.ceil(high/step)*step;if(max===min)max=min+step;
+  ticks=[];for(let i=0;i<=Math.round((max-min)/step);i++)ticks.push(Number((min+i*step).toPrecision(12)));
+ }
+ const x=i=>L+(R-L)*i/Math.max(n,1),y=v=>rank?T+(B-T)*(v-min)/(max-min):B-(B-T)*(v-min)/(max-min);
+ const xy=values.map((v,i)=>[x(rank?i+1:i),y(v)]),last=xy[xy.length-1],label=format(values[values.length-1]);
+ const yGrid=ticks.map(v=>`<line x1="${L}" y1="${y(v)}" x2="${R}" y2="${y(v)}" stroke="${!rank&&v===0?'#94a3b8':'#dbe3ee'}" stroke-dasharray="4 3"/><text x="${L-6}" y="${y(v)+3.5}" text-anchor="end" fill="#64748b" font-size="10">${esc(rank?v+'位':String(Number(v.toPrecision(8))))}</text>`).join('');
+ const xGrid=statsChartXTicks(n).map(v=>`<line x1="${x(v)}" y1="${T}" x2="${x(v)}" y2="${B}" stroke="#e2e8f0" stroke-dasharray="3 4"/><line x1="${x(v)}" y1="${B}" x2="${x(v)}" y2="${B+4}" stroke="#94a3b8"/><text x="${x(v)}" y="${B+16}" text-anchor="middle" font-size="10" fill="#64748b">${v}</text>`).join('');
+ const color=rank?'#16834a':'#2563eb';
+ return `<div class="stats-chart-title">${esc(title)}</div><svg viewBox="0 0 ${w} ${h}" role="img" aria-label="${esc(title)}" class="stats-svg">${yGrid}${xGrid}<path d="M${L} ${T}V${B}H${R}" fill="none" stroke="#94a3b8"/><text x="${(L+R)/2}" y="183" text-anchor="middle" fill="#64748b" font-size="10">半荘数</text><text x="9" y="12" fill="#64748b" font-size="10">${rank?'順位':'pt'}</text><polyline points="${xy.map(p=>p.map(v=>v.toFixed(1)).join(',')).join(' ')}" fill="none" stroke="${color}" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="${last[0]}" cy="${last[1]}" r="3.5" fill="${color}"/>${statsChartEndLabel(last[0],last[1],label,color,w)}</svg>`;
+}
+function statsLineChart(values,title,format){
+ if(!values.length)return '';
+ return statsChartPlot([0,...values],false,title,format);
+}
+function statsRankChart(games){
+ let total=0;const vals=games.map((g,i)=>(total+=g.rank)/(i+1));
+ if(!vals.length)return '';
+ return statsChartPlot(vals,true,'平均順位の推移（上ほど良い）',v=>v.toFixed(2)+'位');
+}
+function statsPercent(num,den){return den?(100*num/den).toFixed(1)+'%':'—'}
+// Exact tabulated two-sided 95% Student t critical values for df=1..30.
+// For larger df, the Cornish-Fisher expansion through df^-3 is accurate
+// well beyond the precision used in the UI.
+function statsT95(df){
+ const table=[0,12.706204736,4.302652730,3.182446305,2.776445105,2.570581836,2.446911851,2.364624252,2.306004135,2.262157163,2.228138852,2.200985160,2.178812830,2.160368656,2.144786688,2.131449546,2.119905299,2.109815578,2.100922040,2.093024054,2.085963447,2.079613845,2.073873068,2.068657610,2.063898562,2.059538553,2.055529439,2.051830516,2.048407142,2.045229642,2.042272456];
+ if(!Number.isInteger(df)||df<1)return null;
+ if(df<=30)return table[df];
+ const z=1.959963984540054;
+ return z+(z**3+z)/(4*df)+(5*z**5+16*z**3+3*z)/(96*df**2)+(3*z**7+19*z**5+17*z**3-15*z)/(384*df**3);
+}
+function statsMeanCI(values){
+ const xs=values.filter(Number.isFinite),n=xs.length;
+ if(n<2)return null;
+ let mean=0,m2=0,k=0;
+ for(const x of xs){k++;const d=x-mean;mean+=d/k;m2+=d*(x-mean);}
+ const sd=Math.sqrt(Math.max(0,m2/(n-1))),margin=statsT95(n-1)*sd/Math.sqrt(n);
+ return {n,mean,sd,lo:mean-margin,hi:mean+margin};
+}
+const STATS_CI_MIN_MATCHES=30;
+function statsConfidencePanel(data){
+ const n=data.games.length;
+ if(n<STATS_CI_MIN_MATCHES)return `<details class="applied-rules stats-extra"><summary><span>成績の信頼区間（95%）</span><span class="settings-chevron" aria-hidden="true"></span></summary><div class="stats-ci-body"><div class="stats-ci-item"><strong style="font-size:16px">30半荘で解禁</strong><div class="small muted">現在の集計対象：${n} / ${STATS_CI_MIN_MATCHES}半荘</div><div class="stats-bar-track" style="margin:10px 0" role="progressbar" aria-label="信頼区間の解禁まで" aria-valuenow="${n}" aria-valuemin="0" aria-valuemax="${STATS_CI_MIN_MATCHES}"><div class="stats-bar-fill" style="width:${100*n/STATS_CI_MIN_MATCHES}%"></div></div><div class="small muted">あと${STATS_CI_MIN_MATCHES-n}半荘で表示できます。</div></div></div></details>`;
+ const rank=statsMeanCI(data.games.map(g=>g.rank)),score=statsMeanCI(data.games.map(g=>g.score));
+ const block=(label,ci,format)=>`<div class="stats-ci-item"><small>${label}</small>${ci?`<strong>${format(ci.mean)}</strong><div class="stats-ci-range">95%信頼区間：${format(ci.lo)} ～ ${format(ci.hi)}</div><div class="small muted">対象：${ci.n}半荘${ci.sd===0?' ・ 標本分散0':''}</div>`:'<div class="small muted">有効な記録が不足しています。</div>'}</div>`;
+ return `<details class="applied-rules stats-extra"><summary><span>成績の信頼区間（95%）</span><span class="settings-chevron" aria-hidden="true"></span></summary><div class="stats-ci-body">${block('平均順位',rank,v=>v.toFixed(3)+'位')}${block('平均獲得pt',score,v=>statsSigned(v,2)+'pt')}${rank?.sd===0||score?.sd===0?'<div class="small muted">標本分散が0の場合、区間が一点になりますが、真の成績が確定したという意味ではありません。</div>':''}<div class="small muted stats-note">各半荘が独立で同程度の条件で行われると仮定したt分布による近似推定です。順位の区間は計算値をそのまま表示します。将来の1半荘の結果を予測する区間ではありません。</div></div></details>`;
+}
+function statsDetail(data){
+ const rate=i=>statsPercent(data.ranks[i],data.count);
+ const key=(label,value,note='',cls='')=>`<div class="stats-key"><small>${label}</small><strong class="${cls}">${value}</strong>${note?`<div class="small muted">${note}</div>`:''}</div>`;
+ const percent=(label,n,d,unit='局')=>key(label,statsPercent(n,d),n.toLocaleString('ja-JP')+' / '+d.toLocaleString('ja-JP')+unit);
+ const signed=(label,n,d,unit,digits)=>key(label,d?statsSigned(n/d,digits)+unit:'—','',d?(n>=0?'positive':'negative'):'');
+ const average=(label,total,valid,all)=>key(label,valid?Math.round(total/valid).toLocaleString('ja-JP')+'点':'—','集計対象：'+valid+' / '+all+'回');
+ const section=(name,contents,note='')=>`<details class="applied-rules stats-extra"><summary><span>${name}</span><span class="settings-chevron" aria-hidden="true"></span></summary><div class="stats-key-grid">${contents}</div>${note?`<div class="small muted stats-note">${note}</div>`:''}</details>`;
+ const rankColors=['#c9a047','#5485c0','#579e87','#ab7c80'];
+ return `<div class="stats-key-grid">${key('半荘数',data.count)}${key('平均順位',data.avgRank===null?'—':data.avgRank.toFixed(2))}${key('総ポイント',statsSigned(data.score)+'pt','',data.score>=0?'positive':'negative')}${signed('平均獲得pt',data.score,data.count,'pt',2)}${key('平均最終持ち点',data.avgPoints===null?'—':Math.round(data.avgPoints).toLocaleString('ja-JP')+'点')}${signed('1局あたりの素点収支',data.raw,data.handsCount,'点',0)}</div>
+ <div class="stats-detail-heading">順位分布</div><div class="stats-rank-stacked" role="img" aria-label="順位分布">${data.ranks.map((c,i)=>`<div style="width:${data.count?100*c/data.count:0}%;background:${rankColors[i]}" title="${i+1}位 ${rate(i)}">${c&&c/data.count>=.12?rate(i):''}</div>`).join('')}</div><div class="stats-rank-labels">${data.ranks.map((c,i)=>`<div><b>${i+1}位</b><span>${c}回</span><span>${rate(i)}</span></div>`).join('')}</div>
+ <div class="stats-detail-heading">基本成績</div><div class="small muted" style="margin-bottom:8px">総局数：${data.handsCount.toLocaleString('ja-JP')}局</div><div class="stats-key-grid">${percent('和了率',data.wins,data.handsCount)}${percent('放銃率',data.dealin,data.handsCount)}${percent('立直率',data.riichi,data.handsCount)}${percent('聴牌率',data.tenpai,data.handsCount)}${average('平均和了打点',data.winningPoints,data.scoredWins,data.wins)}${average('平均放銃打点',data.dealinPoints,data.scoredDealin,data.dealin)}<div style="grid-column:1/-1">${percent('流局時聴牌率',data.drawTenpai,data.drawCount)}</div></div>
+ <div class="small muted stats-note">平均和了・放銃打点は本場・供託・立直棒を除きます。ダブロン等の放銃は1局1回として全和了者への支払いを合算します。素点収支は終了時の持ち点と開始点の差（ウマ・オカ、終了時の供託精算を除く）です。聴牌率は和了・立直・流局時聴牌の記録に基づきます。</div>
+ ${section('立直時の成績',percent('立直時和了率',data.riichiWins,data.riichiKnown)+percent('立直時放銃率',data.riichiDealin,data.riichiKnown),data.riichiKnown<data.riichi?'結果を確認できる立直局のみ集計。':'立直した局を分母とします。途中流局も含みます。')}
+ ${section('親番・子番の成績',percent('親番和了率',data.dealerWins,data.dealerHands)+percent('子番和了率',data.childWins,data.childHands),data.dealerHands+data.childHands<data.handsCount?'親番・結果を確認できる局のみ集計。':'親番・子番それぞれの局数を分母とします。')}
+ ${section('順位の詳細',percent('連対率',data.ranks[0]+data.ranks[1],data.count,'半荘')+percent('ラス回避率',data.ranks[0]+data.ranks[1]+data.ranks[2],data.count,'半荘')+percent('飛び率',data.bust,data.count,'半荘'),'飛び率は終了時の持ち点が0点未満だった対局の割合です。')}
+ ${statsConfidencePanel(data)}`;
+}
+
+(function comparisonModule(){
+ const STORE=document.body.hasAttribute('data-guest')?'mahjongV3GuestStatsCompareSettings_v1':'mahjongV3StatsCompareSettings_v1';
+ const DEFAULT={view:'list',ids:['',''],scope:'all',tab:'basic',point:'avg',start:'20',custom:20,zoom:'auto',pair:''};
+ let state={...DEFAULT};
+ try{
+  const loaded=JSON.parse(localStorage.getItem(STORE)||'null');
+  if(loaded&&typeof loaded==='object'){
+   state={...DEFAULT,...loaded};
+   state.ids=Array.isArray(loaded.ids)?loaded.ids.filter(x=>typeof x==='string').slice(0,4):['',''];
+   while(state.ids.length<2)state.ids.push('');
+  }
+ }catch(e){}
+ const colors=['#2563eb','#dd8b29','#148c78','#9660b9'];
+ const rankColors=['#c9a047','#5485c0','#579e87','#ab7c80'];
+ const safe=s=>esc(String(s??''));
+ const number=(x,d=1)=>(Number.isFinite(x)?Number(x).toFixed(d):'—');
+ const signed=(x,d=1)=>Number.isFinite(x)?(x>0?'+':'')+number(x,d):'—';
+ const pct=(a,b)=>b?number(100*a/b,1)+'%':'—';
+ const save=()=>{try{localStorage.setItem(STORE,JSON.stringify(state))}catch(e){}};
+ const playerPool=()=>{
+  const used=new Set(statsValidRecords().flatMap(m=>Array.isArray(m.playerIds)?m.playerIds:[]));
+  return db.playerRegistry.filter(p=>!p.deleted||used.has(p.id)).slice().sort((a,b)=>a.name.localeCompare(b.name,'ja'));
+ };
+ const chosen=()=>state.ids.filter(Boolean);
+ const nValue=()=>Math.max(1,Number(statsApplied?.n)||30);
+ const matchScope=()=>{
+  const all=statsFilteredMatches(),n=nValue(),ids=chosen();
+  if(state.scope==='shared'){
+   let shared=all.filter(m=>Array.isArray(m.playerIds)&&ids.every(id=>m.playerIds.includes(id)));
+   if(statsApplied.mode!=='all')shared=shared.slice(-n);
+   return {all,base:shared,shared,limitText:statsApplied.mode==='all'?'期間内すべて':'共通の直近'+n+'半荘'};
+  }
+  const base=statsApplied.mode==='global'?all.slice(-n):all;
+  return {all,base,shared:null,limitText:statsApplied.mode==='individual'?'各人の直近'+n+'半荘':statsApplied.mode==='global'?'全体の直近'+n+'半荘':'期間内すべて'};
+ };
+ const model=()=>{
+  const ids=chosen(),pool=playerPool(),scope=matchScope();
+  return {ids,pool,scope,rows:ids.map(id=>{
+   const player=pool.find(p=>p.id===id);
+   const matches=state.scope==='shared'?scope.base:statsFilterForPlayer(scope.base,id,statsApplied.mode,nValue());
+   return player?{...statsAggregate(matches,player),matches}:null;
+  }).filter(Boolean)};
+ };
+ const field=(label,content)=>'<div class="field"><label>'+label+'</label>'+content+'</div>';
+ const toggle=(key,choices)=>{
+  return '<div class="compare-mode">'+choices.map(([v,label])=>'<button type="button" data-cmp-key="'+safe(key)+'" data-cmp-value="'+safe(v)+'" class="'+(state[key]===v?'active':'')+'">'+safe(label)+'</button>').join('')+'</div>';
+ };
+ const statsRows=[
+  ['basic',[['半荘数',r=>r.count],['総pt',r=>r.score,'max',1],['平均pt',r=>r.count?r.score/r.count:null,'max',2],['平均順位',r=>r.avgRank,'min',2],['平均最終点',r=>r.avgPoints,null,0],['局素点収支',r=>r.handsCount?r.raw/r.handsCount:null,null,0]]],
+  ['rank',[['1位率',r=>r.count?100*r.ranks[0]/r.count:null,'max',1,'%'],['2位率',r=>r.count?100*r.ranks[1]/r.count:null,null,1,'%'],['3位率',r=>r.count?100*r.ranks[2]/r.count:null,null,1,'%'],['4位率',r=>r.count?100*r.ranks[3]/r.count:null,'min',1,'%'],['連対率',r=>r.count?100*(r.ranks[0]+r.ranks[1])/r.count:null,'max',1,'%'],['ラス回避',r=>r.count?100*(r.count-r.ranks[3])/r.count:null,'max',1,'%'],['飛び率',r=>r.count?100*r.bust/r.count:null,'min',1,'%']]],
+  ['hands',[['和了率',r=>r.handsCount?100*r.wins/r.handsCount:null,null,1,'%'],['放銃率',r=>r.handsCount?100*r.dealin/r.handsCount:null,null,1,'%'],['立直率',r=>r.handsCount?100*r.riichi/r.handsCount:null,null,1,'%'],['聴牌率',r=>r.handsCount?100*r.tenpai/r.handsCount:null,null,1,'%'],['平均和了点',r=>r.scoredWins?r.winningPoints/r.scoredWins:null,null,0],['平均放銃点',r=>r.scoredDealin?r.dealinPoints/r.scoredDealin:null,null,0]]],
+  ['detail',[['立直和了率',r=>r.riichiKnown?100*r.riichiWins/r.riichiKnown:null,null,1,'%'],['立直放銃率',r=>r.riichiKnown?100*r.riichiDealin/r.riichiKnown:null,null,1,'%'],['親番和了率',r=>r.dealerHands?100*r.dealerWins/r.dealerHands:null,null,1,'%'],['子番和了率',r=>r.childHands?100*r.childWins/r.childHands:null,null,1,'%'],['流局聴牌率',r=>r.drawCount?100*r.drawTenpai/r.drawCount:null,null,1,'%']]]
+ ];
+ const comparisonTable=rows=>{
+  const metrics=statsRows.find(x=>x[0]===state.tab)?.[1]||statsRows[0][1];
+  return '<div class="compare-tabs">'+[['basic','基本'],['rank','順位'],['hands','局別'],['detail','詳細']].map(([v,l])=>'<button type="button" data-cmp-key="tab" data-cmp-value="'+v+'" class="'+(state.tab===v?'active':'')+'">'+l+'</button>').join('')+'</div><table class="compare-mini-table"><thead><tr><th>指標</th>'+rows.map(r=>'<th title="'+safe(r.name)+'">'+safe(r.name)+'</th>').join('')+'</tr></thead><tbody>'+metrics.map(([label,fn,best,dec=1,suffix=''])=>{
+   const values=rows.map(fn),valid=values.filter(Number.isFinite),bestVal=best&&valid.length?(best==='min'?Math.min(...valid):Math.max(...valid)):null;
+   return '<tr><td>'+safe(label)+'</td>'+values.map(v=>'<td>'+(Number.isFinite(v)?(bestVal!==null&&Math.abs(v-bestVal)<1e-9?'<strong>':'')+(best==='max'&&label.includes('pt')?signed(v,dec):number(v,dec))+suffix+(bestVal!==null&&Math.abs(v-bestVal)<1e-9?'</strong>':''):'—')+'</td>').join('')+'</tr>';
+  }).join('')+'</tbody></table><p class="compare-caption">太字は選択者内の相対比較です。半荘数が異なる場合、総ptだけで優劣を判断しないでください。</p>';
+ };
+ const distribution=rows=>'<div class="compare-section"><h3>① 順位分布</h3>'+rows.map(r=>'<div style="margin:10px 0"><div class="compare-actions"><b style="font-size:12px">'+safe(r.name)+'</b><small class="muted">'+r.count+'半荘</small></div><div class="compare-stack">'+r.ranks.map((count,i)=>'<span title="'+(i+1)+'位 '+pct(count,r.count)+'" style="width:'+(r.count?100*count/r.count:0)+'%;background:'+rankColors[i]+'">'+(r.count&&count/r.count>=.13?pct(count,r.count):'')+'</span>').join('')+'</div></div>').join('')+'<div class="compare-stack-labels">'+rankColors.map((color,i)=>'<span><span style="color:'+color+'">■</span> '+(i+1)+'位</span>').join('')+'</div></div>';
+ const nice=(range)=>{const pow=Math.pow(10,Math.floor(Math.log10(Math.max(range,1e-9)/4)));const v=range/4/pow;return (v<=1?1:v<=2?2:v<=5?5:10)*pow};
+ const chart=(lines,{rank=false,start=1,unit='',minWidth=0.2,zero=false}={})=>{
+  const maxN=Math.max(1,...lines.map(x=>x.values.length)),startN=Math.max(1,Math.min(start,maxN));
+  const values=lines.flatMap(l=>l.values.slice(startN-1).filter(Number.isFinite));
+  if(!values.length)return '<div class="empty">表示できる対局データがありません。</div>';
+  let lo=Math.min(...values),hi=Math.max(...values);
+  if(rank){
+   if(state.zoom==='full'){lo=1;hi=4;}
+   else{const mid=(lo+hi)/2,span=Math.max(minWidth,hi-lo+0.08);lo=Math.max(1,mid-span/2);hi=Math.min(4,Math.max(lo+0.2,mid+span/2));lo=Math.max(1,Math.min(lo,hi-0.2));}
+  }else{
+   if(zero){lo=Math.min(0,lo);hi=Math.max(0,hi);}
+   const step=nice(Math.max(1,hi-lo));lo=Math.floor(lo/step)*step;hi=Math.ceil(hi/step)*step;if(lo===hi)hi=lo+step;
+  }
+  const W=350,H=225,L=52,R=336,T=15,B=184;
+  const X=n=>L+(n-startN)*(R-L)/Math.max(1,maxN-startN);
+  const Y=v=>rank?T+(v-lo)*(B-T)/(hi-lo):B-(v-lo)*(B-T)/(hi-lo);
+  const yt=Array.from({length:5},(_,i)=>lo+(hi-lo)*i/4);
+  const xt=[startN,...Array.from({length:4},(_,i)=>Math.round(startN+(maxN-startN)*(i+1)/4))].filter((n,i,a)=>a.indexOf(n)===i);
+  let svg='<svg class="compare-chart" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="推移グラフ">';
+  for(const v of yt)svg+='<line x1="'+L+'" x2="'+R+'" y1="'+Y(v)+'" y2="'+Y(v)+'" stroke="#e5e7eb" stroke-dasharray="3 4"/><text x="'+(L-5)+'" y="'+(Y(v)+3)+'" text-anchor="end" font-size="10" fill="#64748b">'+(rank?v.toFixed(2):Number(v.toFixed(5)))+'</text>';
+  for(const n of xt)svg+='<line x1="'+X(n)+'" x2="'+X(n)+'" y1="'+T+'" y2="'+B+'" stroke="#eef0f5"/><text x="'+X(n)+'" y="'+(B+16)+'" text-anchor="middle" font-size="10" fill="#64748b">'+n+'</text>';
+  svg+='<line x1="'+L+'" x2="'+L+'" y1="'+T+'" y2="'+B+'" stroke="#94a3b8"/><line x1="'+L+'" x2="'+R+'" y1="'+B+'" y2="'+B+'" stroke="#94a3b8"/>';
+  lines.forEach((l,i)=>{
+   const pts=l.values.map((v,j)=>({n:j+1,v})).filter(p=>p.n>=startN&&Number.isFinite(p.v));
+   if(!pts.length)return;
+   svg+='<polyline fill="none" stroke="'+colors[i]+'" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round" points="'+pts.map(p=>X(p.n).toFixed(2)+','+Y(p.v).toFixed(2)).join(' ')+'"/>';
+   const last=pts[pts.length-1];svg+='<circle cx="'+X(last.n)+'" cy="'+Y(last.v)+'" r="3" fill="'+colors[i]+'"><title>'+safe(l.label)+'：'+number(last.v,rank?3:2)+unit+'</title></circle>';
+  });
+  svg+='<text x="'+(L+R)/2+'" y="'+(H-3)+'" font-size="11" text-anchor="middle" fill="#64748b">半荘数</text></svg>';
+  return svg+'<div class="compare-stack-labels">'+lines.map((l,i)=>'<span><span style="color:'+colors[i]+'">●</span> '+safe(l.label)+'：'+number(l.values[l.values.length-1],rank?2:2)+unit+'</span>').join('')+'</div>';
+ };
+ const series=(r,kind)=>{
+  let rankSum=0,pointSum=0;
+  return r.games.map((g,i)=>{
+   if(kind==='rank'){rankSum+=g.rank;return rankSum/(i+1);}
+   pointSum+=g.score;return kind==='total'?pointSum:pointSum/(i+1);
+  });
+ };
+ const visualCharts=rows=>{
+  const pointLines=rows.map(r=>({label:r.name,values:series(r,state.point==='total'?'total':'avg')}));
+  const rankLines=rows.map(r=>({label:r.name,values:series(r,'rank')}));
+  const minN=Math.min(...rows.map(r=>r.count)),raw=state.start==='custom'?Number(state.custom):state.start==='20'?20:1;
+  const start=Number.isSafeInteger(raw)&&raw>=1?raw:1;
+  const actualStart=Math.max(1,Math.min(start,Math.max(1,minN-1)));
+  return '<div class="compare-section"><h3>② ポイント推移</h3>'+toggle('point',[['avg','平均獲得pt'],['total','総ポイント']])+chart(pointLines,{zero:true,unit:'pt'})+'<p class="compare-caption">各半荘終了時点の'+(state.point==='avg'?'累積平均':'累積総ポイント')+'です。データがない時点へ線を延長しません。</p></div>'+
+   '<div class="compare-section"><h3>③ 平均順位推移</h3><div class="compare-mode" style="grid-template-columns:repeat(3,minmax(0,1fr))">'+[['first','最初から'],['20','20半荘目'],['custom','任意指定']].map(([v,l])=>'<button type="button" data-cmp-key="start" data-cmp-value="'+v+'" class="'+(state.start===v?'active':'')+'">'+l+'</button>').join('')+'</div>'+
+   (state.start==='custom'?'<div class="compare-input"><input type="number" min="1" step="1" id="compareCustomStart" value="'+safe(state.custom)+'"><span class="small muted">半荘目から表示</span></div>':'')+
+   toggle('zoom',[['auto','縦軸を自動拡大'],['full','1〜4位を表示']])+
+   chart(rankLines,{rank:true,start:actualStart,unit:'位'})+
+   '<p class="compare-caption">横軸は表示開始の'+actualStart+'半荘目から。平均順位は1半荘目から累積して計算し、数値は表示時のみ丸めています。縦軸は低いほど上です。対象が少ない場合は開始位置を自動補正します。</p></div>';
+ };
+ const ciBar=(rows,type)=>{
+  const all=rows.filter(r=>r.count>=STATS_CI_MIN_MATCHES).map(r=>{
+   const ci=statsMeanCI(r.games.map(g=>type==='rank'?g.rank:g.score));
+   return {name:r.name,ci};
+  }).filter(r=>r.ci);
+  if(!all.length)return '<p class="compare-caption">30半荘以上の対象者がいません。</p>';
+  let lo=Math.min(...all.map(r=>r.ci.lo)),hi=Math.max(...all.map(r=>r.ci.hi));
+  const mid=(lo+hi)/2,span=Math.max(type==='rank'?0.2:1,hi-lo)*1.12;lo=mid-span/2;hi=mid+span/2;
+  const W=345,H=all.length*32+45,L=72,R=330,X=x=>L+(x-lo)*(R-L)/(hi-lo);
+  let svg='<svg class="compare-chart" viewBox="0 0 '+W+' '+H+'" aria-label="95%信頼区間">';
+  all.forEach((r,i)=>{
+   const y=18+i*32,ci=r.ci,color=colors[rows.findIndex(row=>row.name===r.name)%4];
+   svg+='<text x="2" y="'+(y+4)+'" font-size="11" fill="#475569">'+safe(r.name)+'</text><line x1="'+X(ci.lo)+'" y1="'+y+'" x2="'+X(ci.hi)+'" y2="'+y+'" stroke="'+color+'" stroke-width="3"/><circle cx="'+X(ci.mean)+'" cy="'+y+'" r="4" fill="'+color+'"/>';
+  });
+  svg+='<text x="'+L+'" y="'+(H-8)+'" font-size="10" fill="#64748b">'+number(lo,2)+'</text><text x="'+R+'" y="'+(H-8)+'" text-anchor="end" font-size="10" fill="#64748b">'+number(hi,2)+'</text></svg>';
+  return svg+'<table class="compare-mini-table compare-ci-table"><thead><tr><th>プレイヤー</th><th>平均</th><th colspan="2">95%信頼区間</th></tr></thead><tbody>'+rows.map(r=>{
+   const ci=r.count>=STATS_CI_MIN_MATCHES?statsMeanCI(r.games.map(g=>type==='rank'?g.rank:g.score)):null;
+   return '<tr><td>'+safe(r.name)+'</td><td>'+ (ci?number(ci.mean,type==='rank'?3:2):'—')+'</td><td colspan="2">'+(ci?number(ci.lo,type==='rank'?3:2)+'〜'+number(ci.hi,type==='rank'?3:2):r.count+'/30半荘')+'</td></tr>';
+  }).join('')+'</tbody></table>';
+ };
+ const pairCI=(arr,label)=>{
+  if(arr.length<STATS_CI_MIN_MATCHES)return '<p class="compare-caption">'+arr.length+'/30半荘：信頼区間は30半荘以上で表示します。</p>';
+  const ci=statsMeanCI(arr);if(!ci)return '';
+  const lo=Math.min(0,ci.lo),hi=Math.max(0,ci.hi),span=Math.max(0.1,hi-lo)*1.2,middle=(lo+hi)/2,min=middle-span/2,max=middle+span/2;
+  const X=x=>45+(x-min)*265/(max-min);
+  return '<p class="compare-caption">'+safe(label)+'：'+signed(ci.mean,2)+' ／ 95%信頼区間：'+signed(ci.lo,2)+' 〜 '+signed(ci.hi,2)+'</p><svg viewBox="0 0 340 67" class="compare-chart" aria-label="'+safe(label)+'の信頼区間"><line x1="'+X(0)+'" y1="7" x2="'+X(0)+'" y2="44" stroke="#94a3b8" stroke-dasharray="4 3"/><line x1="'+X(ci.lo)+'" x2="'+X(ci.hi)+'" y1="26" y2="26" stroke="#2563eb" stroke-width="4"/><circle cx="'+X(ci.mean)+'" cy="26" r="5" fill="#2563eb"/><text x="45" y="60" fill="#64748b" font-size="10">'+number(min,2)+'</text><text x="310" y="60" text-anchor="end" fill="#64748b" font-size="10">'+number(max,2)+'</text></svg>';
+ };
+ const sharedPanel=(rows,scope)=>{
+  if(state.scope!=='shared')return '';
+  if(rows.length<2)return '';
+  const pairs=rows.flatMap((r,i)=>rows.slice(i+1).map(o=>[r,o]));
+  const selected=pairs.find(([a,b])=>a.id+'|'+b.id===state.pair)||pairs[0],a=selected[0],b=selected[1];
+  const rankDiff=a.games.map((g,i)=>g.rank-b.games[i].rank);
+  const ptDiff=a.games.map((g,i)=>g.score-b.games[i].score);
+  const n=rankDiff.length,rankMean=n?rankDiff.reduce((x,y)=>x+y,0)/n:0,ptMean=n?ptDiff.reduce((x,y)=>x+y,0)/n:0;
+  const wins=rankDiff.filter(x=>x<0).length;
+  return '<div class="compare-section"><h3>⑤ 同卓プレイヤー間の直接比較</h3>'+field('組み合わせ','<select id="comparePair">'+pairs.map(([r,o])=>'<option value="'+safe(r.id+'|'+o.id)+'" '+(r.id===a.id&&o.id===b.id?'selected':'')+'>'+safe(r.name+' vs '+o.name)+'</option>').join('')+'</select>')+
+   '<div class="compare-small-grid"><div class="compare-stat-box"><small>平均順位差（先−後）</small><strong>'+signed(n?rankMean:null,2)+'位</strong></div><div class="compare-stat-box"><small>平均獲得pt差（先−後）</small><strong>'+signed(n?ptMean:null,2)+'pt</strong></div></div>'+
+   '<div class="compare-stat-box" style="margin-top:8px"><small>'+safe(a.name)+'が'+safe(b.name)+'より上位だった割合</small><strong>'+(n?pct(wins,n):'—')+'</strong><div class="compare-stack"><span style="width:'+(n?100*wins/n:0)+'%;background:#2563eb"></span><span style="flex:1;background:#dd8b29"></span></div><p class="compare-caption">'+wins+' / '+n+'半荘（残り'+(n-wins)+'半荘は'+safe(b.name)+'が上位）</p></div>'+
+   '<div style="margin-top:12px"><strong style="font-size:12px">差の95%信頼区間</strong>'+pairCI(rankDiff,'順位差（先−後）')+pairCI(ptDiff,'ポイント差（先−後）')+'</div><p class="compare-caption">対象は選択された全員が同卓した同じ'+n+'半荘です。複数組の区間を同時に検定した場合の補正は行っていません。結果は相性や将来の勝率を直接示すものではありません。</p></div>';
+ };
+ const selectHtml=(pool,id,index)=>{
+  const selected=new Set(chosen());
+  return '<select data-cmp-select="'+index+'" aria-label="プレイヤー'+(index+1)+'"><option value="">未選択</option>'+pool.filter(p=>p.id===id||!selected.has(p.id)).map(p=>'<option value="'+safe(p.id)+'" '+(id===p.id?'selected':'')+'>'+safe(p.name)+(p.deleted?'（削除済み）':'')+'</option>').join('')+'</select>';
+ };
+ function render(){
+  const list=document.getElementById('statsListArea'),root=document.getElementById('statsCompareRoot'),output=document.getElementById('statsCompareContent');
+  if(!list||!root||!output||!statsApplied)return;
+  const comp=state.view==='compare';
+  list.classList.toggle('hidden',comp);root.classList.toggle('hidden',!comp);
+  document.getElementById('statsViewList').classList.toggle('stats-view-on',!comp);
+  document.getElementById('statsViewCompare').classList.toggle('stats-view-on',comp);
+  if(!comp)return;
+  const pool=playerPool(),allowed=new Set(pool.map(p=>p.id));
+  state.ids=state.ids.map(id=>allowed.has(id)?id:'');
+  const m=model(),rows=m.rows,ids=chosen(),ready=ids.length>=2;
+  output.innerHTML='<div class="compare-actions"><strong style="font-size:13px">比較するプレイヤー（'+ids.length+'/4人）</strong>'+(state.ids.length>2?'<button type="button" class="btn ghost" id="compareRemove">最後の枠を削除</button>':'')+'</div>'+
+   '<div class="compare-controls">'+state.ids.map((id,i)=>field('プレイヤー'+(i+1),selectHtml(pool,id,i))).join('')+'</div>'+
+   (state.ids.length<4?'<button type="button" class="btn secondary full" id="compareAdd" '+(!ready?'disabled':'')+'>＋ 比較するプレイヤーを追加</button>':'')+
+   toggle('scope',[['all','全対局'],['shared','同卓半荘']])+
+   (!ready?'<div class="empty">比較するプレイヤーを2人以上選択してください。</div>':
+    '<div class="compare-stat-box"><small>現在の集計条件（既存の「条件を反映」に連動）</small><div class="small">'+safe((statsApplied.period==='all'?'全期間':statsApplied.period==='30days'?'直近30日':statsApplied.period==='year'?'今年':'期間指定')+' ／ '+(statsApplied.gameType==='east'?'東風戦':statsApplied.gameType==='hanchan'?'半荘戦':'対局形式：すべて')+' ／ '+m.scope.limitText+' ／ '+(state.scope==='shared'?'同卓半荘':'全対局'))+'</div><div class="small muted">'+(state.scope==='shared'?'共通'+m.scope.base.length+'半荘':'対象：'+rows.map(r=>safe(r.name)+' '+r.count+'半荘').join(' ／ '))+'</div></div>'+
+    (rows.every(r=>r.count===0)?'<div class="empty">条件に一致する完了済みの半荘がありません。</div>':
+     '<div class="compare-section"><h3>成績比較表</h3>'+comparisonTable(rows)+'</div>'+distribution(rows)+visualCharts(rows)+
+     '<div class="compare-section"><details id="compareCI"><summary>④ 95%信頼区間（数値表＋区間グラフ）</summary><h3>平均順位</h3>'+ciBar(rows,'rank')+'<h3 style="margin-top:14px">平均獲得pt</h3>'+ciBar(rows,'score')+'<p class="compare-caption">各人の区間はt分布による近似推定です。区間の重なりだけで実力差は判定できません。</p></details></div>'+sharedPanel(rows,m.scope)))+
+   '<p class="compare-caption">表示設定はこの端末にのみ保存され、クラウド同期されません。半荘の記録は変更しません。</p>';
+ }
+ const root=document.getElementById('statsCompareRoot');
+ root?.addEventListener('click',e=>{
+  const btn=e.target.closest('button');if(!btn)return;
+  const key=btn.dataset.cmpKey,value=btn.dataset.cmpValue;
+  const details=document.getElementById('compareCI'),wasOpen=details?.open;
+  if(key&&['scope','tab','point','start','zoom'].includes(key)){state[key]=value;save();render();if(wasOpen&&document.getElementById('compareCI'))document.getElementById('compareCI').open=true;return;}
+  if(btn.id==='compareAdd'&&state.ids.length<4&&chosen().length>=2){state.ids.push('');save();render();}
+  if(btn.id==='compareRemove'&&state.ids.length>2){state.ids.pop();save();render();}
+ });
+ root?.addEventListener('change',e=>{
+  const t=e.target,ciOpen=document.getElementById('compareCI')?.open;
+  if(t.matches('[data-cmp-select]')){
+   const i=Number(t.dataset.cmpSelect);
+   if(!t.value||!state.ids.includes(t.value)||state.ids[i]===t.value)state.ids[i]=t.value;
+  }else if(t.id==='comparePair')state.pair=t.value;
+  else if(t.id==='compareCustomStart'){
+   const n=Number(t.value);if(Number.isSafeInteger(n)&&n>=1)state.custom=n;else{t.setCustomValidity('1以上の整数を指定してください');t.reportValidity();return;}
+  }else return;
+  save();render();if(ciOpen&&document.getElementById('compareCI'))document.getElementById('compareCI').open=true;
+ });
+ window.statsCompareSetView=function(view){state.view=view==='compare'?'compare':'list';save();render()};
+ window.statsCompareRender=render;
+})();
+function renderStats(){
+ renderStatsMembers();
+ if(!statsApplied)statsApplied=statsReadFilters();
+ const select=document.getElementById('statsPlayer'),current=select.value;
+ const players=activePlayerRecords().slice().sort((a,b)=>a.name.localeCompare(b.name,'ja'));
+ select.innerHTML='<option value="">全員</option>'+players.map(p=>`<option value="${esc(p.id)}">${esc(p.name)}</option>`).join('');
+ select.value=players.some(p=>p.id===current)?current:'';
+ const selected=players.some(p=>p.id===statsApplied.player)?statsApplied.player:'',mode=statsApplied.mode;
+ const nInput=Number(statsApplied.n),n=Number.isSafeInteger(nInput)&&nInput>0?Math.min(nInput,100000):30;
+ const all=statsFilteredMatches(),globalMatches=mode==='global'?all.slice(-n):all;
+ const targetPlayers=selected?players.filter(p=>p.id===selected):players;
+ let rows=targetPlayers.map(p=>statsAggregate(statsFilterForPlayer(globalMatches,p.id,mode,n),p)).filter(x=>x.count>0);
+ const sort=statsApplied.sort;
+ rows.sort((a,b)=>sort==='average'?a.avgRank-b.avgRank||b.count-a.count:sort==='matches'?b.count-a.count||b.score-a.score:sort==='name'?a.name.localeCompare(b.name,'ja'):b.score-a.score||a.avgRank-b.avgRank);
+ const period=statsApplied.period;
+ const extraScope=[statsApplied.gameType==='east'?'東風戦':statsApplied.gameType==='hanchan'?'半荘戦':'',(statsApplied.members||[]).length?'同卓：'+statsApplied.members.map(id=>db.playerRegistry.find(p=>p.id===id)?.name||'不明').join('・'):''].filter(Boolean).join(' / ');
+ document.getElementById('statsScope').textContent=`対象：${globalMatches.length}半荘${mode==='individual'?'（各プレイヤー直近'+n+'半荘）':mode==='global'?'（全体の直近'+n+'半荘）':''}${extraScope?' / '+extraScope:''}`;
+ const table=document.getElementById('statsTable');
+ if(!rows.length){table.innerHTML='<div class="empty">条件に一致する完了済みの対局はありません。</div>';document.getElementById('statsDetails').classList.add('hidden');window.statsCompareRender?.();return}
+ table.innerHTML=`<div class="stats-table-scroll"><table class="table stats-main-table"><thead><tr><th>プレイヤー</th><th>半荘</th><th>最終pt</th><th>平均順位</th><th>素点収支</th></tr></thead><tbody>${rows.map(r=>`<tr><td><button class="stats-player-button" data-player-id="${esc(r.id)}" onclick="selectStatsPlayer(this.dataset.playerId)">${esc(r.name)}</button></td><td>${r.count}</td><td class="${r.score>=0?'positive':'negative'}">${statsSigned(r.score)}</td><td>${r.avgRank.toFixed(2)}</td><td>${statsSigned(r.raw,0)}</td></tr>`).join('')}</tbody></table></div>`;
+ const details=document.getElementById('statsDetails');
+ const data=selected?rows.find(r=>r.id===selected):null;
+ details.classList.toggle('hidden',!data);
+ if(data){
+  document.getElementById('statsDetailsTitle').textContent=data.name+'の成績（タップで全体へ）';
+  document.getElementById('statsDetailNumbers').innerHTML=statsDetail(data);
+  let cumulative=0;const cum=data.games.map(g=>(cumulative+=g.score));
+  document.getElementById('statsCharts').innerHTML=statsLineChart(cum,'累積ポイントの推移',v=>statsSigned(v)) +statsRankChart(data.games);
+ }
+ window.statsCompareRender?.();
+}
+function selectStatsPlayer(name){const next=(statsApplied&&statsApplied.player===name)?'':name;statsApplied={...statsApplied,player:next};document.getElementById('statsPlayer').value=next;document.getElementById('statsFilterNotice').textContent='';renderStats();if(next)document.getElementById('statsDetails').scrollIntoView({block:'start',behavior:'smooth'});else document.getElementById('statsTable').scrollIntoView({block:'start',behavior:'smooth'})}
+
+</script><script>"use strict";
+let expandedHistoryId=null;
+const openHistoryMatches=new Set();
+function historyEntryToggled(el){
+ if(!el.isConnected)return;
+ if(el.open)openHistoryMatches.add(el.dataset.matchId);
+ else openHistoryMatches.delete(el.dataset.matchId);
+}
+function toggleHistoryDetails(id){expandedHistoryId=expandedHistoryId===id?null:id;renderHistory()}
+function clearHistoryFilters(){
+ document.getElementById('historyFilter').value='';
+ document.getElementById('historyDateFilter').value='';
+ document.getElementById('historyStatusFilter').value='all';
+ renderHistory();
+}
+function renderHistory(){
+ const query=(document.getElementById('historyFilter').value||'').trim().toLocaleLowerCase('ja-JP');
+ const date=document.getElementById('historyDateFilter').value;
+ const status=document.getElementById('historyStatusFilter').value;
+ const all=db.matches.filter(m=>m.status!=='削除済み');
+ const arr=all.filter(m=>
+  (!query||String(m.title||'').toLocaleLowerCase('ja-JP').includes(query)||
+    (Array.isArray(m.names)&&m.names.some(name=>String(name).toLocaleLowerCase('ja-JP').includes(query))))&&
+  (!date||statsLocalDay(m.date)===date)&&(status==='all'||m.status===status)
+ );
+ const filtered=!!query||!!date||status!=='all';
+ document.getElementById('historyFilterCount').textContent=filtered?'絞り込み中：'+arr.length+'件 / 全'+all.length+'件':'全'+all.length+'件の対局';
+ document.getElementById('historyList').innerHTML=arr.length?arr.slice().reverse().map(m=>{
+ const expanded=expandedHistoryId===m.id;
+ const log=expanded?`<div class="edit-history-heading">局ごとの記録</div><div class="edit-hand-list">${m.hands.map((h,i)=>renderHandLogEntry(m,h,i,m.id)).join('')}</div>`:'';
+ return `<details class="history-entry ${m.status==='無効'?'match-inactive':''}" data-match-id="${esc(String(m.id))}" ontoggle="historyEntryToggled(this)" ${openHistoryMatches.has(String(m.id))?'open':''}><summary class="history-entry-summary"><span class="history-entry-overview"><span class="history-entry-top"><strong class="logtitle">${esc(m.title||m.names.join(' / '))}</strong><span class="tag">${m.status==='無効'?'無効':'完了'}</span></span><span class="small muted history-entry-meta">${statsLocalDay(m.date)} ・ ${m.hands.length}局</span><span class="small muted history-entry-names">${m.names.map(name=>`<span>${esc(name)}</span>`).join('<span class="history-name-separator" aria-hidden="true"> / </span>')}</span></span><span class="settings-chevron" aria-hidden="true"></span></summary><div class="history-entry-body">${renderAppliedRules(m)}${finalTable(m)}${matchActivityTable(m)}${m.status==='無効'?'<div class="small muted" style="margin:8px 0">※無効：成績集計の対象外です。</div>':''}<button class="btn secondary" style="margin-top:9px;width:100%" onclick="toggleHistoryDetails(${m.id})">${expanded?'局の詳細を閉じる':'局の詳細'}</button>${log}</div></details>`
+ }).join(''):'<div class="empty">該当する対局がありません。</div>';
+}
+
+let scoreReference=null;
+let scoreReferenceMatch=null;
+function toggleScoreReference(i){
+ const a=selectedRecord;
+ if(!a||!Number.isInteger(i)||i<0||i>=a.names.length)return;
+ if(scoreReferenceMatch!==a.id){scoreReference=null;scoreReferenceMatch=a.id;}
+ scoreReference=scoreReference===i?null:i;
+ renderScorePlayers(a);
+ const button=document.querySelector('#scorePlayers [data-score-seat="'+i+'"]');
+ if(button)button.focus({preventScroll:true});
+}
+function renderScorePlayers(a){
+ if(scoreReferenceMatch!==a.id){scoreReference=null;scoreReferenceMatch=a.id;}
+ const sortedSeats=rankIndices(a.points),rankBySeat=Array(4);
+ sortedSeats.forEach((seat,rank)=>rankBySeat[seat]=rank);
+ document.getElementById('scorePlayers').innerHTML=a.names.map((n,i)=>{
+  const rank=rankBySeat[i],selected=scoreReference===i;
+  const higher=a.points.filter(p=>p>a.points[i]);
+  const gap=higher.length?Math.min(...higher)-a.points[i]:null;
+  const diff=scoreReference===null?null:a.points[scoreReference]-a.points[i];
+  const comparing=scoreReference!==null&&!selected;
+  const scoreText=comparing?(diff>=0?'+':'')+diff.toLocaleString():a.points[i].toLocaleString();
+  const scoreColor=comparing?(diff<0?' score-gap-minus':' score-gap-plus'):'';
+  return `<div class="score-player-wrap"><button type="button" class="player score-player ${selected?'score-reference':''}" data-score-seat="${i}" aria-pressed="${selected}" onclick="toggleScoreReference(${i})"><span class="seat">${seatName(a,i)}家${i===a.dealer?' ・ 親':''}</span><span class="pname">${esc(n)}</span><span class="points${scoreColor}">${scoreText}<small style="font-size:11px">点</small></span><span class="small muted">${rank+1}位${gap===null?'':' ・ ひとつ上まで'+gap.toLocaleString()+'点差'}</span></button></div>`;
+ }).join('');
+}
+
+const byId = id => document.getElementById(id);
+const db = {matches: [], playerRegistry: []};
+let ongoing = [], selectedRecord = null, page = 'home';
+const renderHandLogEntry = MahjongV3SharedUI.renderHandLogEntry;
+
+function showPage(next) {
+ page = next;
+ document.querySelectorAll('.page').forEach(el => el.classList.toggle('active', el.id === page));
+ document.querySelectorAll('.nav button').forEach(el => el.classList.toggle('active', el.dataset.page === page));
+ if (page === 'stats') renderStats();
+ window.scrollTo(0, 0);
+}
+
+function renderRecord() {
+ const list = byId('recordMatchList');
+ list.replaceChildren();
+ for (const m of ongoing) {
+  const btn = document.createElement('button');
+  btn.className = 'record-match-choice' + (m === selectedRecord ? ' selected' : '');
+  btn.innerHTML = '<strong>'+esc(m.title || m.names.join('・'))+'</strong><span class="small muted">'+esc(m.names.join('・'))+' ・ '+m.hands.length+'局 ・ '+esc(m.status)+'</span>';
+  btn.onclick = () => { selectedRecord = m; renderRecord(); };
+  list.append(btn);
+ }
+ if (!ongoing.length) list.textContent = '記録中・中断中の半荘はありません。';
+ const m = selectedRecord;
+ byId('noMatch').classList.toggle('hidden', !!m);
+ byId('matchArea').classList.toggle('hidden', !m);
+ if (!m) {
+  for (const id of ['scorePlayers','recordAppliedRules','handLog','recordTitleLabel','roundLabel','honbaLabel','handCountLabel']) byId(id).replaceChildren();
+  return;
+ }
+ byId('recordTitleLabel').textContent = m.title || '半荘';
+ byId('recordAppliedRules').innerHTML = renderAppliedRules(m);
+ byId('roundLabel').textContent = Number.isInteger(m.round) ? roundName(m) : '局情報なし';
+ byId('honbaLabel').textContent = (m.honba ?? 0)+'本場 ・ 供託'+(m.sticks ?? 0)+'本';
+ byId('handCountLabel').textContent = m.hands.length+'局';
+ byId('handLog').innerHTML = m.hands.map((h,i)=>renderHandLogEntry(m,h,i)).reverse().join('') || '<div class="empty">まだ局の記録がありません。</div>';
+ renderScorePlayers(m);
+}
+
+function displayRecords(records) {
+ const registry = new Map(), completed = [], pending = [];
+ for (const [i,row] of records.entries()) {
+  const raw = row.match;
+  if (!raw || raw.status === '削除済み' || !['completed','active','suspended'].includes(row.kind)) continue;
+  if (!Array.isArray(raw.names) || raw.names.length !== 4 || !Array.isArray(raw.points) || raw.points.length !== 4 || !raw.points.every(Number.isFinite)) throw Error('持ち点または参加者を読み取れません。');
+  const names = raw.names.map(String);
+  const playerIds = names.map((name,seat) => {
+   const id = String(raw.playerIds?.[seat] || 'name:'+name);
+   registry.set(id,{id,name}); return id;
+  });
+  const rules = normalizedRules(raw.rules);
+  if (![rules.start,rules.return,rules.oka,...rules.uma].every(Number.isFinite) || rules.uma.length !== 4) throw Error('適用ルールを読み取れません。');
+  const m = {...raw, id:i+1, sourceKey:String(row.key ?? raw.id), names, playerIds, rules:raw.rules ? rules : null, dealer:raw.dealer ?? 0, hands:Array.isArray(raw.hands)?raw.hands:[],
+   status:raw.status === '無効' ? '無効' : ({active:'進行中',suspended:'中断',completed:'完了'})[row.kind]};
+  (row.kind === 'completed' ? completed : pending).push(m);
+ }
+ db.matches = statsSortedMatches(completed);
+ db.playerRegistry = [...registry.values()];
+ ongoing = pending;
+ selectedRecord = pending.find(m=>m.sourceKey===selectedRecord?.sourceKey) || pending.find(m=>m.status==='進行中') || pending[0] || null;
+ scoreReference = null; expandedHistoryId = null; openHistoryMatches.clear();
+ byId('homeCurrent').textContent = selectedRecord ? [selectedRecord.title,...selectedRecord.names].filter(Boolean).join('・') : '対局はありません';
+ byId('homeTag').textContent = selectedRecord?.status || '待機中';
+ byId('resumeBtn').classList.toggle('hidden', !pending.length);
+ byId('matchCount').textContent = completed.length;
+ byId('playerCount').textContent = registry.size;
+ byId('totalHands').textContent = [...completed,...pending].reduce((n,m)=>n+m.hands.length,0);
+ const recent = byId('recentMatches');
+ recent.className = completed.length ? '' : 'empty';
+ recent.innerHTML = db.matches.slice(-3).reverse().map(m=>'<div class="logitem"><button type="button" class="stats-player-button logtitle" data-open-match="'+m.id+'">'+esc(m.title||m.names.join(' / '))+'</button><div class="small muted">'+esc(statsLocalDay(m.date))+' ・ '+m.hands.length+'局 ・ '+esc(m.status)+'</div></div>').join('') || 'まだ対局記録がありません。';
+ renderRecord(); renderHistory(); renderStats();
+}
+
+async function refresh() { if(!guestToken()){byId('globalCloudStatus').textContent='コード入力待ち';return}
+ const token = new URLSearchParams(location.hash.slice(1)).get('view');
+ byId('refresh').disabled = true;
+ byId('globalCloudStatus').textContent = '読み込み中';
+ byId('guestError').classList.add('hidden');
+ try {
+  let data;
+  if (!token && typeof demoData === 'function') {
+   data = {matches:demoData(),room:'プレビュー用ルーム'};
+  } else {
+   if (!/^[a-f0-9]{64}$/.test(token || '')) throw Error('閲覧リンクが無効です。作成者から新しいリンクを受け取ってください。');
+   const response = await fetch('https://slwqyxkpruclsxiawvlu.supabase.co/rest/v1/rpc/mahjong_v3_view_by_link',{
+    method:'POST',headers:{apikey:'sb_publishable_El_tXWOUqeWlDXlHfgrFBA_TP4fwFii','Content-Type':'application/json'},
+    body:JSON.stringify({p_token:token}),cache:'no-store',referrerPolicy:'no-referrer'
+   });
+   if (!response.ok) throw Error('リンクが期限切れ・無効化済み、または通信に失敗しました。');
+   data = await response.json();
+  }
+  displayRecords(data.matches);
+  byId('roomName').textContent = data.room;
+  byId('expiry').textContent = data.expires_at ? '閲覧期限：'+new Date(data.expires_at).toLocaleString('ja-JP') : '架空の対局によるプレビュー';
+  byId('globalCloudStatus').textContent = token ? '取得済み' : 'プレビュー';
+ } catch(error) {
+  displayRecords([]);
+  byId('roomName').textContent = ''; byId('expiry').textContent = '';
+  byId('statsDetailNumbers').replaceChildren(); byId('statsCharts').replaceChildren();
+  byId('guestError').textContent = error.message;
+  byId('guestError').classList.remove('hidden');
+  byId('globalCloudStatus').textContent = '取得できません';
+ } finally { byId('refresh').disabled = false; }
+}
+byId('recentMatches').addEventListener('click', event => {
+ const button = event.target.closest('[data-open-match]');
+ if (!button) return;
+ clearHistoryFilters();
+ const id = button.dataset.openMatch;
+ openHistoryMatches.add(id);
+ renderHistory();
+ showPage('history');
+ byId('historyList').querySelector('[data-match-id="'+id+'"]')?.scrollIntoView({block:'start'});
+});
+const guestToken=()=>new URLSearchParams(location.hash.slice(1)).get('view');
+byId('viewCode').value=guestToken()||'';
+byId('viewCodeForm').onsubmit=event=>{
+ event.preventDefault();
+ const input=byId('viewCode').value.trim();
+ const token=/^[a-f0-9]{64}$/.test(input)?input:input.match(/#view=([a-f0-9]{64})$/)?.[1];
+ if(!token){byId('viewCodeStatus').textContent='閲覧コードを確認してください。';return}
+ byId('viewCodeStatus').textContent='';
+ if(guestToken()===token)refresh();
+ else location.hash='view='+token;
+};
+byId('refresh').onclick = refresh;
+window.addEventListener('hashchange',()=>location.reload());
+refresh();
+</script></body></html>

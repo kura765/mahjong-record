@@ -1,4 +1,3 @@
-if(!Element.prototype.replaceChildren)Element.prototype.replaceChildren=function(){this.textContent=""}
 // Local training environment. No external accounts, credentials or network.
 const prefix='v4-simulation-6:'
 let device='スマホ'

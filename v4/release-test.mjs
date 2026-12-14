@@ -23,9 +23,18 @@ async function mock(path,opts){
  if(endpoint==='token')data={access_token:'fake',expires_in:3600}
  else if(endpoint==='user')data={id:uid,email:'fixture@example.invalid'}
  else if(opts.method==='POST'){
-  assert.equal(endpoint,'mahjong_v3_save_match')
+
   const args=JSON.parse(opts.body)
   assert.equal(args.p_room_id,room)
+  if(endpoint==='mahjong_v4_update_meta'){
+   assert.deepEqual(args.p_expected_meta,cloud.meta)
+   assert.equal(args.p_expected_version,cloud.version||1)
+   cloud.meta=args.p_new_meta
+   cloud.version=(cloud.version||1)+1
+   changes.push('meta')
+   return {ok:true,text:async()=>String(cloud.version),headers:{get:()=>null}}
+  }
+  assert.equal(endpoint,'mahjong_v3_save_match')
   const row=rows.find(r=>r.match_key===args.p_match_key)
   assert.equal(row.version,args.p_expected_version)
   row.payload=args.p_payload
@@ -36,7 +45,7 @@ async function mock(path,opts){
  }else{
   assert.equal(url.searchParams.get(endpoint==='mahjong_v3_rooms'?'id':'room_id'),'eq.'+room)
   if(endpoint==='mahjong_v3_rooms')data=[{id:room,owner_id:owner}]
-  else if(endpoint==='mahjong_v3_room_backup_meta')data=[{payload:cloud.meta,version:1}]
+  else if(endpoint==='mahjong_v3_room_backup_meta')data=[{payload:cloud.meta,version:cloud.version||1}]
   else if(endpoint==='mahjong_v3_room_matches')data=rows
   else throw Error(endpoint)
  }
@@ -59,8 +68,8 @@ for(const file of [null,...process.argv.slice(2)]){
  main.hidden=false
  await api.login({},{})
  assert(main.hidden,status.textContent)
- const store=window.currentStores().accountLocal
- const local=JSON.parse(store.getItem(key))
+ let store=window.currentStores().accountLocal
+ let local=JSON.parse(store.getItem(key))
  assert.equal(local.matches.length,data.matches.length)
  await window.run()
  assert.equal(window.info(),'同期済み')
@@ -70,6 +79,50 @@ for(const file of [null,...process.argv.slice(2)]){
  const edit=title=>{
   local.matches[0].title=title
   for(const suffix of ['','_recovery'])store.setItem(key+suffix,JSON.stringify(local))
+ }
+ if(!file){
+  const commit=async()=>{
+   for(const suffix of ['','_recovery'])store.setItem(key+suffix,JSON.stringify(local))
+   await window.run()
+   assert.equal(window.info(),'送信結果を確認中')
+   await window.run()
+   assert.equal(window.info(),'同期済み')
+  }
+  const a=local.playerRegistry[0]
+  a.previousNames=[a.name];a.name=local.players[0]='New A'
+  await commit()
+  assert.equal(rows[0].payload.match.names[0],'A')
+  assert.equal(cloud.meta.players[0],'New A')
+  a.deleted=true;local.players.shift()
+  await commit()
+  a.deleted=false;local.players.unshift(a.name)
+  await commit()
+  local.rules={start:25000};local.ruleFormats=[{id:'standard',rules:local.rules}]
+  await commit()
+  assert.equal(cloud.meta.rules.start,25000)
+  a.deleted=true;a.retired=true;local.players.shift()
+  await commit()
+  assert.equal(cloud.meta.playerRegistry[0].retired,true)
+  const extra={...local.matches[0],id:'invalid',status:'無効'}
+  rows.push({match_key:'completed:invalid',payload:{kind:'completed',match:extra},version:1})
+  store.removeItem('restore-v1')
+  store.removeItem(key);store.removeItem(key+'_recovery')
+  storage.removeItem(key);storage.removeItem(key+'CloudCheckpoint:'+room)
+  await api.login({},{})
+  assert(main.hidden,status.textContent)
+  store=window.currentStores().accountLocal
+  local=JSON.parse(store.getItem(key))
+  const invalid=local.matches.find(m=>m.id==='invalid')
+  Object.assign(invalid,{status:'削除済み',title:'',points:[0,0,0,0],hands:[]})
+  await commit()
+  assert.equal(rows[1].payload.match.status,'削除済み')
+  invalid.status='無効'
+  for(const suffix of ['','_recovery'])store.setItem(key+suffix,JSON.stringify(local))
+  await window.run()
+  assert.match(window.info(),/競合/)
+  invalid.status='削除済み'
+  storage.setItem(key,original)
+  console.log('PASS rename, delete, restore, rules, retired ID, tombstone and resurrection guard')
  }
  changes=[]
  edit('offline test')

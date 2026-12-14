@@ -8,7 +8,7 @@ button,input{box-sizing:border-box;width:100%;padding:13px;margin:6px 0;border:1
 button{color:#1454a6;cursor:pointer}button[type=submit]{background:#165dc0;color:white}
 iframe{width:100%;height:calc(100dvh - 40px);border:none}header{background:#143766;color:white;padding:0 10px;line-height:40px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 </style>
-<header hidden></header><main><h2>麻雀対局記録</h2><p>v4.0 開発版 ・ この端末にのみ保存</p>
+<header hidden></header><main><h2>麻雀対局記録</h2><p>v4.0 開発版 ・ 検証用ルームのみ送信可能</p>
 <div id="list"></div><form><input type="email" autocomplete="username" placeholder="メールアドレス" required>
 <input type="password" autocomplete="current-password" placeholder="パスワード" required>
 <button type="submit">ログイン</button></form><p role="status"></p></main>
@@ -16,6 +16,7 @@ iframe{width:100%;height:calc(100dvh - 40px);border:none}header{background:#1437
 /* CONFIG */
 /* STORAGE */
 /* RESTORE */
+/* SYNC */
 const game=/* GAME */
 const $=q=>document.querySelector(q)
 const main=$('main'),status=$('[role=status]'),list=$('#list'),form=$('form')
@@ -25,6 +26,7 @@ const clients=new Map()
 let active,epoch=0,createClient
 function detach(){
  epoch++
+ active?.stop?.()
  $('iframe')?.remove()
  active?.accountLocal.close()
  active?.accountSession.close()
@@ -73,8 +75,10 @@ async function login(slot,credentials){
   if(ticket!==epoch)return
   if(error||!data.user||(slot.uid&&slot.uid!==data.user.id))throw Error()
   const {id:uid,email}=data.user
-  const accountLocal=accountStorage(localStorage,uid)
-  const accountSession=accountStorage(sessionStorage,uid)
+  const test=allowedRoom&&allowedRoom!==OFFICIAL_AUDIT_ROOM_ID
+  const scopedStorage=raw=>test?accountStorage(accountStorage(raw,allowedRoom),uid):accountStorage(raw,uid)
+  const accountLocal=scopedStorage(localStorage)
+  const accountSession=scopedStorage(sessionStorage)
   restoring=true
   status.textContent='対局履歴を確認中…'
   const current=()=>ticket===epoch
@@ -88,19 +92,86 @@ async function login(slot,credentials){
     list.append(button)
    }
   })
-  const result=await restoreAccount({client:c,uid,store:accountLocal,current,pick,
-   official:{id:OFFICIAL_AUDIT_ROOM_ID,owner:OFFICIAL_EXPECTED_OWNER_ID},reconstruct:reconstructBackup})
+  const opts={client:c,uid,store:accountLocal,current,pick,
+   fingerprint:data=>syncFingerprint(checkedBackup(data),stableJson),
+   official:{id:OFFICIAL_AUDIT_ROOM_ID,owner:test?null:OFFICIAL_EXPECTED_OWNER_ID},testRoom:test?allowedRoom:null,reconstruct:reconstructBackup}
+  const result=await restoreAccount(opts)
   if(!current())return
   const next={id:slot.id,email,uid}
   localStorage.setItem(key,JSON.stringify([next,...slots().filter(x=>x.uid!==uid)]))
   active={...next,accountLocal,accountSession}
   main.hidden=true
-  $('header').textContent=result+' ｜ 編集は端末のみ ｜ '+email
+  const display=message=>{if(current())$('header').textContent=(test?'検証 ｜ ':'')+message+' ｜ '+email}
+  display(result)
   $('header').hidden=false
   const frame=document.createElement('iframe')
   frame.title='対局記録'
-  frame.onload=()=>{if(ticket===epoch)frame.contentDocument.getElementById('owner').textContent=email}
-  frame.srcdoc=game
+  let timer,busy=false,again=false,retries=0,loaded=false
+  const canRefresh=()=>{
+   if(!current()||!loaded)return false
+   const doc=frame.contentDocument
+   return ['home','history','stats','sync'].includes(doc.querySelector('.page.active')?.id)
+    &&doc.querySelector('#startForm')?.classList.contains('hidden')
+    &&!doc.activeElement?.matches('input,textarea,select,[contenteditable]')
+    &&!doc.querySelector('dialog[open]')
+  }
+  function schedule(delay=600){
+   if(!current())return
+   clearTimeout(timer)
+   timer=setTimeout(run,delay)
+  }
+  function saved(){display('端末保存済み・送信待ち');schedule()}
+  function resume(){if(!document.hidden)schedule(0)}
+  function mount(){
+   loaded=false
+   frame.srcdoc=game
+  }
+  window.refreshView=()=>{if(current())mount()}
+  async function run(){
+   if(!current()||document.hidden)return
+   if(busy){again=true;return}
+   if(!navigator.onLine){display('オフライン・端末に保存');schedule(15000);return}
+   let delay=60000
+   busy=true
+   try{
+    const message=await syncStep({...opts,allowedRoom,validate:checkedBackup,canonical:stableJson,
+     appendOnly:onlyNewPlayersAdded,canRefresh,refresh:async()=>{
+      const value=await restoreAccount({...opts,current:()=>current()&&canRefresh()})
+      if(current()&&value.startsWith('復元済み')){
+       frame.contentWindow.dispatchEvent(new frame.contentWindow.Event('mahjong-v3-integrated-cloud-pull'))
+      }
+      return value
+     }})
+    display(message)
+    if(message==='送信結果を確認中')delay=250
+    if(message.startsWith('更新あり'))delay=15000
+    retries=0
+   }catch{
+    display('同期未完了・再試行します')
+    delay=Math.min(120000,3000*2**Math.min(retries++,6))
+   }finally{
+    busy=false
+    schedule(again?300:delay)
+    again=false
+   }
+  }
+  active.stop=()=>{
+   clearTimeout(timer)
+   removeEventListener('online',resume)
+   removeEventListener('offline',resume)
+   document.removeEventListener('visibilitychange',resume)
+  }
+  addEventListener('online',resume)
+  addEventListener('offline',resume)
+  document.addEventListener('visibilitychange',resume)
+  frame.onload=()=>{
+   if(!current()||!frame.contentDocument.getElementById('owner'))return
+   loaded=true
+   frame.contentDocument.getElementById('owner').textContent=email
+   frame.contentWindow.addEventListener('mahjong-v3-local-saved',saved)
+   schedule(500)
+  }
+  mount()
   document.body.append(frame)
  }catch(e){if(ticket===epoch)choose(restoring?'復元を停止しました。'+e.message:'ログインを確認できません。通信状態と登録情報をご確認ください。')}
 }

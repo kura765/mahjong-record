@@ -139,28 +139,27 @@ async function login(slot,credentials,register=false){
    if(!current()||!loaded)return false
    const doc=frame.contentDocument
    const page=doc.querySelector('.page.active')?.id
-   return (['home','history','stats','sync'].includes(page)||page==='record'&&!recordInput)
+   return (['home','history','stats','sync'].includes(page)||page==='record')
     &&doc.querySelector('#startForm')?.classList.contains('hidden')
-    &&!doc.activeElement?.matches('input,textarea,select,[contenteditable]')
-    &&!doc.querySelector('dialog[open]')
+    &&(!doc.activeElement?.matches('input,textarea,select,[contenteditable]')||!!doc.activeElement?.closest('#matchArea'))
+    &&!doc.querySelector('dialog[open],.page.active .meta-title')
   }
   function schedule(delay=600){
    if(!current())return
    clearTimeout(timer)
    timer=setTimeout(run,delay)
   }
-  let recordInput=false
   function saved(){display('端末保存済み・送信待ち');schedule()}
   function resume(){if(!document.hidden)schedule(0)}
   function mount(){
    loaded=false
    frame.srcdoc=game
   }
-  window.refreshView=()=>{if(current())mount()}
+
   async function pull(verifiedPull){
    const value=await restoreAccount({...opts,verifiedPull,current:()=>current()&&canRefresh()})
    if(current()&&value.startsWith('復元済み')){
-    frame.contentWindow.dispatchEvent(new frame.contentWindow.Event('mahjong-v3-integrated-cloud-pull'))
+    frame.contentWindow.applyRemoteView()
    }
    return value
   }
@@ -188,7 +187,7 @@ async function login(slot,credentials,register=false){
     const message=await syncStep({...opts,allowedRoom,validate:data=>checkedBackup(opts.normalize(data)),canonical:stableJson,
      appendOnly:onlyNewPlayersAdded,canRefresh,refresh:pull})
     display(message)
-    if(message==='送信結果を確認中')delay=250
+    if(message==='送信結果を確認中'||message.startsWith('復元済み'))delay=250
     if(message.startsWith('更新あり'))delay=15000
     retries=0
    }catch{
@@ -212,11 +211,7 @@ async function login(slot,credentials,register=false){
   frame.onload=()=>{
    if(!current()||!frame.contentDocument.getElementById('owner'))return
    loaded=true
-   recordInput=false
    const doc=frame.contentDocument
-   for(const event of ['input','change'])doc.addEventListener(event,e=>{
-    if(e.target.closest('#matchArea'))recordInput=true
-   },true)
    doc.getElementById('syncNow').onclick=()=>{if(!busy){display('確認中');schedule(0)}}
    doc.getElementById('syncPull').onclick=resolveConflict
    doc.getElementById('syncBackup').onclick=()=>{

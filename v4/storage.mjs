@@ -14,7 +14,7 @@ export function accountStorage(raw, uid) {
     return result
   }
   return Object.freeze({
-    prefix,
+    prefix:(raw.prefix||"")+prefix,
     close(){live=false},
     get length(){return keys().length},
     key(i){return keys()[i]??null},

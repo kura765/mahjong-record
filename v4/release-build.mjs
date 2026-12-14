@@ -94,4 +94,5 @@ assert(game.includes('identity.previousNames=')&&game.includes('retired:true')&&
 assert(!html.includes('migrationPreview')&&!html.includes('検証ルーム'))
 export const source=html.split('<script>(function(){')[1].split('})();</script>')[0]
 new Script('(function(){'+source+'})()')
+export const releaseHtml=html
 if(process.argv.includes('--candidate'))writeFileSync('v4-candidate.html',html)

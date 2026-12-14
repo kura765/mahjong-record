@@ -1,5 +1,5 @@
 // Read-only cloud adapter. Never infer ownership from membership or room title.
-export async function restoreAccount({client,uid,store,official,pick,reconstruct,current,fingerprint,testRoom,normalize=x=>x,migrate}){
+export async function restoreAccount({client,uid,store,official,pick,reconstruct,current,fingerprint,testRoom,normalize=x=>x,migrate,verifiedPull}){
  const key='mahjongV3Official', backup=key+'_recovery', mark='restore-v1'
  const initial=[key,backup,mark,key+'CloudPullJournal'].map(k=>store.getItem(k))
  function guard(){
@@ -17,8 +17,10 @@ export async function restoreAccount({client,uid,store,official,pick,reconstruct
  if(journal!==null)return '端末の復旧を優先'
  const previous=raw===null?null:JSON.parse(raw)
  const hash=async value=>Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(value)))).join('.')
+ const proven=verifiedPull&&verifiedPull.raw===local&&verifiedPull.saved===raw
+ if(verifiedPull&&!proven)throw Error('比較後に端末が変更されました。')
  if(local!==null||copy!==null){
-  if(!previous||previous.pending||local===null||copy!==local||await hash(local)!==previous.hash){
+  if(!previous||local===null||copy!==local||(!proven&&(previous.pending||await hash(local)!==previous.hash))){
    guard()
    return '端末の変更を保持・復元保留'
   }

@@ -28,7 +28,8 @@ const shell=read('v4/shell.html').replace('/* CONFIG */',()=>config)
  cut('function reconstructBackup(meta,records)', '$("export").onclick')+
  read('v4/restore.mjs').replace('export async function','async function'))
  .replace('/* SYNC */',()=>cut('function stableJson(v)', 'function checkpointKey(roomId)')+
- cut('function checkedBackup(data)', 'function prepareImport(data,source)').replace(/ if\(all.length>500\).*\n/,'')+
+ cut('function normalizeLegacyBackup(data)', 'function prepareImport(data,source)').replace(/ if\(all.length>500\).*\n/,'')+
+ read('v4/migration.mjs').replace('export function','function')+
  read('v4/sync.mjs').replaceAll('export async function','async function')+
  'const allowedRoom='+JSON.stringify(process.env.V4_TEST_ROOM||''))
  .replace('/* GAME */',()=>JSON.stringify(scoped).replaceAll('</','<\\/'))

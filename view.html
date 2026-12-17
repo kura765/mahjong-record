@@ -1,4 +1,4 @@
-<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="referrer" content="no-referrer"><meta name="referrer" content="no-referrer"><meta http-equiv="Content-Security-Policy" content="connect-src https://slwqyxkpruclsxiawvlu.supabase.co;object-src 'none';form-action 'none';script-src 'unsafe-inline'"><title>麻雀対局記録サイト v5.3｜閲覧専用</title><style>/* Shared visual source: v3.0 common UI; used by main and public viewer */
+<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="referrer" content="no-referrer"><meta name="referrer" content="no-referrer"><meta http-equiv="Content-Security-Policy" content="connect-src https://slwqyxkpruclsxiawvlu.supabase.co;object-src 'none';form-action 'none';script-src 'unsafe-inline'"><title>麻雀対局記録サイト v5.4｜閲覧専用</title><style>/* Shared visual source: v3.0 common UI; used by main and public viewer */
 
 :root{--bg:#f5f6f8;--card:#fff;--ink:#18212f;--muted:#6b7280;--line:#e5e7eb;--accent:#2563eb;--accent2:#eaf1ff;--green:#16834a;--red:#c24141;--shadow:0 5px 20px rgba(25,35,55,.06)}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Noto Sans JP",sans-serif;font-size:15px}button,input,select{font:inherit}input:not([type=checkbox]):not([type=radio]):not([type=hidden]),select,textarea{font-size:16px}button{cursor:pointer}.app{max-width:1080px;margin:auto;padding-bottom:88px}.top{padding:20px 18px 12px;display:flex;align-items:center;justify-content:space-between}.brand{font-size:20px;font-weight:800;letter-spacing:.02em}.sub{font-size:12px;color:var(--muted);margin-top:3px}.status{font-size:11px;color:var(--green);background:#e8f6ed;padding:6px 9px;border-radius:99px}.content{padding:8px 14px 24px}.page{display:none}.page.active{display:block}.h1{font-size:23px;font-weight:800;margin:10px 4px 5px}.lead{color:var(--muted);font-size:13px;margin:0 4px 18px}.card{background:var(--card);border:1px solid var(--line);border-radius:17px;padding:16px;margin-bottom:13px;box-shadow:var(--shadow)}.card h2{font-size:16px;margin:0 0 13px}.row{display:flex;gap:10px;align-items:center}.between{justify-content:space-between}.muted{color:var(--muted)}.small{font-size:12px}.btn{border:0;border-radius:12px;padding:13px 16px;font-weight:700;background:var(--accent);color:#fff;min-height:46px}.btn.secondary{background:var(--accent2);color:var(--accent)}.btn.ghost{background:#f1f3f6;color:#374151}.btn.danger{background:#fff0f0;color:var(--red)}.btn.full{width:100%}.btn:active,.nav button:active{transform:scale(.98)}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}.stat{background:#f7f8fa;border-radius:12px;padding:12px}.stat strong{display:block;font-size:20px}.stat span{font-size:11px;color:var(--muted)}.players{display:grid;grid-template-columns:repeat(2,1fr);gap:9px}.player{border:1px solid var(--line);border-radius:13px;padding:12px}.seat{font-size:11px;color:var(--muted);font-weight:700}.pname{font-weight:750;margin:4px 0}.points{font-size:21px;font-weight:800;font-variant-numeric:tabular-nums}.field{margin:12px 0}.field label{display:block;font-size:12px;color:var(--muted);font-weight:700;margin-bottom:6px}.field input,.field select{width:100%;height:46px;border:1px solid #d9dee7;border-radius:11px;background:#fff;padding:0 12px;color:var(--ink)}.field input:focus,.field select:focus{outline:2px solid #c9d9ff;border-color:var(--accent)}.seat-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:9px}.handhead{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}.round{font-size:21px;font-weight:850}.chip{background:#eef2f7;border-radius:99px;padding:5px 9px;font-size:11px;color:#475569}.choice{display:flex;gap:8px;flex-wrap:wrap}.choice label{flex:1;min-width:85px}.choice input{position:absolute;opacity:0}.choice span{display:block;text-align:center;padding:12px 8px;border:1px solid var(--line);border-radius:11px;background:#fff;font-weight:700}.choice input:checked+span{border-color:var(--accent);background:var(--accent2);color:var(--accent)}.checklist{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}.check{display:flex;align-items:center;gap:9px;padding:11px;border:1px solid var(--line);border-radius:11px;background:#fff}.check input{width:19px;height:19px;accent-color:var(--accent)}.divider{height:1px;background:var(--line);margin:14px 0}.logitem{padding:12px 0;border-bottom:1px solid var(--line)}.logitem:last-child{border:0}.logtitle{font-weight:700}.positive{color:var(--green)}.negative{color:var(--red)}.empty{text-align:center;padding:25px;color:var(--muted);font-size:13px}.nav{position:fixed;bottom:0;left:0;right:0;background:rgba(255,255,255,.96);backdrop-filter:blur(12px);border-top:1px solid var(--line);display:flex;justify-content:center;z-index:5;padding:7px max(8px,env(safe-area-inset-right)) calc(7px + env(safe-area-inset-bottom))}.navin{display:flex;max-width:600px;width:100%;justify-content:space-around}.nav button{border:0;background:transparent;color:#7b8492;font-size:10px;padding:6px 12px;display:flex;flex-direction:column;align-items:center;gap:3px;border-radius:10px}.nav button b{font-size:19px;font-weight:500}.nav-icon{width:21px;height:21px;display:block;flex-shrink:0}.match-activity{margin:12px 0 14px;padding:11px 10px;border:1px solid var(--line);border-radius:12px;background:#fafbfd}
 .match-activity-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
@@ -437,12 +437,25 @@ html,body{width:100%;max-width:100%;overflow-x:hidden;overscroll-behavior-x:none
   max-width: 100%;
 }
 .stats-filter-row input[type="date"]::-webkit-date-and-time-value { min-width: 0; }
-</style></head>
+</style><style>.top .brand{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 8px;font-size:clamp(15px,4vw,19px)}.top #siteVersion,.top #globalCloudStatus{white-space:nowrap}.top>div:first-child{min-width:0}.top #globalCloudStatus{flex:none}.top{gap:6px}</style><style>.rank-gap{white-space:nowrap;font-variant-numeric:tabular-nums;font-size:clamp(10px,2.7vw,12px)}</style></head>
 <body data-guest><form id="viewCodeForm" style="padding:12px 18px;display:flex;gap:8px;align-items:center;flex-wrap:wrap"><label for="viewCode">閲覧コード</label><input id="viewCode" type="text" autocomplete="off" spellcheck="false" required><button class="btn" type="submit">閲覧する</button><span role="status" id="viewCodeStatus"></span></form><div class="app">
-<header class="top"><div><div class="brand">麻雀対局記録サイト <span id="siteVersion" style="font-size:11px;font-weight:500;color:var(--muted)">v5.3 閲覧専用</span></div></div><div class="status" id="saveStatus">● 閲覧専用</div><span id="globalCloudStatus" role="status" aria-live="polite" title="同期状態：確認中">読み込み中</span></header>
+<header class="top"><div><div class="brand">麻雀対局記録サイト <span id="siteVersion" style="font-size:11px;font-weight:500;color:var(--muted)">閲覧専用 · v5.4</span></div></div><span id="globalCloudStatus" role="status" aria-live="polite" title="同期状態：確認中">読み込み中</span></header>
 <main class="content">
 <p id="guestError" class="notice hidden" role="alert"></p><section class="page active" id="home"><div class="h1">ホーム</div><p class="lead">共有ルームの対局記録</p><div class="card"><div class="row between"><div><div class="small muted">現在の対局</div><div style="font-size:19px;font-weight:800;margin-top:3px" id="homeCurrent">対局はありません</div></div><span class="tag" id="homeTag">待機中</span></div><div class="divider"></div><div class="actions"><button class="btn secondary full hidden" id="resumeBtn" onclick="showPage('record')">対局を見る</button></div>
-</div><div class="stats"><div class="stat"><strong id="matchCount">0</strong><span>保存した半荘</span></div><div class="stat"><strong id="playerCount">0</strong><span>参加プレイヤー</span></div><div class="stat"><strong id="totalHands">0</strong><span>記録した局数</span></div></div><div class="card" style="margin-top:13px"><h2>最近の対局</h2><div id="recentMatches" class="empty">まだ対局記録がありません。</div></div></section><section class="page" id="record"><div class="h1">対局記録</div><div class="card"><h2>閲覧する半荘を選択</h2><div id="recordMatchList"></div></div><div id="noMatch" class="card empty">閲覧する半荘を選んでください。</div><div id="matchArea" class="hidden"><div class="card"><div class="row between"><strong id="recordTitleLabel">半荘</strong></div><div id="matchMetaActive" class="hidden"></div><div id="recordAppliedRules"></div></div><div class="card"><div class="handhead"><div><div class="small muted">現在の局</div><div class="round" id="roundLabel">東1局</div></div><span class="chip" id="honbaLabel">0本場 ・ 供託0本</span></div><div class="players" id="scorePlayers"></div></div>
+</div><div class="stats"><div class="stat"><strong id="matchCount">0</strong><span>保存した半荘</span></div><div class="stat"><strong id="playerCount">0</strong><span>参加プレイヤー</span></div><div class="stat"><strong id="totalHands">0</strong><span>記録した局数</span></div></div></section><section class="page" id="record"><div class="h1">対局記録</div><div class="card"><h2>閲覧する半荘を選択</h2><div id="recordMatchList"></div></div><div id="noMatch" class="card empty">閲覧する半荘を選んでください。</div><div id="matchArea" class="hidden"><div class="card"><div class="row between"><strong id="recordTitleLabel">半荘</strong></div><div id="matchMetaActive" class="hidden"></div><div id="recordAppliedRules"></div></div><div class="card"><div class="handhead"><div><div class="small muted">現在の局</div><div class="round" id="roundLabel">東1局</div></div><span class="chip" id="honbaLabel">0本場 ・ 供託0本</span></div><div class="players" id="scorePlayers"></div><button class="btn primary full" id="conditions" disabled onclick="showConditions()" style="margin-top:10px">着順条件</button><dialog id="needs" aria-labelledby="needTitle"><div class="needTop"><strong id="needTitle"></strong><button class="btn ghost" onclick="this.closest('dialog').close()">閉じる</button></div><div id="needBody"></div></dialog><style>
+html:has(#needs[open]),body:has(#needs[open]){overflow:hidden!important;overscroll-behavior:none}
+#needs{width:min(96vw,430px);max-width:96vw;max-height:90dvh;padding:0;border:0;border-radius:16px;color:#18212f;overflow:hidden}
+#needs[open]{display:flex;flex-direction:column}
+.needTop{display:flex;align-items:center;justify-content:space-between;padding:8px 12px 8px 16px;gap:8px;flex:none}
+#needTitle{white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
+.needTop button{flex:none;min-height:40px}
+#needBody{overflow:auto;overscroll-behavior:contain;padding-bottom:8px}
+#needs table{width:100%;border-collapse:collapse;font-size:clamp(12px,3.6vw,15px);font-variant-numeric:tabular-nums}
+#needs th,#needs td{text-align:center;padding:12px 2px;border-top:1px solid #e7edf4}
+#needs thead th{background:#eff5ff;color:#375887;padding:8px 2px}
+#needs small{display:block;overflow-wrap:anywhere;color:#536987}
+#needs p{text-align:center;padding:12px}
+#conditions:disabled{background:#e6ebf1;color:#637185;opacity:1}#needs::backdrop{background:#10274488}#needs section{padding:12px 0;border-top:1px solid #ddd}#needs p{margin:6px 0;font-size:14px}</style></div>
 <div class="card"><div class="row between"><h2 style="margin:0">この半荘の記録</h2><span class="tag" id="handCountLabel">0局</span></div><div id="handLog"><div class="empty">まだ局の記録がありません。</div></div></div></div></section><section class="page" id="history"><div class="h1">対局履歴</div><p class="lead">保存した対局を確認できます。</p><div class="card">
 <div class="field"><label for="historyFilter">半荘名・プレイヤー名で検索</label><input id="historyFilter" type="search" placeholder="半荘名またはプレイヤー名を入力" oninput="renderHistory()" autocomplete="off"></div>
 <details class="applied-rules stats-extra" id="historyAdvancedFilter"><summary><span>詳細な絞り込み</span><span class="settings-chevron" aria-hidden="true"></span></summary>
@@ -464,7 +477,7 @@ html,body{width:100%;max-width:100%;overflow-x:hidden;overscroll-behavior-x:none
 <div id="statsCompareRoot" class="card hidden"><h2>プレイヤー比較</h2><div id="statsCompareContent"></div></div>
 </section>
 <section class="page" id="sync"><div class="h1">同期</div><div class="card"><h2>共有ルーム</h2><p class="small muted">画面の表示中は15秒ごとに最新の記録を確認します。</p><p id="roomName"></p><p id="expiry" class="small muted"></p><button id="refresh" class="btn secondary">最新の記録を取得</button></div></section>
-<section class="page" id="settings"><div class="h1">設定</div><div class="card"><h2>閲覧専用</h2><p class="small muted">このリンクでは対局記録と成績を閲覧できます。ルーム設定の変更は作成者が行えます。</p></div></section></main></div><nav class="nav"><div class="navin"><button class="active" data-page="home" onclick="showPage('home')"><b>⌂</b>ホーム</button><button data-page="record" onclick="showPage('record')"><b>＋</b>記録</button><button data-page="history" onclick="showPage('history')"><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 2.64-6.36L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l3 2"/></svg>履歴</button><button data-page="stats" onclick="showPage('stats')"><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V12h4v8"/><path d="M10 20V4h4v16"/><path d="M16 20v-9h4v9"/><path d="M3 20h18"/></svg>成績</button><button data-page="settings" onclick="showPage('settings')"><b>⚙</b>設定</button><button data-page="sync" onclick="showPage('sync')"><b>☁</b>同期</button></div></nav>
+</main></div><nav class="nav"><div class="navin"><button class="active" data-page="home" onclick="showPage('home')"><b>⌂</b>ホーム</button><button data-page="record" onclick="showPage('record')"><b>＋</b>記録</button><button data-page="history" onclick="showPage('history')"><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 2.64-6.36L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l3 2"/></svg>履歴</button><button data-page="stats" onclick="showPage('stats')"><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V12h4v8"/><path d="M10 20V4h4v16"/><path d="M16 20v-9h4v9"/><path d="M3 20h18"/></svg>成績</button><button data-page="sync" onclick="showPage('sync')"><b>☁</b>同期</button></div></nav>
 <script>/* Shared v3.0 read-only display components.
  * No storage, network access, editable actions or user-provided HTML injection.
  * Both index.html and view.html call renderHandLogEntry().
@@ -1078,19 +1091,124 @@ function toggleScoreReference(i){
  const button=document.querySelector('#scorePlayers [data-score-seat="'+i+'"]');
  if(button)button.focus({preventScroll:true});
 }
+function invalidHanFu(type, han, fu, riichi, yakuman){
+ if(yakuman>0 || han>=5)return false;
+ if(han<1 || !Number.isInteger(han) || !Number.isInteger(fu))return true;
+ if(fu===20)return type==='ron' || han<2; // 20 fu requires pinfu tsumo (2 han minimum)
+ if(fu===25)return han<2 || (riichi && han<3); // seven pairs requires 2 han, plus riichi
+ if(riichi && type==='tsumo' && han<2)return true; // riichi + menzen tsumo
+ if(riichi && type==='ron' && han===1 && fu===30)return true; // riichi alone cannot be 30 fu on closed ron
+ return false;
+}
+function orderedPlayers(a,indices){return [...new Set(indices)].sort((x,y)=>seatIndex(a,x)-seatIndex(a,y))}
+function hanDisplayName(han){return han>=13?'数え役満':han>=11?'三倍満':han>=8?'倍満':han>=6?'跳満':han===5?'満貫':han+'翻'}
+function calcHand(a,input){
+ const type=input.type, dealer=a.dealer;
+ const riichi=type==='fourRiichi'?[0,1,2,3]:[...new Set(input.riichi||[])];
+ const isWin=type==='ron'||type==='tsumo';
+ const winners=isWin?[...new Set(input.winners||[])]:[];
+ const loser=type==='ron'?input.loser:null;
+ const tenpai=[...new Set([...(input.tenpai||[]),...(type==='draw'?riichi:[])])];
+ const validIndex=i=>Number.isInteger(i)&&i>=0&&i<4;
+ if(!['ron','tsumo','draw','intermediate','fourRiichi'].includes(type))throw Error('結果を選択してください。');
+ if(!riichi.every(validIndex)||!winners.every(validIndex)||!tenpai.every(validIndex))throw Error('プレイヤーの選択を確認してください。');
+ if(isWin&&!winners.length)throw Error('和了者を選択してください。');
+ if(type==='tsumo'&&winners.length!==1)throw Error('ツモの和了者は1人選択してください。');
+ if(type==='ron'&&(!validIndex(loser)||winners.includes(loser)))throw Error('放銃者を正しく選択してください。');
+ const delta=[0,0,0,0],awards=[],honba=a.honba||0,stickCarry=a.sticks||0;
+ let retain=false, detail='',recipient=null;
+ if(isWin){
+  for(const w of winners){
+   const h=input.hands?.[w];
+   if(!h||!Number.isInteger(h.han)||!Number.isInteger(h.fu)||!Number.isInteger(h.yakuman)||h.han<1||h.yakuman<0||h.yakuman>6)throw Error('翻数・符数・役満を確認してください。');
+   if(invalidHanFu(type,h.han,h.fu,riichi.includes(w),h.yakuman))throw Error(`${a.names[w]}の翻数・符数の組み合わせは成立しません。翻数または符数を変更してください。`);
+   const b=calcBase(h.han,h.fu,h.yakuman,rulesFor(a).kiriage),payment=(mult)=>ceil100(b*mult);
+   if(type==='ron'){
+    const pay=payment(w===dealer?6:4);delta[w]+=pay;delta[loser]-=pay;awards.push({player:w,points:pay});
+   }else{
+    for(let i=0;i<4;i++)if(i!==w){const pay=payment(w===dealer?2:i===dealer?2:1);delta[w]+=pay;delta[i]-=pay;}
+   }
+  }
+  if(type==='ron'){
+   // Mahjong Soul: closest winning seat in turn order to the discarder takes honba and sticks.
+   const order=[1,2,3].map(n=>(loser+n)%4);
+   recipient=order.find(i=>winners.includes(i));
+   const h=honba*300;
+   delta[recipient]+=h;delta[loser]-=h;
+   const winnerAward=awards.find(x=>x.player===recipient);if(winnerAward)winnerAward.points+=h;
+  }else{
+   recipient=winners[0];
+   for(let i=0;i<4;i++)if(i!==recipient){delta[i]-=honba*100;delta[recipient]+=honba*100;}
+  }
+  delta[recipient]+=(stickCarry+riichi.length)*1000;
+  detail=orderedPlayers(a,winners).map(w=>{let h=input.hands[w];return `${a.names[w]} ${type==='ron'?'ロン':'ツモ'}（${h.yakuman?h.yakuman+'倍役満':h.han>=13?'数え役満':hanDisplayName(h.han)+(h.han>=5?'':h.fu+'符')}）`}).join('・');
+  retain=winners.includes(dealer);
+ }else if(type==='draw'){
+  const noten=[0,1,2,3].filter(i=>!tenpai.includes(i));
+  if(tenpai.length&&noten.length){const gain=3000/tenpai.length,loss=3000/noten.length;tenpai.forEach(i=>delta[i]+=gain);noten.forEach(i=>delta[i]-=loss)}
+  detail=`流局（聴牌：${orderedPlayers(a,tenpai).map(i=>a.names[i]).join('・')||'なし'}）`;
+  retain=tenpai.includes(dealer);
+ }else{detail=type==='fourRiichi'?'四人立直':'途中流局';retain=true;}
+ // Each declared riichi player deposits 1000 this hand, even if the hand ends in a draw.
+ riichi.forEach(i=>delta[i]-=1000);
+ if(delta.some(x=>!Number.isFinite(x)||x%100!==0))throw Error('点数計算に不整合があります。');
+ const nextPoints=a.points.map((x,i)=>x+delta[i]);
+ const nextSticks=isWin?0:stickCarry+riichi.length;
+ // Draws increase honba even when the dealer rotates. A non-dealer win resets honba.
+ const nextHonba=(type==='draw'||type==='intermediate'||retain)?honba+1:0;
+ const nextDealer=retain?dealer:(dealer+1)%4;
+ const nextRound=retain?a.round:a.round+1;
+ return {type,delta,awards,detail,winners,loser,riichi,tenpai,points:nextPoints,sticks:nextSticks,honba:nextHonba,dealer:nextDealer,round:nextRound,retain,recipient};
+}
+function showConditions(){
+ const a=selectedRecord,w=scoreReference;if(!a||w===null)return;
+ const riichi=[];
+ const order=rankIndices(a.points),rank=order.indexOf(w),fmt=n=>n.toLocaleString('ja-JP');
+ function scenarios(loser){
+  const type=loser===null?'tsumo':'ron',list=[];
+  for(let han=1;han<=18;han++)for(const fu of han>=5?[30]:[20,25,30,40,50,60,70,80,90,100,110]){
+   const yakuman=han>13?han-12:0;
+   if(invalidHanFu(type,han,fu,riichi.includes(w),yakuman)||type==='tsumo'&&(fu===25&&han<3+Number(riichi.includes(w))||fu===20&&han<2+Number(riichi.includes(w))))continue;
+   const out=calcHand(a,{type,loser,riichi,winners:[w],hands:{[w]:{han,fu,yakuman}}});
+   const pay=i=>-out.delta[i]-1000*Number(riichi.includes(i))-a.honba*100;
+   const child=order.find(i=>i!==a.dealer&&i!==w);
+   const label=type==='ron'?fmt(out.awards[0].points-a.honba*300):fmt(pay(child))+(a.dealer===w?'オール':' / '+fmt(pay(a.dealer)));
+   list.push({gain:out.delta[w],rank:rankIndices(out.points).indexOf(w),text:label});
+  }
+  return list.sort((a,b)=>a.gain-b.gain);
+ }
+ const cases=order.map(i=>scenarios(i===w?null:i));
+ const dialog=document.getElementById('needs');
+ document.getElementById('needTitle').textContent=a.names[w]+'（'+(rank+1)+'着）';
+ let html=rank?'<table><thead><tr><th>目標</th><th>直撃</th><th>出和了</th><th>ツモ</th></tr></thead><tbody>':'<p>現在トップです</p>';
+ for(let r=rank-1;r>=0;r--){
+  const t=order[r],need=i=>cases[order.indexOf(i)].find(x=>x.rank<=r)?.text||'—';
+  const others=order.filter(i=>i!==t&&i!==w);
+  const ron=need(others[0])===need(others[1])?need(others[0]):others.map(i=>'<small>'+esc(a.names[i])+'</small>'+need(i)).join('<br>');
+  html+='<tr><th>'+(r+1)+'着</th><td>'+need(t)+'</td><td>'+ron+'</td><td>'+need(w)+'</td></tr>';
+ }
+ const panel=document.getElementById('needBody');
+ panel.innerHTML=html+(rank?'</tbody></table>':'');
+ const outer=document.documentElement;
+ const unlock=()=>outer.classList.remove('lockNeeds');window.addEventListener('pagehide',unlock,{once:true});
+ outer.classList.add('lockNeeds');
+ dialog.onclose=()=>{unlock();window.removeEventListener('pagehide',unlock)};
+ if(!dialog.open)dialog.showModal();
+}
 function renderScorePlayers(a){
  if(scoreReferenceMatch!==a.id){scoreReference=null;scoreReferenceMatch=a.id;}
+ byId('conditions').disabled=scoreReference===null;
  const sortedSeats=rankIndices(a.points),rankBySeat=Array(4);
  sortedSeats.forEach((seat,rank)=>rankBySeat[seat]=rank);
  document.getElementById('scorePlayers').innerHTML=a.names.map((n,i)=>{
   const rank=rankBySeat[i],selected=scoreReference===i;
-  const higher=a.points.filter(p=>p>a.points[i]);
-  const gap=higher.length?Math.min(...higher)-a.points[i]:null;
+  
+  const gap=rank===0?null:a.points[sortedSeats[rank-1]]-a.points[i];
   const diff=scoreReference===null?null:a.points[scoreReference]-a.points[i];
   const comparing=scoreReference!==null&&!selected;
   const scoreText=comparing?(diff>=0?'+':'')+diff.toLocaleString():a.points[i].toLocaleString();
   const scoreColor=comparing?(diff<0?' score-gap-minus':' score-gap-plus'):'';
-  return `<div class="score-player-wrap"><button type="button" class="player score-player ${selected?'score-reference':''}" data-score-seat="${i}" aria-pressed="${selected}" onclick="toggleScoreReference(${i})"><span class="seat">${seatName(a,i)}家${i===a.dealer?' ・ 親':''}</span><span class="pname">${esc(n)}</span><span class="points${scoreColor}">${scoreText}<small style="font-size:11px">点</small></span><span class="small muted">${rank+1}位${gap===null?'':' ・ ひとつ上まで'+gap.toLocaleString()+'点差'}</span></button></div>`;
+  return `<div class="score-player-wrap"><button type="button" class="player score-player ${selected?'score-reference':''}" data-score-seat="${i}" aria-pressed="${selected}" onclick="toggleScoreReference(${i})"><span class="seat">${seatName(a,i)}家${i===a.dealer?' ・ 親':''}</span><span class="pname">${esc(n)}</span><span class="points${scoreColor}">${scoreText}<small style="font-size:11px">点</small></span><span class="small muted rank-gap">${rank+1}位${gap===null?'':'｜↑'+gap.toLocaleString()+'点'}</span></button></div>`;
  }).join('');
 }
 
@@ -1151,7 +1269,7 @@ function displayRecords(records) {
   if (![rules.start,rules.return,rules.oka,...rules.uma].every(Number.isFinite) || rules.uma.length !== 4) throw Error('適用ルールを読み取れません。');
   const key=String(row.key??raw.id??i);
   if(!keys.has(key))keys.set(key,keys.size+1);
-  const m = {...raw, id:keys.get(key), sourceKey:String(row.key ?? raw.id), names, playerIds, rules:raw.rules ? rules : null, dealer:raw.dealer ?? 0, hands:Array.isArray(raw.hands)?raw.hands:[],
+  const m = {...raw, id:keys.get(key), sourceKey:String(row.key ?? raw.id), names, playerIds, rules:raw.rules ? rules : null, honba:raw.honba ?? 0, sticks:raw.sticks ?? 0, dealer:raw.dealer ?? 0, hands:Array.isArray(raw.hands)?raw.hands:[],
    status:raw.status === '無効' ? '無効' : ({active:'進行中',suspended:'中断',completed:'完了'})[row.kind]};
   (row.kind === 'completed' ? completed : pending).push(m);
  }
@@ -1166,10 +1284,11 @@ function displayRecords(records) {
  byId('matchCount').textContent = completed.length;
  byId('playerCount').textContent = registry.size;
  byId('totalHands').textContent = [...completed,...pending].reduce((n,m)=>n+m.hands.length,0);
- const recent = byId('recentMatches');
- recent.className = completed.length ? '' : 'empty';
- recent.innerHTML = db.matches.slice(-3).reverse().map(m=>'<div class="logitem"><button type="button" class="stats-player-button logtitle" data-open-match="'+m.id+'">'+esc(m.title||m.names.join(' / '))+'</button><div class="small muted">'+esc(statsLocalDay(m.date))+' ・ '+m.hands.length+'局 ・ '+esc(m.status)+'</div></div>').join('') || 'まだ対局記録がありません。';
  renderRecord(); renderHistory(); renderStats();
+ if(byId('needs').open){
+  if(selectedRecord&&scoreReference!==null)showConditions();
+  else byId('needs').close();
+ }
 }
 
 function forget(){
@@ -1226,16 +1345,6 @@ async function refresh(silent=false) {if(busy)return; if(!guestToken()){byId('gl
   byId('globalCloudStatus').textContent = '取得できません';
  } finally { busy=false;clearTimeout(timer);byId('refresh').disabled = false; }
 }
-byId('recentMatches').addEventListener('click', event => {
- const button = event.target.closest('[data-open-match]');
- if (!button) return;
- clearHistoryFilters();
- const id = button.dataset.openMatch;
- openHistoryMatches.add(id);
- renderHistory();
- showPage('history');
- byId('historyList').querySelector('[data-match-id="'+id+'"]')?.scrollIntoView({block:'start'});
-});
 const guestToken=()=>new URLSearchParams(location.hash.slice(1)).get('view');
 byId('viewCode').value=guestToken()||'';
 byId('viewCodeForm').onsubmit=event=>{

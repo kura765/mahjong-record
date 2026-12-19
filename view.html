@@ -421,6 +421,18 @@ html,body{width:100%;max-width:100%;overflow-x:hidden;overscroll-behavior-x:none
 #history #historyFilter{width:100%}
 .rank-heading{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap}.rank-heading h2{margin:0}.rank-heading label{display:flex;align-items:center;gap:6px;color:var(--muted);font-size:13px}.rank-heading select{width:auto;font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:8px;padding:7px}
 #statsScope{margin:8px 0}.rank-table{table-layout:fixed;font-variant-numeric:tabular-nums}.rank-table th,.rank-table td{padding:9px 3px;overflow-wrap:anywhere}.rank-table th:first-child{width:13%}.rank-table th:nth-child(3){width:26%}.rank-table th:last-child{width:17%}.rank-table :is(td,th):nth-last-child(-n+2){text-align:right}.rank-table .stats-player-button{max-width:100%;color:var(--ink);overflow-wrap:anywhere}
+
+.stats-choice-trigger{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;min-height:44px;padding:8px 12px;border:1px solid #d9dee7;border-radius:11px;background:var(--card);color:var(--ink);font:inherit;text-align:left;overflow-wrap:anywhere}
+.stats-choice-trigger::after{content:'';flex:none;width:7px;height:7px;border:solid var(--muted);border-width:0 2px 2px 0;transform:rotate(45deg)}
+.stats-choice-trigger[aria-expanded=true]::after{transform:rotate(225deg)}
+.stats-choice-panel{margin-top:5px;border:1px solid var(--line);border-radius:11px;background:var(--card);overflow:hidden}
+.stats-choice{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;min-height:45px;padding:8px 13px;border:0;background:var(--card);color:var(--ink);font:inherit;text-align:left;overflow-wrap:anywhere}
+.stats-choice+.stats-choice,.stats-choice-pages{border-top:1px solid var(--line)}
+.stats-choice[aria-pressed=true]{font-weight:700;background:var(--bg)}
+.stats-choice[aria-pressed=true]::after{content:'✓';color:var(--muted)}
+.stats-choice-pages{display:flex;align-items:center;justify-content:center;gap:12px;background:var(--bg);padding:4px}
+.stats-choice-pages button{min-width:44px;min-height:40px;background:var(--card);border:1px solid var(--line);border-radius:8px;color:var(--ink);font-size:20px}
+.stats-choice-panel button:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
 </style><style>
 /* Give date pickers and long filter options a full row on narrow screens. */
 @media (max-width: 600px) {
@@ -479,7 +491,7 @@ html:has(#needs[open]),body:has(#needs[open]){overflow:hidden!important;overscro
 <section class="page" id="stats"><div class="h1">成績</div>
 <div class="card stats-view-switch"><div class="stats-view-buttons" role="group" aria-label="成績表示の切り替え"><button type="button" id="statsViewList" class="stats-view-on" onclick="statsCompareSetView('list')">ランキング</button><button type="button" id="statsViewCompare" onclick="statsCompareSetView('compare')">プレイヤー比較</button></div></div>
 <details id="rankFilters" class="card settings-accordion"><summary class="settings-accordion-summary"><span>集計条件</span><span class="settings-chevron" aria-hidden="true"></span></summary><div class="settings-accordion-body">
-<div class="stats-filter-row"><div class="field"><label for="statsPeriod">期間</label><select id="statsPeriod" onchange="toggleStatsCustom()"><option value="all">全期間</option><option value="30days">直近30日</option><option value="year">今年</option><option value="custom">期間指定</option></select></div><div class="field"><label for="statsPlayer">プレイヤー</label><select id="statsPlayer" onchange="statsMarkPending()"><option value="">全員</option></select></div></div>
+<div class="stats-filter-row"><div class="field"><label id="statsPeriodLabel" for="statsPeriodTrigger">期間</label><select hidden class="hidden" id="statsPeriod" onchange="toggleStatsCustom()"><option value="all">全期間</option><option value="30days">直近30日</option><option value="year">今年</option><option value="custom">期間指定</option></select><button type="button" class="stats-choice-trigger" id="statsPeriodTrigger" aria-labelledby="statsPeriodLabel statsPeriodTrigger" aria-controls="statsPeriodOptions" aria-expanded="false">全期間</button><div class="stats-choice-panel" role="group" aria-labelledby="statsPeriodLabel" id="statsPeriodOptions" hidden></div></div><div class="field"><label id="statsPlayerLabel" for="statsPlayerTrigger">プレイヤー</label><select hidden class="hidden" id="statsPlayer" onchange="statsMarkPending()"><option value="">全員</option></select><button type="button" class="stats-choice-trigger" id="statsPlayerTrigger" aria-labelledby="statsPlayerLabel statsPlayerTrigger" aria-controls="statsPlayerOptions" aria-expanded="false">全員</button><div class="stats-choice-panel" role="group" aria-labelledby="statsPlayerLabel" id="statsPlayerOptions" hidden></div></div></div>
 <div id="statsCustomDates" class="stats-filter-row hidden"><div class="field"><label for="statsFrom">開始日</label><div class="stats-date-control"><span aria-hidden="true">日付を選択</span><input id="statsFrom" type="date" oninput="updateStatsDate(this)" onchange="updateStatsDate(this);statsMarkPending()"></div></div><div class="field"><label for="statsTo">終了日</label><div class="stats-date-control"><span aria-hidden="true">日付を選択</span><input id="statsTo" type="date" oninput="updateStatsDate(this)" onchange="updateStatsDate(this);statsMarkPending()"></div></div></div>
 <div class="stats-filter-row"><div class="field"><label for="statsLimitMode">対象半荘</label><select id="statsLimitMode" onchange="statsLimitChanged()"><option value="all">期間内すべて</option><option value="global">全体の直近N半荘</option><option value="individual">各プレイヤーの直近N半荘</option></select></div><div class="field"><label for="recentN">N（半荘数）</label><input id="recentN" type="number" min="1" step="1" value="30" inputmode="numeric" disabled oninput="statsMarkPending()"></div></div>
 <details class="applied-rules stats-extra" id="statsExtraFilters"><summary><span>詳細な集計条件</span><span class="settings-chevron" aria-hidden="true"></span></summary><div class="field" style="margin-top:12px"><label for="statsGameType">対局形式</label><select id="statsGameType" onchange="statsMarkPending()"><option value="all">すべて</option><option value="hanchan">半荘戦</option><option value="east">東風戦</option></select></div><div class="field"><label>同卓プレイヤー（最大4人）</label><div id="statsMembers" class="stats-member-grid"></div><div id="statsMemberHint" class="small muted" style="margin-top:8px">指定なし</div></div><button type="button" class="btn ghost full" onclick="clearStatsExtraFilters()">詳細条件をクリア</button></details><button class="btn full" onclick="applyStatsFilters()">条件を反映</button><div id="statsFilterNotice" class="small muted" role="status"></div></div></details>
@@ -620,6 +632,92 @@ function renderAppliedRules(m,open=false){
  const note=!m.rules?'<p class="small muted">保存されたルールがないため、既定値を表示しています。</p>':'';
  return `<details class="applied-rules" ${open?'open':''}><summary><span>適用ルール</span><span class="settings-chevron" aria-hidden="true"></span></summary>${note}<dl>${appliedRuleRows(m).map(([label,value])=>`<div><dt>${esc(label)}</dt><dd>${esc(value)}</dd></div>`).join('')}</dl></details>`;
 }
+
+const statsPickers=(()=>{
+ const ids=['statsPeriod','statsPlayer'];
+ let opened=null,page=0;
+ const size=6;
+ function parts(id){
+  return {select:document.getElementById(id),trigger:document.getElementById(id+'Trigger'),panel:document.getElementById(id+'Options')};
+ }
+ function close(restore=false){
+  if(!opened)return;
+  const {trigger,panel}=parts(opened);
+  opened=null;panel.hidden=true;trigger.setAttribute('aria-expanded','false');
+  if(restore)trigger.focus({preventScroll:true});
+ }
+ function selectedPage(select){return Math.floor(Math.max(0,select.selectedIndex-1)/size)}
+ function refresh(){
+  for(const id of ids){
+   const {select,trigger}=parts(id);
+   trigger.textContent=select.selectedOptions[0]?.text||'';
+  }
+  if(opened)draw();
+ }
+ function draw(){
+  const id=opened,{select,trigger,panel}=parts(id),options=Array.from(select.options);
+  const paged=id==='statsPlayer',pages=Math.max(1,Math.ceil((options.length-1)/size));
+  page=Math.min(page,pages-1);
+  const visible=paged?[options[0],...options.slice(1+page*size,1+(page+1)*size)]:options;
+  const focused=panel.contains(document.activeElement)?document.activeElement.dataset.key:null;
+  const fragment=document.createDocumentFragment();
+  for(const option of visible){
+   if(!option)continue;
+   const button=document.createElement('button');
+   button.type='button';button.className='stats-choice';button.dataset.key='value:'+option.value;button.textContent=option.text;
+   button.setAttribute('aria-pressed',String(option.selected));
+   button.onclick=()=>{
+    const changed=select.value!==option.value;
+    select.value=option.value;trigger.textContent=option.text;
+    close(true);
+    if(changed)select.dispatchEvent(new Event('change',{bubbles:true}));
+   };
+   fragment.append(button);
+  }
+  if(paged&&pages>1){
+   const bar=document.createElement('div');bar.className='stats-choice-pages';
+   for(const step of [-1,1]){
+    if(step===1){
+     const count=document.createElement('strong');count.textContent=(page+1)+' / '+pages;
+     count.setAttribute('aria-live','polite');bar.append(count);
+    }
+    const b=document.createElement('button');b.type='button';b.dataset.key='page:'+step;
+    b.textContent=step===1?'›':'‹';b.setAttribute('aria-label',step===1?'次のページ':'前のページ');
+    b.onclick=()=>{page=(page+step+pages)%pages;draw();};bar.append(b);
+   }
+   fragment.append(bar);
+  }
+  panel.replaceChildren(fragment);
+  if(focused){const target=Array.from(panel.querySelectorAll('button')).find(b=>b.dataset.key===focused)||trigger;target.focus({preventScroll:true})}
+ }
+ for(const id of ids){
+  const {trigger,select,panel}=parts(id);
+  function open(){
+   close();opened=id;page=selectedPage(select);panel.hidden=false;
+   trigger.setAttribute('aria-expanded','true');draw();
+  }
+  trigger.onclick=()=>{if(opened===id)close();else open()};
+  trigger.onkeydown=e=>{
+   if(e.key!=='ArrowDown')return;
+   e.preventDefault();if(opened!==id)open();
+   panel.querySelector('[aria-pressed="true"]')?.focus({preventScroll:true});
+  };
+  panel.onkeydown=e=>{
+   if(!['ArrowDown','ArrowUp','Home','End'].includes(e.key))return;
+   const buttons=[...panel.querySelectorAll('.stats-choice')],i=buttons.indexOf(e.target);
+   if(i<0)return;
+   e.preventDefault();
+   const next=e.key==='Home'?0:e.key==='End'?buttons.length-1:(i+(e.key==='ArrowDown'?1:-1)+buttons.length)%buttons.length;
+   buttons[next].focus();
+  };
+ }
+ function outside(e){if(opened&&!parts(opened).trigger.parentElement.contains(e.target))close()}
+ document.addEventListener('pointerdown',outside);
+ document.addEventListener('focusin',outside);
+ document.addEventListener('keydown',e=>{if(opened&&e.key==='Escape'){e.preventDefault();close(true)}});
+ document.getElementById('rankFilters').addEventListener('toggle',e=>{if(!e.target.open)close()});
+ return {refresh,close};
+})();
 
 let statsApplied=null;
 function statsMarkPending(){document.getElementById('statsFilterNotice').textContent='条件が変更されています。「条件を反映」を押してください。'}
@@ -1043,6 +1141,7 @@ function renderStats(){
  const players=activePlayerRecords().slice().sort((a,b)=>a.name.localeCompare(b.name,'ja'));
  select.innerHTML='<option value="">全員</option>'+players.map(p=>`<option value="${esc(p.id)}">${esc(p.name)}</option>`).join('');
  select.value=players.some(p=>p.id===current)?current:'';
+ statsPickers.refresh();
  const selected=players.some(p=>p.id===statsApplied.player)?statsApplied.player:'',mode=statsApplied.mode;
  const nInput=Number(statsApplied.n),n=Number.isSafeInteger(nInput)&&nInput>0?Math.min(nInput,100000):30;
  const all=statsFilteredMatches(),globalMatches=mode==='global'?all.slice(-n):all;
@@ -1278,6 +1377,7 @@ let ongoing = [], selectedRecord = null, page = 'home';
 const renderHandLogEntry = MahjongV3SharedUI.renderHandLogEntry;
 
 function showPage(next) {
+ statsPickers.close();
  rememberHistoryPosition();
  page = next;
  document.querySelectorAll('.page').forEach(el => el.classList.toggle('active', el.id === page));

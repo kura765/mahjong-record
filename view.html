@@ -1067,7 +1067,7 @@ function renderStats(){
   if(!i||r.value!==rows[i-1].value)place=i+1;
   if(selected&&r.id!==selected)return '';
   const value=r.value===null?'—':sort==='score'?statsSigned(r.value):sort==='average'?r.value.toFixed(2):r.value.toFixed(1)+'%';
-  return `<tr><td>${r.value===null?'—':place+'位'}</td><td><button class="stats-player-button" data-player-id="${esc(r.id)}" onclick="selectStatsPlayer(this.dataset.playerId)">${esc(r.name)}</button></td><td><strong>${value}</strong></td><td>${r.count}</td></tr>`;
+  return `<tr><td>${r.value===null?'—':place+'位'}</td><td><button class="stats-player-button" data-player-id="${esc(r.id)}" onclick="selectStatsPlayer(this.dataset.playerId)">${esc(r.name)}</button></td><td><strong class="${sort==='score' && r.value>0?'positive':sort==='score' && r.value<0?'negative':''}">${value}</strong></td><td>${r.count}</td></tr>`;
  }).join('');
  table.innerHTML=rankedRows?`<table class="table rank-table"><thead><tr><th>順位</th><th>プレイヤー</th><th>${label}</th><th>半荘数</th></tr></thead><tbody>${rankedRows}</tbody></table>`:'<div class="empty">条件に一致する完了済みの対局はありません。</div>';
  const details=document.getElementById('statsDetails');

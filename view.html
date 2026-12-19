@@ -662,7 +662,11 @@ function statsLocalDay(date){
  const d=new Date(date);if(!Number.isFinite(d.getTime()))return '';
  return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
 }
-function statsSortedMatches(matches){return [...matches].sort((a,b)=>new Date(a.finished||a.date)-new Date(b.finished||b.date)||Number(a.id||0)-Number(b.id||0))}
+function statsSortedMatches(matches){
+ const day=m=>statsLocalDay(m.date||m.finished);
+ const finish=m=>Date.parse(m.finished||m.date)||0;
+ return [...matches].sort((a,b)=>day(a).localeCompare(day(b)) || finish(a)-finish(b) || Number(a.id||0)-Number(b.id||0));
+}
 function statsValidRecords(){return (Array.isArray(db.matches)?db.matches:[]).filter(m=>m&&m.status!=='無効'&&m.status!=='削除済み'&&Array.isArray(m.names)&&m.names.length===4&&Array.isArray(m.points)&&m.points.length===4)}
 function statsMatchesExtra(m,filters){
  const game=filters.gameType||'all',members=filters.members||[];
@@ -1065,12 +1069,35 @@ function selectStatsPlayer(name){const next=(statsApplied&&statsApplied.player==
 </script><script>"use strict";
 let expandedHistoryId=null;
 const openHistoryMatches=new Set();
+let historyPosition;
+function rememberHistoryPosition(){
+ if(!document.getElementById('history').classList.contains('active'))return;
+ const y=window.scrollY;
+ const entry=y>0 ? [...document.querySelectorAll('#historyList .history-entry')].find(el=>{
+  const rect=el.getBoundingClientRect();
+  return rect.bottom>0 && rect.top<window.innerHeight;
+ }) : null;
+ historyPosition={y,id:entry?.dataset.matchId,top:entry?.getBoundingClientRect().top};
+}
+function restoreHistoryPosition(){
+ const entry=historyPosition?.id && [...document.querySelectorAll('#historyList .history-entry')].find(el=>el.dataset.matchId===historyPosition.id);
+ window.scrollTo(0,entry?window.scrollY+entry.getBoundingClientRect().top-historyPosition.top:historyPosition?.y||0);
+}
 function historyEntryToggled(el){
  if(!el.isConnected)return;
  if(el.open)openHistoryMatches.add(el.dataset.matchId);
  else openHistoryMatches.delete(el.dataset.matchId);
 }
-function toggleHistoryDetails(id){expandedHistoryId=expandedHistoryId===id?null:id;renderHistory()}
+function toggleHistoryDetails(id,button){
+ const top=button.getBoundingClientRect().top;
+ expandedHistoryId=expandedHistoryId===id?null:id;
+ renderHistory();
+ const next=document.querySelector('#historyList [data-match-id="'+id+'"] [data-history-detail-toggle]');
+ if(next){
+  next.focus({preventScroll:true});
+  window.scrollBy(0,next.getBoundingClientRect().top-top);
+ }
+}
 function clearHistoryFilters(){
  document.getElementById('historyFilter').value='';
  document.getElementById('historyDateFilter').value='';
@@ -1092,7 +1119,7 @@ function renderHistory(){
  document.getElementById('historyList').innerHTML=arr.length?arr.slice().reverse().map(m=>{
  const expanded=expandedHistoryId===m.id;
  const log=expanded?`<div class="edit-history-heading">局ごとの記録</div><div class="edit-hand-list">${m.hands.map((h,i)=>renderHandLogEntry(m,h,i,m.id)).join('')}</div>`:'';
- return `<details class="history-entry ${m.status==='無効'?'match-inactive':''}" data-match-id="${esc(String(m.id))}" ontoggle="historyEntryToggled(this)" ${openHistoryMatches.has(String(m.id))?'open':''}><summary class="history-entry-summary"><span class="history-entry-overview"><span class="history-entry-top"><strong class="logtitle">${esc(m.title||m.names.join(' / '))}</strong><span class="tag">${m.status==='無効'?'無効':'完了'}</span></span><span class="small muted history-entry-meta">${statsLocalDay(m.date)} ・ ${m.hands.length}局</span><span class="small muted history-entry-names">${m.names.map(name=>`<span>${esc(name)}</span>`).join('<span class="history-name-separator" aria-hidden="true"> / </span>')}</span></span><span class="settings-chevron" aria-hidden="true"></span></summary><div class="history-entry-body">${renderAppliedRules(m)}${finalTable(m)}${matchActivityTable(m)}${m.status==='無効'?'<div class="small muted" style="margin:8px 0">※無効：成績集計の対象外です。</div>':''}<button class="btn secondary" style="margin-top:9px;width:100%" onclick="toggleHistoryDetails(${m.id})">${expanded?'局の詳細を閉じる':'局の詳細'}</button>${log}</div></details>`
+ return `<details class="history-entry ${m.status==='無効'?'match-inactive':''}" data-match-id="${esc(String(m.id))}" ontoggle="historyEntryToggled(this)" ${openHistoryMatches.has(String(m.id))?'open':''}><summary class="history-entry-summary"><span class="history-entry-overview"><span class="history-entry-top"><strong class="logtitle">${esc(m.title||m.names.join(' / '))}</strong><span class="tag">${m.status==='無効'?'無効':'完了'}</span></span><span class="small muted history-entry-meta">${statsLocalDay(m.date)} ・ ${m.hands.length}局</span><span class="small muted history-entry-names">${m.names.map(name=>`<span>${esc(name)}</span>`).join('<span class="history-name-separator" aria-hidden="true"> / </span>')}</span></span><span class="settings-chevron" aria-hidden="true"></span></summary><div class="history-entry-body">${renderAppliedRules(m)}${finalTable(m)}${matchActivityTable(m)}${m.status==='無効'?'<div class="small muted" style="margin:8px 0">※無効：成績集計の対象外です。</div>':''}<button class="btn secondary" style="margin-top:9px;width:100%" data-history-detail-toggle onclick="toggleHistoryDetails(${m.id},this)">${expanded?'局の詳細を閉じる':'局の詳細'}</button>${log}</div></details>`
  }).join(''):'<div class="empty">該当する対局がありません。</div>';
 }
 
@@ -1234,11 +1261,12 @@ let ongoing = [], selectedRecord = null, page = 'home';
 const renderHandLogEntry = MahjongV3SharedUI.renderHandLogEntry;
 
 function showPage(next) {
+ rememberHistoryPosition();
  page = next;
  document.querySelectorAll('.page').forEach(el => el.classList.toggle('active', el.id === page));
  document.querySelectorAll('.nav button').forEach(el => el.classList.toggle('active', el.dataset.page === page));
  if (page === 'stats') renderStats();
- window.scrollTo(0, 0);
+ if(next==='history')restoreHistoryPosition();else window.scrollTo(0, 0);
 }
 
 function renderRecord() {

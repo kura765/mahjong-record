@@ -155,6 +155,7 @@ html,body{width:100%;max-width:100%;overflow-x:hidden;overscroll-behavior-x:none
 #edit .choice input{pointer-events:none}.edit-hand-list{margin-top:10px}.edit-hand-row{border-bottom:1px solid var(--line);padding:10px 0}.edit-hand-row:last-child{border-bottom:0}.edit-hand-row-top{display:flex;justify-content:space-between;align-items:start;gap:9px}.edit-hand-row .btn{min-height:36px;padding:7px 11px;flex-shrink:0}.edit-inline-sub{font-size:12px;color:var(--muted);line-height:1.65;margin-top:4px}.edit-picker-pair{display:grid;grid-template-columns:1fr 1fr;gap:10px}.edit-picker-pair>.field{min-width:0}.edit-picker-pair .checklist{width:100%}.edit-picker-pair .check{min-width:0}.edit-picker-pair .check input{flex-shrink:0}.edit-score-list{display:grid;grid-template-columns:1fr;gap:8px}.edit-score-card{background:#f8fafc;border:1px solid var(--line);border-radius:12px;padding:12px}.edit-error{background:#fff0f0;border:1px solid #f3b5b5;color:#a52525;border-radius:10px;padding:10px 12px;margin-top:10px;font-size:13px;line-height:1.5}.edit-history-heading{margin-top:10px;font-size:12px;font-weight:700;color:var(--muted)}.edit-action-row{margin-top:13px}.edit-subdued{font-size:12px;color:var(--muted);margin:6px 0 12px}
 
 /* v2.2 player statistics */
+#recentN:disabled{background:#f1f3f5;color:#667085;opacity:1}
 .stats-filter-row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 .stats-filter-row .field{min-width:0;margin:5px 0 12px}
 .stats-filter-row select,.stats-filter-row input{min-width:0}
@@ -477,7 +478,7 @@ html:has(#needs[open]),body:has(#needs[open]){overflow:hidden!important;overscro
 <div class="card"><h2>集計条件</h2>
 <div class="stats-filter-row"><div class="field"><label for="statsPeriod">期間</label><select id="statsPeriod" onchange="toggleStatsCustom()"><option value="all">全期間</option><option value="30days">直近30日</option><option value="year">今年</option><option value="custom">期間指定</option></select></div><div class="field"><label for="statsPlayer">プレイヤー</label><select id="statsPlayer" onchange="statsMarkPending()"><option value="">全員</option></select></div></div>
 <div id="statsCustomDates" class="stats-filter-row hidden"><div class="field"><label for="statsFrom">開始日</label><div class="stats-date-control"><span aria-hidden="true">日付を選択</span><input id="statsFrom" type="date" oninput="updateStatsDate(this)" onchange="updateStatsDate(this);statsMarkPending()"></div></div><div class="field"><label for="statsTo">終了日</label><div class="stats-date-control"><span aria-hidden="true">日付を選択</span><input id="statsTo" type="date" oninput="updateStatsDate(this)" onchange="updateStatsDate(this);statsMarkPending()"></div></div></div>
-<div class="stats-filter-row"><div class="field"><label for="statsLimitMode">対象半荘</label><select id="statsLimitMode" onchange="statsMarkPending()"><option value="all">期間内すべて</option><option value="global">全体の直近N半荘</option><option value="individual">各プレイヤーの直近N半荘</option></select></div><div class="field"><label for="recentN">N（半荘数）</label><input id="recentN" type="number" min="1" step="1" value="30" inputmode="numeric" oninput="statsNChanged()"></div></div>
+<div class="stats-filter-row"><div class="field"><label for="statsLimitMode">対象半荘</label><select id="statsLimitMode" onchange="statsLimitChanged()"><option value="all">期間内すべて</option><option value="global">全体の直近N半荘</option><option value="individual">各プレイヤーの直近N半荘</option></select></div><div class="field"><label for="recentN">N（半荘数）</label><input id="recentN" type="number" min="1" step="1" value="30" inputmode="numeric" disabled oninput="statsMarkPending()"></div></div>
 <div class="stats-filter-row"><div class="field"><label for="statsSort">並び順</label><select id="statsSort" onchange="statsMarkPending()"><option value="score">総ポイント順</option><option value="average">平均順位順</option><option value="matches">半荘数順</option><option value="name">名前順</option></select></div></div>
 <details class="applied-rules stats-extra" id="statsExtraFilters"><summary><span>詳細な集計条件</span><span class="settings-chevron" aria-hidden="true"></span></summary><div class="field" style="margin-top:12px"><label for="statsGameType">対局形式</label><select id="statsGameType" onchange="statsMarkPending()"><option value="all">すべて</option><option value="hanchan">半荘戦</option><option value="east">東風戦</option></select></div><div class="field"><label>同卓プレイヤー（最大4人）</label><div id="statsMembers" class="stats-member-grid"></div><div id="statsMemberHint" class="small muted" style="margin-top:8px">指定なし</div></div><button type="button" class="btn ghost full" onclick="clearStatsExtraFilters()">詳細条件をクリア</button></details><button class="btn full" onclick="applyStatsFilters()">条件を反映</button><div id="statsFilterNotice" class="small muted" role="status"></div><div id="statsScope" class="small muted"></div></div>
 <div class="card stats-view-switch"><h2>成績表示</h2><div class="stats-view-buttons" role="group" aria-label="成績表示の切り替え"><button type="button" id="statsViewList" class="stats-view-on" onclick="statsCompareSetView('list')">プレイヤー別成績</button><button type="button" id="statsViewCompare" onclick="statsCompareSetView('compare')">プレイヤー比較</button></div></div>
@@ -625,8 +626,9 @@ function updateStatsDate(input){
 function toggleStatsCustom(){
  document.querySelectorAll('#statsCustomDates input').forEach(updateStatsDate);
 document.getElementById('statsCustomDates').classList.toggle('hidden',document.getElementById('statsPeriod').value!=='custom');statsMarkPending()}
-function statsNChanged(){
- const mode=document.getElementById('statsLimitMode');if(mode.value==='all')mode.value='individual';statsMarkPending();
+function statsLimitChanged(){
+ document.getElementById('recentN').disabled=document.getElementById('statsLimitMode').value==='all';
+ statsMarkPending();
 }
 function statsSelectedMembers(){return Array.from(document.querySelectorAll('#statsMembers input:checked'),el=>el.value)}
 function statsMembersChanged(mark=true){
@@ -652,7 +654,7 @@ function statsReadFilters(){return {gameType:document.getElementById('statsGameT
 function applyStatsFilters(){
  const f=statsReadFilters(),notice=document.getElementById('statsFilterNotice');
  if(f.members.length>4){notice.textContent='同卓プレイヤーは4人まで指定できます。';return;}
- if(!Number.isSafeInteger(f.n)||f.n<1){notice.textContent='Nには1以上の整数を入力してください。';return;}
+ if(f.mode!=='all' && (!Number.isSafeInteger(f.n)||f.n<1)){notice.textContent='Nには1以上の整数を入力してください。';return;}
  if(f.period==='custom'&&f.from&&f.to&&f.from>f.to){notice.textContent='開始日は終了日以前にしてください。';return;}
  statsApplied=f;notice.textContent='条件を反映しました。';renderStats();
 }
